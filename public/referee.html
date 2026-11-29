@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>永劫无间 · 赛点积分赛控制台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>永劫无间 · 赛点积分赛副裁判端</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -12,6 +13,7 @@
   }
   h1 { font-size: 22px; color: #e6c377; letter-spacing: .08em; margin-bottom: 6px; }
   .sub { color: #8b8f9a; font-size: 13px; margin-bottom: 20px; }
+
   .toolbar {
     display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; align-items: center;
     background: rgba(255,255,255,.02); padding: 15px; border-radius: 6px;
@@ -27,28 +29,9 @@
   button.danger { border-color: #c0392b; color: #e74c3c; }
   button.danger:hover { background: rgba(192,57,43,.2); }
   button.active { background: #e6c377; color: #0c0d11; font-weight: 700; }
+
   .game-selector { display: flex; gap: 6px; align-items: center; margin-right: 10px; }
-  .game-selector button.active { background: #e6c377; color: #0c0d11; font-weight: 700; }
-
-  .right-controls {
-    display: flex; gap: 18px; align-items: center; margin-left: auto; flex-wrap: wrap;
-  }
-  .control-group {
-    display: flex; align-items: center; gap: 6px;
-  }
-  .control-group span {
-    color: #8b8f9a; font-size: 13px; white-space: nowrap;
-  }
-  .control-group select {
-    background: rgba(255,255,255,.06); border: 1px solid rgba(230,195,119,.4);
-    color: #e6c377; padding: 7px 10px; border-radius: 4px; font-size: 13px;
-    outline: none; min-width: 130px; cursor: pointer;
-  }
-  .control-group select:focus { border-color: #e6c377; }
-  .control-group select:disabled { opacity: .4; cursor: not-allowed; }
-  select option { color: #000 !important; background-color: #fff !important; }
-
-  .divider { width: 1px; height: 24px; background: rgba(255,255,255,.1); }
+  .game-selector span { color: #8b8f9a; font-size: 14px; margin-right: 6px; }
 
   .table-wrap {
     overflow-x: auto; border: 1px solid rgba(230,195,119,.25); border-radius: 6px;
@@ -58,21 +41,19 @@
   th, td { padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: center; font-size: 13px; }
   th { background: rgba(230,195,119,.08); color: #e6c377; font-weight: 500; white-space: nowrap; }
   td { color: #d5d3ce; }
-  input[type="text"], input[type="number"] {
+  input[type="text"], input[type="number"], select {
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15);
     color: #e8e6e1; padding: 5px 6px; border-radius: 3px; width: 100%; font-size: 13px; outline: none;
   }
-  input:focus { border-color: #e6c377; }
+  input:focus, select:focus { border-color: #e6c377; }
+  select option { color: #000 !important; background-color: #fff !important; }
 
   .avatar-preview {
     width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
     background: rgba(255,255,255,.05); display: block; margin: 0 auto;
     border: 1px solid rgba(230,195,119,.3);
   }
-  .hero-preview {
-    width: 36px; height: 36px; object-fit: contain;
-    display: block; margin: 0 auto;
-  }
+  .hero-preview { width: 36px; height: 36px; object-fit: contain; display: block; margin: 0 auto; }
   .hero-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .hero-cell .hname { font-size: 11px; color: #8b8f9a; }
   .hero-cell .hname.empty { color: #555; font-style: italic; }
@@ -91,139 +72,114 @@
 
   .footer { margin-top: 16px; color: #555; font-size: 12px; line-height: 1.8; }
   .footer code { color: #e6c377; }
+  .footer a { color: #e6c377; text-decoration: none; border-bottom: 1px solid #e6c377; }
+
+  .warn-banner {
+    background: linear-gradient(90deg, rgba(231,76,60,.15), rgba(231,76,60,.05));
+    border: 1px solid rgba(231,76,60,.5); color: #ff8a80;
+    padding: 10px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 16px;
+    display: none;
+  }
+  .warn-banner.show { display: block; }
+
+  #authOverlay { display:none; position:fixed; inset:0; background:#0c0d11; z-index:99999; flex-direction:column; align-items:center; justify-content:center; background-image: radial-gradient(circle at 50% 0%, rgba(230,195,119,.08), transparent 40%); padding: 20px;}
+  .auth-box { background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.3); padding: 40px 30px; border-radius: 16px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 0 40px rgba(230,195,119,.1); }
+  .auth-box input { width:100%; padding:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); color:#fff; border-radius:8px; margin-bottom:16px; outline:none; font-size:15px; text-align:center; }
+  .auth-box button { width:100%; padding:12px; background:rgba(230,195,119,.15); border:1px solid rgba(230,195,119,.6); color:#e6c377; border-radius:8px; cursor:pointer; font-weight:700; font-size:15px; letter-spacing: .1em; }
 </style>
 </head>
 <body>
 
-<!-- ====== 新增：管理员验证遮罩层 ====== -->
-<div id="authOverlay" style="display:none; position:fixed; inset:0; background:#0c0d11; z-index:99999; flex-direction:column; align-items:center; justify-content:center; background-image: radial-gradient(circle at 50% 0%, rgba(230,195,119,.08), transparent 40%);">
-  <div style="background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.3); padding: 40px; border-radius: 16px; width: 340px; text-align: center; box-shadow: 0 0 40px rgba(230,195,119,.1);">
-    <div style="font-size: 40px; margin-bottom: 10px;">🔒</div>
-    <h2 style="color:#e6c377; margin-bottom: 8px; font-size: 20px; font-weight: 800; letter-spacing: .1em;">管理员验证</h2>
-    <p style="color:#8b8f9a; font-size: 13px; margin-bottom: 24px;">此页面为赛事控制台，非管理员请勿操作</p>
-    
-    <input type="password" id="authPasswordInput" placeholder="请输入管理密码" style="width:100%; padding:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); color:#fff; border-radius:8px; margin-bottom:16px; outline:none; font-size:15px; text-align:center;">
-    
-    <button id="authSubmitBtn" style="width:100%; padding:12px; background:rgba(230,195,119,.15); border:1px solid rgba(230,195,119,.6); color:#e6c377; border-radius:8px; cursor:pointer; font-weight:700; font-size:15px; letter-spacing: .1em; transition: .2s;">验证并进入</button>
-    
+<div id="authOverlay">
+  <div class="auth-box">
+    <div style="font-size: 40px; margin-bottom: 10px;">🧑‍⚖️</div>
+    <h2 style="color:#e6c377; margin-bottom: 8px; font-size: 20px; font-weight: 800; letter-spacing: .1em;">副裁判端验证</h2>
+    <p style="color:#8b8f9a; font-size: 13px; margin-bottom: 24px;">此页面用于登记战绩，非副裁判请勿操作</p>
+    <input type="password" id="authPasswordInput" placeholder="请输入副裁判密码">
+    <button id="authSubmitBtn">验证并进入</button>
     <div id="authError" style="color:#e74c3c; font-size:13px; margin-top:12px; min-height:18px;"></div>
-    
-    <!-- 给小白指路 -->
     <div style="margin-top: 24px; padding-top: 20px; border-top: 1px dashed rgba(255,255,255,.1); font-size: 13px; color: #8b8f9a;">
-      如果你是选手或观众，请前往：<br><br>
+      如果你是观众或导播，请前往：<br><br>
       <div style="display:flex; justify-content:center; gap: 15px;">
         <a href="index.html" style="color:#e6c377; text-decoration:none; border-bottom:1px solid #e6c377; padding-bottom:2px;">看实时战绩</a>
-        <a href="player.html" style="color:#e6c377; text-decoration:none; border-bottom:1px solid #e6c377; padding-bottom:2px;">去选手中心</a>
+        <a href="director.html" style="color:#e6c377; text-decoration:none; border-bottom:1px solid #e6c377; padding-bottom:2px;">导播端</a>
       </div>
     </div>
   </div>
 </div>
-<!-- ====== 遮罩层结束 ====== -->
 
-  <h1>永劫无间 · 赛点积分赛控制台</h1>
-  <div class="sub">击杀分 1.5 / 个 · 排名分 10/8/7/6/5/4/3/2/1 · 赛点 39 分 · 五局制</div>
+<h1>永劫无间 · 赛点积分赛副裁判端</h1>
+<div class="sub">击杀 2.5 / 个 · 排名 3/2.5/2/1.5/1/0.5/0.4/0.3/0.2/0.1 · 赛点 28 分 · 五局制 · 赛点后吃鸡夺冠，否则 5 局打完比总分</div>
 
-  <div class="toolbar">
-    <div class="game-selector">
-      <span style="color:#8b8f9a; font-size:14px; margin-right:6px;">当前局：</span>
-      <button id="gameBtn0" class="active" onclick="switchGame(0)">第1局</button>
-      <button id="gameBtn1" onclick="switchGame(1)">第2局</button>
-      <button id="gameBtn2" onclick="switchGame(2)">第3局</button>
-      <button id="gameBtn3" onclick="switchGame(3)">第4局</button>
-      <button id="gameBtn4" onclick="switchGame(4)">第5局</button>
-    </div>
-    <button id="addPlayerBtn">＋ 添加选手</button>
-    <button id="reloadAssetsBtn">🔄 刷新资源</button>
-    <button id="resetBtn" class="danger">⟲ 重置比赛</button>
+<div class="warn-banner" id="warnBanner"></div>
 
-    <div class="right-controls">
-      <div class="control-group">
-        <span>📊 展示页：</span>
-        <select id="modeSelect">
-          <option value="hero-wall">英雄墙</option>
-          <option value="focus">聚焦某位</option>
-          <option value="carousel">轮播</option>
-          <option value="scoreboard">积分榜</option>
-          <option value="hidden">🚫 不显示</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <span>🎯 聚焦：</span>
-        <select id="focusSelect">
-          <option value="">选择选手…</option>
-        </select>
-      </div>
-      <button id="carouselBtn">▶ 开始轮播</button>
-      <div class="divider"></div>
-      <div class="control-group">
-        <span>🎴 导播卡：</span>
-        <select id="cardSelect">
-          <option value="">不显示</option>
-        </select>
-      </div>
-    </div>
+<div class="toolbar">
+  <div class="game-selector">
+    <span>当前局：</span>
+    <button id="gameBtn0" class="active" onclick="switchGame(0)">第1局</button>
+    <button id="gameBtn1" onclick="switchGame(1)">第2局</button>
+    <button id="gameBtn2" onclick="switchGame(2)">第3局</button>
+    <button id="gameBtn3" onclick="switchGame(3)">第4局</button>
+    <button id="gameBtn4" onclick="switchGame(4)">第5局</button>
   </div>
+  <button id="addPlayerBtn">＋ 添加选手</button>
+  <button id="reloadAssetsBtn">🔄 刷新资源</button>
+  <button id="resetBtn" class="danger">⟲ 重置比赛</button>
+</div>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th style="width:140px;">选手ID</th>
-          <th style="width:64px;">头像</th>
-          <th style="width:80px;">段位</th>
-          <th style="width:80px;">场伤</th>
-          <th style="width:90px;">本局英雄</th>
-          <th style="width:80px;">击杀数</th>
-          <th style="width:80px;">排名</th>
-          <th style="width:90px;">本局得分</th>
-          <th style="width:90px;">总积分</th>
-          <th style="width:70px;">赛点</th>
-          <th style="width:50px;"></th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
-  </div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:140px;">选手ID</th>
+        <th style="width:90px;">头像</th>
+        <th style="width:90px;">段位</th>
+        <th style="width:90px;">场伤</th>
+        <th style="width:140px;">本局英雄</th>
+        <th style="width:80px;">击杀数</th>
+        <th style="width:80px;">排名</th>
+        <th style="width:90px;">本局得分</th>
+        <th style="width:90px;">总积分</th>
+        <th style="width:70px;">赛点</th>
+        <th style="width:50px;"></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
 
-  <div class="footer">
-    💡 英雄图片放 <code>public/heroes/</code> · 头像图片放 <code>public/avatars/</code><br>
-    段位 / 场伤 由选手自己填（此处只读展示） · 本局英雄由选手自己选 · 修改自动保存并实时同步
-  </div>
+<div class="footer">
+  💡 英雄图片放 <code>public/heroes/</code> · 头像图片放 <code>public/avatars/</code><br>
+  本页为战绩唯一录入入口 · 同选手跨局使用同一英雄会有软提示（允许强制登记）· 修改自动保存并实时同步到导播端 / 大屏 / 观众页
+</div>
 
 <script>
-// ====== 拦截验证逻辑 ======
-const ADMIN_PWD = 'xiaohubei'; // 你的专属密码
+const REFEREE_PWD = 'caipan2024';
 const authOverlay = document.getElementById('authOverlay');
 const authInput = document.getElementById('authPasswordInput');
 const authBtn = document.getElementById('authSubmitBtn');
 const authError = document.getElementById('authError');
 
-// 检查本地是否已经记住密码
-if (localStorage.getItem('naraka_admin_auth') !== ADMIN_PWD) {
+if (localStorage.getItem('naraka_referee_auth') !== REFEREE_PWD) {
   authOverlay.style.display = 'flex';
 } else {
   authOverlay.style.display = 'none';
 }
 
 function verifyAdmin() {
-  if (authInput.value === ADMIN_PWD) {
-    localStorage.setItem('naraka_admin_auth', ADMIN_PWD); // 记住密码
-    authOverlay.style.display = 'none'; // 放行
+  if (authInput.value === REFEREE_PWD) {
+    localStorage.setItem('naraka_referee_auth', REFEREE_PWD);
+    authOverlay.style.display = 'none';
   } else {
     authError.textContent = '密码错误，请重新输入';
     authInput.value = '';
   }
 }
-
 authBtn.addEventListener('click', verifyAdmin);
-authInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') verifyAdmin();
-});
-// ====== 拦截验证逻辑结束 ======
+authInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyAdmin(); });
 
-
-// ⚠️ 请确保这里是你 Railway 的地址，且结尾没有斜杠
-const API = 'https://match-production-529746ca.up.railway.app'; 
+// ⚠️ 保持你的 Railway 线上地址
+const API = 'https://match-production-529746ca.up.railway.app';
 let state = null;
 let currentGame = 0;
 let heroOptions = [];
@@ -236,9 +192,7 @@ async function loadState() {
     heroOptions = state.assets.heroes || [];
     avatarOptions = state.assets.avatars || [];
   }
-  if (typeof state.currentGame === 'number') {
-    currentGame = state.currentGame;
-  }
+  if (typeof state.currentGame === 'number') currentGame = state.currentGame;
   render();
   document.querySelectorAll('.game-selector button').forEach((btn, i) => {
     btn.classList.toggle('active', i === currentGame);
@@ -261,19 +215,18 @@ function escapeHtml(str) {
 }
 
 function calcGameScore(kills, rank) {
-  const kp = (kills || 0) * 1.5;
+  const kp = (kills || 0) * 2.5;
   const rp = rank
-    ? rank === 1 ? 10 : rank === 2 ? 8 : rank === 3 ? 7
-    : rank === 4 ? 6 : rank === 5 ? 5 : rank === 6 ? 4 
-    : rank === 7 ? 3 : rank === 8 ? 2 : rank === 9 ? 1 : 0
+    ? rank === 1 ? 3 : rank === 2 ? 2.5 : rank === 3 ? 2
+    : rank === 4 ? 1.5 : rank === 5 ? 1 : rank === 6 ? 0.5
+    : rank === 7 ? 0.4 : rank === 8 ? 0.3 : rank === 9 ? 0.2
+    : rank === 10 ? 0.1 : 0
     : 0;
   return kp + rp;
 }
 function calcTotal(p) {
   let total = 0;
-  for (let g = 0; g < state.maxGames; g++) {
-    total += calcGameScore(p.kills[g], p.ranks[g]);
-  }
+  for (let g = 0; g < state.maxGames; g++) total += calcGameScore(p.kills[g], p.ranks[g]);
   return total;
 }
 
@@ -298,6 +251,19 @@ function render() {
   const tbody = document.getElementById('tableBody');
   let bodyHtml = '';
 
+  const mpCount = state.players.filter(p => calcTotal(p) >= state.threshold).length;
+  const champ = (state.standings || []).find(p => p.isChampion);
+  const warnEl = document.getElementById('warnBanner');
+  if (champ) {
+    warnEl.classList.add('show');
+    warnEl.textContent = `🏆 冠军已产生：${stripExt(champ.id)}（${currentGame === state.maxGames - 1 ? '5 局总分结算' : '赛点后吃鸡夺冠'}）`;
+  } else if (mpCount > 0) {
+    warnEl.classList.add('show');
+    warnEl.textContent = `🔥 已有 ${mpCount} 名选手进入赛点（≥ ${state.threshold} 分），本局起吃鸡即夺冠`;
+  } else {
+    warnEl.classList.remove('show');
+  }
+
   state.players.forEach((p, idx) => {
     const kills = p.kills[currentGame] || 0;
     const rank = p.ranks[currentGame];
@@ -311,6 +277,16 @@ function render() {
       avatarOpts += `<option value="${escapeHtml(a)}" ${p.avatar === a ? 'selected' : ''}>${escapeHtml(stripExt(a))}</option>`;
     });
 
+    let heroOpts = '<option value="">— 未登记 —</option>';
+    heroOptions.forEach(h => {
+      let usedIn = -1;
+      for (let g = 0; g < state.maxGames; g++) {
+        if (g !== currentGame && p.heroes[g] === h) { usedIn = g; break; }
+      }
+      const label = escapeHtml(stripExt(h)) + (usedIn >= 0 ? ` (第${usedIn + 1}局已用)` : '');
+      heroOpts += `<option value="${escapeHtml(h)}" ${hero === h ? 'selected' : ''}>${label}</option>`;
+    });
+
     const heroHtml = hero
       ? `<div class="hero-cell">
            <img class="hero-preview" src="/heroes/${encodeURIComponent(hero)}" onerror="this.style.visibility='hidden'">
@@ -318,13 +294,13 @@ function render() {
          </div>`
       : `<div class="hero-cell">
            <div style="width:36px;height:36px;"></div>
-           <div class="hname empty">未选择</div>
+           <div class="hname empty">未登记</div>
          </div>`;
 
     const tierHtml = p.tier
       ? `<span class="tier-badge">${escapeHtml(p.tier)}</span>`
       : `<span class="tier-badge empty">未填</span>`;
-    const dmgHtml = p.damage !== '' && p.damage !== undefined && p.damage !== null
+    const dmgHtml = (p.damage !== '' && p.damage !== undefined && p.damage !== null)
       ? escapeHtml(String(p.damage))
       : `<span style="color:#555">—</span>`;
 
@@ -336,12 +312,16 @@ function render() {
         <select data-field="avatar" style="font-size:11px;">${avatarOpts}</select>
       </div>
     </td>`;
-    bodyHtml += `<td class="tier-cell">${tierHtml}</td>`;
-    bodyHtml += `<td class="dmg-cell">${dmgHtml}</td>`;
-    bodyHtml += `<td class="hero-cell-wrap">${heroHtml}</td>`;
+    bodyHtml += `<td>${tierHtml}</td>`;
+    bodyHtml += `<td>${dmgHtml}</td>`;
+    bodyHtml += `<td>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:center;">
+        ${heroHtml}
+        <select data-field="hero" style="font-size:11px;min-width:100px;">${heroOpts}</select>
+      </div>
+    </td>`;
     bodyHtml += `<td><input type="number" min="0" value="${kills}" data-field="kills" style="width:60px"></td>`;
-    bodyHtml += `<td><select data-field="rank" style="width:70px">
-      <option value="">-</option>`;
+    bodyHtml += `<td><select data-field="rank" style="width:70px"><option value="">-</option>`;
     for (let r = 1; r <= 12; r++) {
       bodyHtml += `<option value="${r}" ${rank === r ? 'selected' : ''}>${r}</option>`;
     }
@@ -360,39 +340,6 @@ function render() {
   tbody.querySelectorAll('.remove-btn').forEach(btn => {
     btn.addEventListener('click', onRemovePlayer);
   });
-
-  renderDisplayControls();
-}
-
-function renderDisplayControls() {
-  const modeSel = document.getElementById('modeSelect');
-  modeSel.value = state.displayMode || 'hero-wall';
-
-  const focusSel = document.getElementById('focusSelect');
-  const prevFocus = state.focusPlayerId || '';
-  focusSel.innerHTML = '<option value="">选择选手…</option>';
-  state.players.forEach(p => {
-    focusSel.innerHTML += `<option value="${escapeHtml(p.id)}" ${prevFocus === p.id ? 'selected' : ''}>${escapeHtml(p.id)}</option>`;
-  });
-  focusSel.disabled = (state.displayMode !== 'focus');
-
-  const carBtn = document.getElementById('carouselBtn');
-  if (state.carouselRunning) {
-    carBtn.textContent = '⏹ 停止轮播';
-    carBtn.classList.add('active');
-  } else {
-    carBtn.textContent = '▶ 开始轮播';
-    carBtn.classList.remove('active');
-  }
-  carBtn.disabled = (state.displayMode !== 'carousel');
-
-  const cardSel = document.getElementById('cardSelect');
-  const currentCardId = state.cardPlayerId || '';
-  let opts = '<option value="">不显示</option>';
-  state.players.forEach(p => {
-    opts += `<option value="${escapeHtml(p.id)}" ${currentCardId === p.id ? 'selected' : ''}>${escapeHtml(p.id)}</option>`;
-  });
-  cardSel.innerHTML = opts;
 }
 
 function onFieldChange(e) {
@@ -403,16 +350,29 @@ function onFieldChange(e) {
   const player = state.players[idx];
 
   if (field === 'id') {
-    const oldId = player.id;
     player.id = el.value.trim() || `选手${idx + 1}`;
-    if (state.cardPlayerId === oldId) state.cardPlayerId = player.id;
-    if (state.focusPlayerId === oldId) state.focusPlayerId = player.id;
   } else if (field === 'avatar') {
     player.avatar = el.value || '';
   } else if (field === 'kills') {
     player.kills[currentGame] = Math.max(0, parseInt(el.value) || 0);
   } else if (field === 'rank') {
     player.ranks[currentGame] = el.value ? parseInt(el.value) : null;
+  } else if (field === 'hero') {
+    const newHero = el.value || '';
+    if (newHero) {
+      let usedIn = -1;
+      for (let g = 0; g < state.maxGames; g++) {
+        if (g !== currentGame && player.heroes[g] === newHero) { usedIn = g; break; }
+      }
+      if (usedIn >= 0) {
+        const ok = confirm(`${stripExt(player.id)} 在第 ${usedIn + 1} 局已使用过【${stripExt(newHero)}】\n\n是否仍强制登记？\n（取消 = 放弃本次选择）`);
+        if (!ok) {
+          render();
+          return;
+        }
+      }
+    }
+    player.heroes[currentGame] = newHero;
   }
 
   saveState();
@@ -450,14 +410,6 @@ function saveState() {
   }, 200);
 }
 
-async function pushDisplayMode(extra) {
-  await fetch(API + '/api/display/mode', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(extra)
-  });
-}
-
 document.getElementById('addPlayerBtn').onclick = async () => {
   if (state.players.length >= 16) { alert('最多 16 名选手'); return; }
   const res = await fetch(API + '/api/add-player', { method: 'POST' });
@@ -473,32 +425,21 @@ document.getElementById('resetBtn').onclick = async () => {
   switchGame(0);
 };
 
-document.getElementById('modeSelect').onchange = async (e) => {
-  await pushDisplayMode({ mode: e.target.value });
-};
-
-document.getElementById('focusSelect').onchange = async (e) => {
-  await pushDisplayMode({ mode: 'focus', focusPlayerId: e.target.value || null });
-};
-
-document.getElementById('carouselBtn').onclick = async () => {
-  await pushDisplayMode({ carouselRunning: !state.carouselRunning });
-};
-
-document.getElementById('cardSelect').onchange = (e) => {
-  state.cardPlayerId = e.target.value || null;
-  saveState();
-};
-
 const evtSource = new EventSource(API + '/api/events');
 evtSource.onmessage = (e) => {
   try {
     const data = JSON.parse(e.data);
     if (!state) return;
+    const active = document.activeElement;
+    if (active && active.tagName === 'INPUT' && active.closest('#tableBody')) return;
 
     state.displayMode = data.displayMode;
     state.focusPlayerId = data.focusPlayerId;
     state.carouselRunning = data.carouselRunning;
+    state.threshold = data.threshold;
+    state.maxGames = data.maxGames;
+    state.standings = data.standings;
+    if (data.cardPlayerId !== undefined) state.cardPlayerId = data.cardPlayerId;
 
     if (typeof data.currentGame === 'number' && data.currentGame !== currentGame) {
       currentGame = data.currentGame;
@@ -507,52 +448,15 @@ evtSource.onmessage = (e) => {
       });
     }
 
-    const needRefresh = data.players.some((p, i) => {
-      const cur = state.players[i];
-      if (!cur) return true;
-      return cur.tier !== p.tier || cur.damage !== p.damage ||
-             JSON.stringify(cur.heroes) !== JSON.stringify(p.heroes);
-    });
-    if (needRefresh) {
+    if (data.players && data.players.length === state.players.length) {
       data.players.forEach((p, i) => {
-        if (state.players[i]) {
-          state.players[i].tier = p.tier;
-          state.players[i].damage = p.damage;
-          state.players[i].heroes = p.heroes;
-        }
-      });
-      const tbody = document.getElementById('tableBody');
-      const rows = tbody.querySelectorAll('tr');
-      state.players.forEach((p, idx) => {
-        const tr = rows[idx];
-        if (!tr) return;
-        const tierCell = tr.querySelector('.tier-cell');
-        if (tierCell) {
-          tierCell.innerHTML = p.tier
-            ? `<span class="tier-badge">${escapeHtml(p.tier)}</span>`
-            : `<span class="tier-badge empty">未填</span>`;
-        }
-        const dmgCell = tr.querySelector('.dmg-cell');
-        if (dmgCell) {
-          dmgCell.innerHTML = (p.damage !== '' && p.damage != null)
-            ? escapeHtml(String(p.damage))
-            : `<span style="color:#555">—</span>`;
-        }
-        const heroCell = tr.querySelector('.hero-cell-wrap');
-        if (heroCell) {
-          const hero = (p.heroes && p.heroes[currentGame]) || '';
-          heroCell.innerHTML = hero
-            ? `<div class="hero-cell"><img class="hero-preview" src="/heroes/${encodeURIComponent(hero)}" onerror="this.style.visibility='hidden'"><div class="hname">${escapeHtml(stripExt(hero))}</div></div>`
-            : `<div class="hero-cell"><div style="width:36px;height:36px;"></div><div class="hname empty">未选择</div></div>`;
-        }
+        if (state.players[i]) state.players[i].votes = p.votes;
       });
     }
-
-    renderDisplayControls();
-  } catch (err) { /* 忽略 */ }
+    render();
+  } catch (err) { /* ignore */ }
 };
 
-// 初始加载
 loadState();
 </script>
 </body>

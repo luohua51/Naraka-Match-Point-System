@@ -1,12 +1,12 @@
 {
   "players": [
     {
-      "id": "八级大狂风",
-      "avatar": "八级大狂风.webp",
+      "id": "选手1",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
-        "万钧.webp",
+        "",
         "",
         "",
         "",
@@ -25,11 +25,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "土豆",
-      "avatar": "土豆.webp",
+      "id": "选手2",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -52,11 +53,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "小小嘉",
-      "avatar": "天天开心小小嘉.webp",
+      "id": "选手3",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -79,11 +81,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "妥协",
-      "avatar": "妥协.webp",
+      "id": "选手4",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -106,11 +109,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "小予",
-      "avatar": "小予.webp",
+      "id": "选手5",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -133,11 +137,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "小申",
-      "avatar": "小申.webp",
+      "id": "选手6",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -160,11 +165,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "小虎",
-      "avatar": "小虎.webp",
+      "id": "选手7",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -187,11 +193,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "你的心思难猜",
-      "avatar": "你的心思难懂.webp",
+      "id": "选手8",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -214,11 +221,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "小运",
-      "avatar": "小运.webp",
+      "id": "选手9",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -241,11 +249,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "雨眠",
-      "avatar": "雨眠.webp",
+      "id": "选手10",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -268,11 +277,12 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "鸽子",
-      "avatar": "鸽子.webp",
+      "id": "选手11",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -283,23 +293,24 @@
         ""
       ],
       "kills": [
-        8,
+        0,
         0,
         0,
         0,
         0
       ],
       "ranks": [
-        1,
+        null,
         null,
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     },
     {
-      "id": "璇璇",
-      "avatar": "璇璇.webp",
+      "id": "选手12",
+      "avatar": "",
       "tier": "",
       "damage": "",
       "heroes": [
@@ -322,17 +333,18 @@
         null,
         null,
         null
-      ]
+      ],
+      "votes": 0
     }
   ],
   "currentGame": 0,
-  "threshold": 39,
+  "threshold": 28,
   "maxGames": 5,
   "visible": true,
   "scoreboardCollapsed": false,
   "champion": null,
   "cardPlayerId": null,
   "displayMode": "hero-wall",
-  "focusPlayerId": "八级大狂风",
-  "carouselRunning": true
+  "focusPlayerId": null,
+  "carouselRunning": false
 }

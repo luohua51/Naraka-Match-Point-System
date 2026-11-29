@@ -9,5 +9,8 @@
   "dependencies": {
     "cors": "^2.8.6",
     "express": "^4.22.3"
-  }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
 }

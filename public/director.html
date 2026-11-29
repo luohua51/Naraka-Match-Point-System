@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>永劫无间 · 赛点积分赛导播端</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #0c0d11; color: #e8e6e1;
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    padding: 20px; min-height: 100vh;
+    background-image: radial-gradient(circle at 50% 0%, rgba(230,195,119,.05), transparent 40%);
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  
+  .header-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, rgba(230,195,119,.1) 0%, rgba(230,195,119,.02) 100%);
+    padding: 20px 30px; border-radius: 12px; border: 1px solid rgba(230,195,119,.3);
+    margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.3); flex-wrap: wrap; gap: 20px;
+  }
+  .header-title { display: flex; flex-direction: column; gap: 6px; }
+  .header-title h1 { font-size: 24px; color: #e6c377; letter-spacing: .1em; font-weight: 800; }
+  .header-title .sub { color: #8b8f9a; font-size: 13px; }
+  
+  .stat-cards { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat-card {
+    background: rgba(0,0,0,.3); padding: 12px 20px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.05); display: flex; flex-direction: column; align-items: center; min-width: 90px; flex: 1;
+  }
+  .stat-card .label { font-size: 12px; color: #8b8f9a; margin-bottom: 4px; white-space: nowrap; }
+  .stat-card .value { font-size: 22px; font-weight: 900; color: #fff; white-space: nowrap; }
+  .stat-card .value.highlight { color: #e6c377; text-shadow: 0 0 15px rgba(230,195,119,.5); }
+  .stat-card .value.red { color: #e74c3c; text-shadow: 0 0 15px rgba(231,76,60,.5); }
+  
+  .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+  
+  .panel {
+    background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.2);
+    border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .panel-title {
+    font-size: 16px; color: #e6c377; font-weight: 700; letter-spacing: .1em;
+    display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,.1);
+  }
+  
+  .mode-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .mode-btn {
+    background: rgba(255,255,255,.03); border: 2px solid rgba(255,255,255,.1);
+    color: #b8bcc6; padding: 16px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 15px; font-weight: 700; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .mode-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .mode-btn.active { background: rgba(230,195,119,.15); border-color: #e6c377; color: #e6c377; box-shadow: 0 0 20px rgba(230,195,119,.3); }
+  
+  .select-group { display: flex; flex-direction: column; gap: 8px; }
+  .select-group label { font-size: 13px; color: #8b8f9a; }
+  .select-row { display: flex; gap: 12px; align-items: center; }
+  select {
+    flex: 1; background: rgba(0,0,0,.3); border: 1px solid rgba(230,195,119,.4);
+    color: #e6c377; padding: 14px 16px; border-radius: 8px; font-size: 15px; outline: none; cursor: pointer;
+    width: 100%;
+  }
+  select:focus { border-color: #e6c377; }
+  select:disabled { opacity: .4; cursor: not-allowed; border-color: #333; color: #666; }
+  select option { color: #000; background: #fff; }
+  
+  .carousel-btn {
+    background: rgba(230,195,119,.1); border: 2px solid rgba(230,195,119,.4);
+    color: #e6c377; padding: 16px; border-radius: 8px; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: .2s; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  }
+  .carousel-btn:hover:not(:disabled) { background: rgba(230,195,119,.2); }
+  .carousel-btn.active { background: #e6c377; color: #0c0d11; box-shadow: 0 0 25px rgba(230,195,119,.5); }
+  .carousel-btn:disabled { opacity: .3; cursor: not-allowed; }
+  
+  .quick-board {
+    background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.2);
+    border-radius: 12px; padding: 24px;
+  }
+  .qb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+  .qb-card {
+    background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden;
+  }
+  .qb-card.champ { border-color: #e6c377; background: linear-gradient(90deg, rgba(230,195,119,.15), transparent); }
+  .qb-card.mp { border-color: #e74c3c; background: linear-gradient(90deg, rgba(231,76,60,.1), transparent); }
+  .qb-place { font-size: 20px; font-weight: 900; color: #666; width: 24px; text-align: center; flex-shrink: 0; }
+  .qb-place.p1 { color: #ffd700; } .qb-place.p2 { color: #e0e0e0; } .qb-place.p3 { color: #d18a4a; }
+  .qb-info { flex: 1; min-width: 0; }
+  .qb-name { font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qb-score { font-size: 18px; font-weight: 900; color: #e6c377; flex-shrink: 0; }
+  .qb-tag {
+    position: absolute; right: 0; top: 0; padding: 2px 8px; font-size: 10px; font-weight: 900;
+    border-bottom-left-radius: 8px; letter-spacing: .05em;
+  }
+  .qb-tag.champ { background: linear-gradient(135deg, #ffe9a8, #e6c377); color: #0c0d11; }
+  .qb-tag.mp { background: #e74c3c; color: #fff; }
+
+  #authOverlay { display:none; position:fixed; inset:0; background:#0c0d11; z-index:99999; flex-direction:column; align-items:center; justify-content:center; background-image: radial-gradient(circle at 50% 0%, rgba(230,195,119,.08), transparent 40%); padding: 20px; }
+  .auth-box { background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.3); padding: 40px 30px; border-radius: 16px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 0 40px rgba(230,195,119,.1); }
+  .auth-box input { width:100%; padding:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); color:#fff; border-radius:8px; margin-bottom:16px; outline:none; font-size:15px; text-align:center; }
+  .auth-box button { width:100%; padding:12px; background:rgba(230,195,119,.15); border:1px solid rgba(230,195,119,.6); color:#e6c377; border-radius:8px; cursor:pointer; font-weight:700; font-size:15px; letter-spacing: .1em; transition: .2s; }
+
+  @media (max-width: 768px) {
+    body { padding: 10px; }
+    .header-bar { padding: 15px; flex-direction: column; align-items: stretch; gap: 15px; }
+    .header-title h1 { font-size: 20px; text-align: center; }
+    .header-title .sub { text-align: center; font-size: 12px; }
+    .stat-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { padding: 10px; min-width: unset; }
+    
+    .control-grid { grid-template-columns: 1fr; gap: 16px; }
+    .panel { padding: 16px; gap: 12px; }
+    .mode-btn { padding: 14px 10px; font-size: 14px; }
+    
+    .quick-board { padding: 16px; }
+    .qb-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .qb-card { padding: 10px; gap: 8px; }
+    .qb-place { font-size: 16px; width: 20px; }
+    .qb-name { font-size: 13px; }
+    .qb-score { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="authOverlay">
+  <div class="auth-box">
+    <div style="font-size: 40px; margin-bottom: 10px;">🎬</div>
+    <h2 style="color:#e6c377; margin-bottom: 8px; font-size: 20px; font-weight: 800; letter-spacing: .1em;">导播端验证</h2>
+    <p style="color:#8b8f9a; font-size: 13px; margin-bottom: 24px;">此页面为赛事展示控制台</p>
+    <input type="password" id="authPasswordInput" placeholder="请输入导播密码">
+    <button id="authSubmitBtn">验证并进入</button>
+    <div id="authError" style="color:#e74c3c; font-size:13px; margin-top:12px; min-height:18px;"></div>
+    <div style="margin-top: 24px; padding-top: 20px; border-top: 1px dashed rgba(255,255,255,.1); font-size: 13px; color: #8b8f9a;">
+      如果你是观众或副裁判，请前往：<br><br>
+      <div style="display:flex; justify-content:center; gap: 15px;">
+        <a href="index.html" style="color:#e6c377; text-decoration:none; border-bottom:1px solid #e6c377; padding-bottom:2px;">看实时战绩</a>
+        <a href="referee.html" style="color:#e6c377; text-decoration:none; border-bottom:1px solid #e6c377; padding-bottom:2px;">副裁判端</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="header-bar">
+    <div class="header-title">
+      <h1>永劫无间 · 导播控制台</h1>
+      <div class="sub">击杀 2.5 / 个 · 排名 3/2.5/2/1.5/1/0.5/0.4/0.3/0.2/0.1 · 赛点 28 分</div>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="label">当前局数</div>
+        <div class="value highlight" id="curGameLabel">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">赛点线</div>
+        <div class="value" id="thresholdLabel">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">赛点人数</div>
+        <div class="value red" id="mpCountLabel">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">冠军状态</div>
+        <div class="value highlight" id="champLabel" style="font-size: 16px; margin-top: 6px;">-</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="control-grid">
+    <div class="panel">
+      <div class="panel-title">📺 大屏展示内容</div>
+      <div class="mode-buttons">
+        <button class="mode-btn" data-mode="hero-wall" onclick="setMode('hero-wall')">英雄墙</button>
+        <button class="mode-btn" data-mode="carousel" onclick="setMode('carousel')">轮播模式</button>
+        <button class="mode-btn" data-mode="scoreboard" onclick="setMode('scoreboard')">积分榜</button>
+        <button class="mode-btn" data-mode="hidden" onclick="setMode('hidden')" style="color:#e74c3c; border-color:rgba(231,76,60,.4);">隐藏大屏</button>
+      </div>
+      <button class="carousel-btn" id="carouselBtn" onclick="toggleCarousel()">▶ 开始轮播</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🎯 聚焦与大屏卡片</div>
+      
+      <div class="select-group">
+        <label>聚焦某位选手（大屏显示该选手详情）</label>
+        <div class="select-row">
+          <select id="focusSelect" onchange="changeFocus(this.value)">
+            <option value="">选择选手…</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="select-group" style="margin-top: 10px;">
+        <label>上屏导播卡（侧边条显示选手实时数据）</label>
+        <div class="select-row">
+          <select id="cardSelect" onchange="changeCard(this.value)">
+            <option value="">不显示</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-board">
+    <div class="panel-title">🏆 赛况速览（仅供导播参考）</div>
+    <div class="qb-grid" id="qbGrid">
+      <div style="color:#666; grid-column: 1/-1; text-align:center; padding: 20px;">等待数据接入...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DIRECTOR_PWD = 'daobo2024';
+const authOverlay = document.getElementById('authOverlay');
+if (localStorage.getItem('naraka_director_auth') !== DIRECTOR_PWD) {
+  authOverlay.style.display = 'flex';
+}
+document.getElementById('authSubmitBtn').onclick = () => {
+  if (document.getElementById('authPasswordInput').value === DIRECTOR_PWD) {
+    localStorage.setItem('naraka_director_auth', DIRECTOR_PWD);
+    authOverlay.style.display = 'none';
+  } else {
+    document.getElementById('authError').textContent = '密码错误';
+  }
+};
+document.getElementById('authPasswordInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('authSubmitBtn').click();
+});
+
+// ⚠️ 保持你的 Railway 线上地址
+const API = 'https://match-production-529746ca.up.railway.app'; 
+let state = null;
+let currentGame = 0;
+
+async function loadState() {
+  const res = await fetch(API + '/api/state');
+  state = await res.json();
+  currentGame = state.currentGame || 0;
+  renderAll();
+}
+
+function stripExt(name) { return String(name).replace(/\.[^/.]+$/, ''); }
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+function calcGameScore(kills, rank) {
+  const kp = (kills || 0) * 2.5;
+  const rp = rank ? (rank === 1 ? 3 : rank === 2 ? 2.5 : rank === 3 ? 2 : rank === 4 ? 1.5 : rank === 5 ? 1 : rank === 6 ? 0.5 : rank === 7 ? 0.4 : rank === 8 ? 0.3 : rank === 9 ? 0.2 : rank === 10 ? 0.1 : 0) : 0;
+  return kp + rp;
+}
+function calcTotal(p) {
+  let total = 0;
+  for (let g = 0; g < state.maxGames; g++) total += calcGameScore(p.kills[g], p.ranks[g]);
+  return total;
+}
+
+function renderAll() {
+  if (!state) return;
+
+  const threshold = state.threshold || 28; 
+  document.getElementById('curGameLabel').textContent = `第${currentGame + 1}局`;
+  document.getElementById('thresholdLabel').textContent = `${threshold}分`;
+  
+  const players = state.standings || state.players.map(p => ({...p, total: calcTotal(p)}));
+  const mpCount = players.filter(p => (p.total !== undefined ? p.total : calcTotal(p)) >= threshold).length;
+  document.getElementById('mpCountLabel').textContent = `${mpCount}人`;
+  
+  const champ = players.find(p => p.isChampion);
+  document.getElementById('champLabel').textContent = champ ? `${stripExt(champ.id)}` : '未产生';
+
+  const qbGrid = document.getElementById('qbGrid');
+  let qbHtml = '';
+  const sortedPlayers = [...players].sort((a, b) => {
+    const totalA = a.total !== undefined ? a.total : calcTotal(a);
+    const totalB = b.total !== undefined ? b.total : calcTotal(b);
+    return totalB - totalA;
+  });
+
+  sortedPlayers.slice(0, 8).forEach((p, idx) => {
+    const total = p.total !== undefined ? p.total : calcTotal(p);
+    const isMP = total >= threshold && !p.isChampion;
+    const isChamp = p.isChampion;
+    
+    let tagHtml = '';
+    if (isChamp) tagHtml = '<div class="qb-tag champ">冠军</div>';
+    else if (isMP) tagHtml = '<div class="qb-tag mp">赛点</div>';
+
+    qbHtml += `
+      <div class="qb-card ${isChamp ? 'champ' : ''} ${isMP ? 'mp' : ''}">
+        <div class="qb-place ${idx === 0 ? 'p1' : idx === 1 ? 'p2' : idx === 2 ? 'p3' : ''}">${idx + 1}</div>
+        <div class="qb-info">
+          <div class="qb-name">${escapeHtml(stripExt(p.id))}</div>
+        </div>
+        <div class="qb-score">${total.toFixed(1)}</div>
+        ${tagHtml}
+      </div>
+    `;
+  });
+  if (!qbHtml) qbHtml = '<div style="color:#666; grid-column: 1/-1; text-align:center; padding: 20px;">暂无选手数据</div>';
+  qbGrid.innerHTML = qbHtml;
+
+  const focusSel = document.getElementById('focusSelect');
+  const cardSel = document.getElementById('cardSelect');
+  
+  let focusOpts = '<option value="">选择选手…</option>';
+  let cardOpts = '<option value="">不显示</option>';
+  players.forEach(p => {
+    const sel1 = state.focusPlayerId === p.id ? 'selected' : '';
+    const sel2 = state.cardPlayerId === p.id ? 'selected' : '';
+    focusOpts += `<option value="${escapeHtml(p.id)}" ${sel1}>${escapeHtml(stripExt(p.id))}</option>`;
+    cardOpts += `<option value="${escapeHtml(p.id)}" ${sel2}>${escapeHtml(stripExt(p.id))}</option>`;
+  });
+  focusSel.innerHTML = focusOpts;
+  cardSel.innerHTML = cardOpts;
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === state.displayMode);
+  });
+  
+  if (state.displayMode === 'focus') focusSel.disabled = false;
+  else focusSel.disabled = true;
+
+  const carBtn = document.getElementById('carouselBtn');
+  if (state.displayMode !== 'carousel') {
+    carBtn.disabled = true;
+    carBtn.className = 'carousel-btn';
+    carBtn.textContent = '▶ 开始轮播 (需先切到轮播模式)';
+  } else {
+    carBtn.disabled = false;
+    if (state.carouselRunning) {
+      carBtn.className = 'carousel-btn active';
+      carBtn.textContent = '⏹ 停止轮播';
+    } else {
+      carBtn.className = 'carousel-btn';
+      carBtn.textContent = '▶ 开始轮播';
+    }
+  }
+}
+
+async function pushDisplayMode(extra) {
+  await fetch(API + '/api/display/mode', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(extra)
+  });
+}
+
+function setMode(mode) { pushDisplayMode({ mode: mode }); }
+function changeFocus(val) { if (!val) return; pushDisplayMode({ mode: 'focus', focusPlayerId: val }); }
+
+async function changeCard(val) {
+  const payload = {
+    players: state.players,
+    currentGame: currentGame,
+    threshold: state.threshold,
+    maxGames: state.maxGames,
+    cardPlayerId: val || null
+  };
+  await fetch(API + '/api/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+function toggleCarousel() { pushDisplayMode({ carouselRunning: !state.carouselRunning }); }
+
+const evtSource = new EventSource(API + '/api/events');
+evtSource.onmessage = (e) => {
+  try {
+    const data = JSON.parse(e.data);
+    if (!state) {
+      state = data;
+      loadState();
+      return;
+    }
+    state.displayMode = data.displayMode;
+    state.focusPlayerId = data.focusPlayerId;
+    state.carouselRunning = data.carouselRunning;
+    state.currentGame = data.currentGame;
+    state.threshold = data.threshold;
+    state.players = data.players;
+    state.standings = data.standings;
+    state.cardPlayerId = data.cardPlayerId;
+    currentGame = data.currentGame;
+    renderAll();
+  } catch (err) { /* ignore */ }
+};
+
+loadState();
+</script>
+</body>
+</html>

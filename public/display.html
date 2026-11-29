@@ -26,7 +26,6 @@
   @keyframes cardIn { 0% { transform: scale(.92); box-shadow: 0 0 0 rgba(230,195,119,0); } 50% { transform: scale(1.03); box-shadow: 0 0 40px rgba(230,195,119,.75); } 100% { transform: scale(1); box-shadow: 0 0 20px rgba(230,195,119,.25); } }
   .hw-card.empty { border-style: dashed; border-color: rgba(230,195,119,.2); }
   
-  /* 票王特效 */
   .hw-card.top-voted { border-color: #e74c3c; box-shadow: 0 0 20px rgba(231,76,60,.4); }
 
   .hw-hero { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; }
@@ -108,6 +107,7 @@
 <div id="stage"></div>
 
 <script>
+// ⚠️ 保持你的 Railway 线上地址
 const API = 'https://match-production-529746ca.up.railway.app'; 
 const stage = document.getElementById('stage');
 
@@ -118,6 +118,7 @@ let carouselPhase = 'idle';
 const CAROUSEL_PLAYER_MS = 5000;
 const CAROUSEL_WALL_MS = 3000;
 
+// 👇 原封不动的预加载逻辑
 let isPreloaded = false;
 function preloadAssets() {
   if (isPreloaded) return;
@@ -133,6 +134,27 @@ function preloadAssets() {
 function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 const stripExt = n => String(n).replace(/\.[^/.]+$/, '');
 const fmtScore = n => (n || 0).toFixed(1);
+
+// 👇 新规则的计算函数
+function calcRankPoints(rank) {
+  if (!rank) return 0;
+  switch (rank) {
+    case 1: return 3;
+    case 2: return 2.5;
+    case 3: return 2;
+    case 4: return 1.5;
+    case 5: return 1;
+    case 6: return 0.5;
+    case 7: return 0.4;
+    case 8: return 0.3;
+    case 9: return 0.2;
+    case 10: return 0.1;
+    default: return 0;
+  }
+}
+function calcGameScore(kills, rank) {
+  return (kills || 0) * 2.5 + calcRankPoints(rank);
+}
 
 const evtSource = new EventSource(API + '/api/events');
 evtSource.onmessage = (e) => { try { handleData(JSON.parse(e.data)); } catch (err) { console.error(err); } };
@@ -198,7 +220,6 @@ function renderHeroWall(data) {
   const players = data.players || [];
   const g = data.currentGame;
   
-  // 找最高票数
   let maxVotes = 0;
   data.standings.forEach(p => { if (p.votes > maxVotes) maxVotes = p.votes; });
 
@@ -210,21 +231,16 @@ function renderHeroWall(data) {
     const tier = p.tier ? escapeHtml(p.tier) : '';
     const kills = p.kills[g] || 0;
     const rank = p.ranks[g];
-    const killPoints = kills * 1.5;
-    const rankPoints = rank ? (rank === 1 ? 10 : rank === 2 ? 8 : rank === 3 ? 7 : rank === 4 ? 6 : rank === 5 ? 5 : rank === 6 ? 4 : rank === 7 ? 3 : rank === 8 ? 2 : rank === 9 ? 1 : 0) : 0;
-    const gameScore = killPoints + rankPoints;
+    
+    // 👇 采用新规则计算
+    const gameScore = calcGameScore(kills, rank);
 
     let total = 0;
     for (let i = 0; i < data.maxGames; i++) {
-      const k = p.kills[i] || 0;
-      const r = p.ranks[i];
-      total += k * 1.5;
-      total += r ? (r === 1 ? 10 : r === 2 ? 8 : r === 3 ? 7 : r === 4 ? 6 : r === 5 ? 5 : r === 6 ? 4 : r === 7 ? 3 : r === 8 ? 2 : r === 9 ? 1 : 0) : 0;
+      total += calcGameScore(p.kills[i] || 0, p.ranks[i]);
     }
 
-    // 票王判断
     const isTopVoted = (maxVotes > 0 && p.votes === maxVotes);
-
     const avatarHtml = p.avatar ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">` : initial;
 
     if (hero) {
@@ -280,7 +296,10 @@ function buildFocusBody(data, p, showDots) {
   const gameScore = gameData.gameTotal || 0;
   const rank = gameData.rank;
   const kills = gameData.kills || 0;
-  const isMP = p.total >= (data.threshold || 39) && !p.isChampion;
+  
+  // 👇 兜底改为 28
+  const isMP = p.total >= (data.threshold || 28) && !p.isChampion;
+  
   const badgeHtml = p.isChampion ? '<div class="focus-badge champ">🏆 冠军</div>' : (isMP ? '<div class="focus-badge mp">赛 点</div>' : '');
   const heroHtml = hero ? `<img src="/heroes/${encodeURIComponent(hero)}" onerror="this.style.visibility='hidden'">` : `<div style="font-size:140px;color:rgba(230,195,119,.15);font-weight:900;font-family:serif;">?</div>`;
   const avatarHtml = p.avatar ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">` : initial;
@@ -349,7 +368,10 @@ function updateCarouselContent() { if (carouselPhase === 'player') renderCarouse
 function renderScoreboard(data) {
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
-  const threshold = data.threshold || 39;
+  
+  // 👇 兜底改为 28
+  const threshold = data.threshold || 28;
+  
   let headHtml = '<div class="sb-head"><div>名次</div><div>头像</div><div>选手</div>';
   for (let g = 0; g < maxGames; g++) headHtml += `<div>第${g + 1}局</div>`;
   headHtml += '<div>总分</div></div>';
