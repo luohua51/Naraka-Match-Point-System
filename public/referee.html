@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>永劫无间 · 赛点积分赛副裁判端</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     background: #0c0d11; color: #e8e6e1;
     font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
@@ -19,16 +19,16 @@
     background: rgba(255,255,255,.02); padding: 15px; border-radius: 6px;
     border: 1px solid rgba(230,195,119,.15);
   }
-  button {
+  button.main-btn {
     background: rgba(230,195,119,.1); border: 1px solid rgba(230,195,119,.5);
     color: #e6c377; padding: 8px 16px; border-radius: 4px; cursor: pointer;
     font-size: 14px; transition: .2s;
   }
-  button:hover { background: rgba(230,195,119,.25); }
-  button:disabled { opacity: .35; cursor: not-allowed; }
-  button.danger { border-color: #c0392b; color: #e74c3c; }
-  button.danger:hover { background: rgba(192,57,43,.2); }
-  button.active { background: #e6c377; color: #0c0d11; font-weight: 700; }
+  button.main-btn:hover { background: rgba(230,195,119,.25); }
+  button.main-btn:disabled { opacity: .35; cursor: not-allowed; }
+  button.main-btn.danger { border-color: #c0392b; color: #e74c3c; }
+  button.main-btn.danger:hover { background: rgba(192,57,43,.2); }
+  button.main-btn.active { background: #e6c377; color: #0c0d11; font-weight: 700; }
 
   .game-selector { display: flex; gap: 6px; align-items: center; margin-right: 10px; }
   .game-selector span { color: #8b8f9a; font-size: 14px; margin-right: 6px; }
@@ -37,37 +37,53 @@
     overflow-x: auto; border: 1px solid rgba(230,195,119,.25); border-radius: 6px;
     background: rgba(255,255,255,.02); margin-top: 10px;
   }
-  table { border-collapse: collapse; width: 100%; min-width: 1180px; }
-  th, td { padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: center; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; min-width: 1100px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: center; font-size: 13px; }
   th { background: rgba(230,195,119,.08); color: #e6c377; font-weight: 500; white-space: nowrap; }
-  td { color: #d5d3ce; }
-  input[type="text"], input[type="number"], select {
+  td { color: #d5d3ce; vertical-align: middle; }
+  
+  input[type="text"], select {
     background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15);
-    color: #e8e6e1; padding: 5px 6px; border-radius: 3px; width: 100%; font-size: 13px; outline: none;
+    color: #e8e6e1; padding: 8px 10px; border-radius: 4px; width: 100%; font-size: 13px; outline: none;
   }
   input:focus, select:focus { border-color: #e6c377; }
   select option { color: #000 !important; background-color: #fff !important; }
 
   .avatar-preview {
-    width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+    width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
     background: rgba(255,255,255,.05); display: block; margin: 0 auto;
     border: 1px solid rgba(230,195,119,.3);
   }
-  .hero-preview { width: 36px; height: 36px; object-fit: contain; display: block; margin: 0 auto; }
-  .hero-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .hero-cell .hname { font-size: 11px; color: #8b8f9a; }
-  .hero-cell .hname.empty { color: #555; font-style: italic; }
 
-  .tier-badge {
-    display: inline-block; padding: 2px 8px; border-radius: 10px;
-    font-size: 11px; font-weight: 700;
-    background: rgba(230,195,119,.14); color: #e6c377;
-    border: 1px solid rgba(230,195,119,.35);
+  /* 击杀数 +/- 控制器 */
+  .kill-ctrl { display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .kill-btn {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+    color: #e6c377; width: 32px; height: 32px; border-radius: 6px;
+    font-size: 18px; font-weight: 900; cursor: pointer; transition: .1s;
+    display: flex; align-items: center; justify-content: center;
   }
-  .tier-badge.empty { background: transparent; color: #555; border-color: #333; font-weight: 400; }
-  .total-cell { color: #e6c377; font-weight: 700; font-size: 15px; }
+  .kill-btn:active { background: rgba(230,195,119,.3); transform: scale(.95); }
+  .kill-val {
+    width: 40px; font-size: 20px; font-weight: 900; color: #fff; text-align: center;
+    text-shadow: 0 0 10px rgba(255,255,255,.3);
+  }
+
+  /* 排名矩阵 */
+  .rank-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 180px; margin: 0 auto; }
+  .rank-btn {
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+    color: #b8bcc6; height: 26px; border-radius: 4px; cursor: pointer;
+    font-size: 12px; font-weight: 700; transition: .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rank-btn:hover:not(.disabled) { background: rgba(255,255,255,.15); color: #fff; }
+  .rank-btn.selected { background: #e6c377; color: #0c0d11; border-color: #e6c377; box-shadow: 0 0 10px rgba(230,195,119,.5); transform: scale(1.05); }
+  .rank-btn.disabled { opacity: 0.15; cursor: not-allowed; filter: grayscale(1); }
+
+  .total-cell { color: #e6c377; font-weight: 700; font-size: 16px; }
   .match-point { color: #e74c3c; font-weight: 700; }
-  .remove-btn { background: transparent; border: none; color: #666; cursor: pointer; font-size: 16px; padding: 2px 6px; }
+  .remove-btn { background: transparent; border: none; color: #666; cursor: pointer; font-size: 18px; padding: 4px 8px; transition: .2s; }
   .remove-btn:hover { color: #e74c3c; }
 
   .footer { margin-top: 16px; color: #555; font-size: 12px; line-height: 1.8; }
@@ -82,6 +98,7 @@
   }
   .warn-banner.show { display: block; }
 
+  /* 密码遮罩 */
   #authOverlay { display:none; position:fixed; inset:0; background:#0c0d11; z-index:99999; flex-direction:column; align-items:center; justify-content:center; background-image: radial-gradient(circle at 50% 0%, rgba(230,195,119,.08), transparent 40%); padding: 20px;}
   .auth-box { background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.3); padding: 40px 30px; border-radius: 16px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 0 40px rgba(230,195,119,.1); }
   .auth-box input { width:100%; padding:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); color:#fff; border-radius:8px; margin-bottom:16px; outline:none; font-size:15px; text-align:center; }
@@ -109,39 +126,37 @@
 </div>
 
 <h1>永劫无间 · 赛点积分赛副裁判端</h1>
-<div class="sub">击杀 2.5 / 个 · 排名 3/2.5/2/1.5/1/0.5/0.4/0.3/0.2/0.1 · 赛点 28 分 · 五局制 · 赛点后吃鸡夺冠，否则 5 局打完比总分</div>
+<div class="sub">极简极速录入 · 击杀 2.5 / 个 · 排名 3/2.5/2/1.5/1/0.5/0.4/0.3/0.2/0.1 · 赛点 28 分</div>
 
 <div class="warn-banner" id="warnBanner"></div>
 
 <div class="toolbar">
   <div class="game-selector">
     <span>当前局：</span>
-    <button id="gameBtn0" class="active" onclick="switchGame(0)">第1局</button>
-    <button id="gameBtn1" onclick="switchGame(1)">第2局</button>
-    <button id="gameBtn2" onclick="switchGame(2)">第3局</button>
-    <button id="gameBtn3" onclick="switchGame(3)">第4局</button>
-    <button id="gameBtn4" onclick="switchGame(4)">第5局</button>
+    <button id="gameBtn0" class="main-btn active" onclick="switchGame(0)">第1局</button>
+    <button id="gameBtn1" class="main-btn" onclick="switchGame(1)">第2局</button>
+    <button id="gameBtn2" class="main-btn" onclick="switchGame(2)">第3局</button>
+    <button id="gameBtn3" class="main-btn" onclick="switchGame(3)">第4局</button>
+    <button id="gameBtn4" class="main-btn" onclick="switchGame(4)">第5局</button>
   </div>
-  <button id="addPlayerBtn">＋ 添加选手</button>
-  <button id="reloadAssetsBtn">🔄 刷新资源</button>
-  <button id="resetBtn" class="danger">⟲ 重置比赛</button>
+  <button id="addPlayerBtn" class="main-btn">＋ 添加选手</button>
+  <button id="reloadAssetsBtn" class="main-btn">🔄 刷新资源</button>
+  <button id="resetBtn" class="main-btn danger">⟲ 重置比赛</button>
 </div>
 
 <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th style="width:140px;">选手ID</th>
-        <th style="width:90px;">头像</th>
-        <th style="width:90px;">段位</th>
-        <th style="width:90px;">场伤</th>
-        <th style="width:140px;">本局英雄</th>
-        <th style="width:80px;">击杀数</th>
-        <th style="width:80px;">排名</th>
-        <th style="width:90px;">本局得分</th>
-        <th style="width:90px;">总积分</th>
-        <th style="width:70px;">赛点</th>
-        <th style="width:50px;"></th>
+        <th style="width:120px;">选手ID</th>
+        <th style="width:70px;">头像</th>
+        <th style="width:130px;">本局英雄</th>
+        <th style="width:140px;">击杀数</th>
+        <th style="width:200px;">本局排名</th>
+        <th style="width:80px;">本局得分</th>
+        <th style="width:80px;">总积分</th>
+        <th style="width:60px;">赛点</th>
+        <th style="width:40px;"></th>
       </tr>
     </thead>
     <tbody id="tableBody"></tbody>
@@ -149,36 +164,29 @@
 </div>
 
 <div class="footer">
-  💡 英雄图片放 <code>public/heroes/</code> · 头像图片放 <code>public/avatars/</code><br>
-  本页为战绩唯一录入入口 · 同选手跨局使用同一英雄会有软提示（允许强制登记）· 修改自动保存并实时同步到导播端 / 大屏 / 观众页
+  💡 提示：修改自动保存并实时同步 · 排名按钮带有防重功能，已给其他选手的排名会变灰 · 点击已选中的排名可取消
 </div>
 
 <script>
+// ====== 密码验证 ======
 const REFEREE_PWD = 'caipan2024';
 const authOverlay = document.getElementById('authOverlay');
-const authInput = document.getElementById('authPasswordInput');
-const authBtn = document.getElementById('authSubmitBtn');
-const authError = document.getElementById('authError');
-
 if (localStorage.getItem('naraka_referee_auth') !== REFEREE_PWD) {
   authOverlay.style.display = 'flex';
-} else {
-  authOverlay.style.display = 'none';
 }
-
-function verifyAdmin() {
-  if (authInput.value === REFEREE_PWD) {
+document.getElementById('authSubmitBtn').onclick = () => {
+  if (document.getElementById('authPasswordInput').value === REFEREE_PWD) {
     localStorage.setItem('naraka_referee_auth', REFEREE_PWD);
     authOverlay.style.display = 'none';
   } else {
-    authError.textContent = '密码错误，请重新输入';
-    authInput.value = '';
+    document.getElementById('authError').textContent = '密码错误';
   }
-}
-authBtn.addEventListener('click', verifyAdmin);
-authInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyAdmin(); });
+};
+document.getElementById('authPasswordInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('authSubmitBtn').click();
+});
 
-// ⚠️ 保持你的 Railway 线上地址
+// ====== 核心逻辑 ======
 const API = 'https://match-production-529746ca.up.railway.app';
 let state = null;
 let currentGame = 0;
@@ -194,19 +202,7 @@ async function loadState() {
   }
   if (typeof state.currentGame === 'number') currentGame = state.currentGame;
   render();
-  document.querySelectorAll('.game-selector button').forEach((btn, i) => {
-    btn.classList.toggle('active', i === currentGame);
-  });
-}
-
-async function reloadAssets() {
-  const res = await fetch(API + '/api/state');
-  const data = await res.json();
-  heroOptions = data.assets?.heroes || [];
-  avatarOptions = data.assets?.avatars || [];
-  state.assets = data.assets;
-  render();
-  alert(`资源已刷新\n英雄：${heroOptions.length} 个\n头像：${avatarOptions.length} 个`);
+  updateGameBtns();
 }
 
 function stripExt(name) { return String(name).replace(/\.[^/.]+$/, ''); }
@@ -214,15 +210,15 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
 
+function calcRankPoints(rank) {
+  if (!rank) return 0;
+  switch (rank) {
+    case 1: return 3; case 2: return 2.5; case 3: return 2; case 4: return 1.5; case 5: return 1;
+    case 6: return 0.5; case 7: return 0.4; case 8: return 0.3; case 9: return 0.2; case 10: return 0.1; default: return 0;
+  }
+}
 function calcGameScore(kills, rank) {
-  const kp = (kills || 0) * 2.5;
-  const rp = rank
-    ? rank === 1 ? 3 : rank === 2 ? 2.5 : rank === 3 ? 2
-    : rank === 4 ? 1.5 : rank === 5 ? 1 : rank === 6 ? 0.5
-    : rank === 7 ? 0.4 : rank === 8 ? 0.3 : rank === 9 ? 0.2
-    : rank === 10 ? 0.1 : 0
-    : 0;
-  return kp + rp;
+  return (kills || 0) * 2.5 + calcRankPoints(rank);
 }
 function calcTotal(p) {
   let total = 0;
@@ -230,27 +226,30 @@ function calcTotal(p) {
   return total;
 }
 
+function updateGameBtns() {
+  document.querySelectorAll('.game-selector button').forEach((btn, i) => {
+    btn.classList.toggle('active', i === currentGame);
+  });
+}
+
 async function switchGame(g) {
   currentGame = g;
-  document.querySelectorAll('.game-selector button').forEach((btn, i) => {
-    btn.classList.toggle('active', i === g);
-  });
-  render();
+  updateGameBtns();
+  render(); // 本地立即刷
   try {
     await fetch(API + '/api/game/current', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ game: g })
     });
-  } catch (e) {
-    console.error('切换局数失败', e);
-  }
+  } catch (e) { console.error(e); }
 }
 
 function render() {
   const tbody = document.getElementById('tableBody');
   let bodyHtml = '';
 
+  // 预警横幅
   const mpCount = state.players.filter(p => calcTotal(p) >= state.threshold).length;
   const champ = (state.standings || []).find(p => p.isChampion);
   const warnEl = document.getElementById('warnBanner');
@@ -264,6 +263,13 @@ function render() {
     warnEl.classList.remove('show');
   }
 
+  // 收集当前局已被占用的排名
+  const usedRanks = {};
+  state.players.forEach(p => {
+    const r = p.ranks[currentGame];
+    if (r) usedRanks[r] = p.id;
+  });
+
   state.players.forEach((p, idx) => {
     const kills = p.kills[currentGame] || 0;
     const rank = p.ranks[currentGame];
@@ -272,11 +278,13 @@ function render() {
     const total = calcTotal(p);
     const isMatchPoint = total >= state.threshold;
 
+    // 头像下拉
     let avatarOpts = '<option value="">-</option>';
     avatarOptions.forEach(a => {
       avatarOpts += `<option value="${escapeHtml(a)}" ${p.avatar === a ? 'selected' : ''}>${escapeHtml(stripExt(a))}</option>`;
     });
 
+    // 英雄下拉 (纯文本)
     let heroOpts = '<option value="">— 未登记 —</option>';
     heroOptions.forEach(h => {
       let usedIn = -1;
@@ -287,63 +295,72 @@ function render() {
       heroOpts += `<option value="${escapeHtml(h)}" ${hero === h ? 'selected' : ''}>${label}</option>`;
     });
 
-    const heroHtml = hero
-      ? `<div class="hero-cell">
-           <img class="hero-preview" src="/heroes/${encodeURIComponent(hero)}" onerror="this.style.visibility='hidden'">
-           <div class="hname">${escapeHtml(stripExt(hero))}</div>
-         </div>`
-      : `<div class="hero-cell">
-           <div style="width:36px;height:36px;"></div>
-           <div class="hname empty">未登记</div>
-         </div>`;
-
-    const tierHtml = p.tier
-      ? `<span class="tier-badge">${escapeHtml(p.tier)}</span>`
-      : `<span class="tier-badge empty">未填</span>`;
-    const dmgHtml = (p.damage !== '' && p.damage !== undefined && p.damage !== null)
-      ? escapeHtml(String(p.damage))
-      : `<span style="color:#555">—</span>`;
+    // 排名按钮矩阵 1~12
+    let rankBtnsHtml = '';
+    for (let r = 1; r <= 12; r++) {
+      const isSelected = (rank === r);
+      const isUsedByOther = (usedRanks[r] && usedRanks[r] !== p.id);
+      let cls = 'rank-btn';
+      if (isSelected) cls += ' selected';
+      if (isUsedByOther) cls += ' disabled';
+      // 如果不是被别人占了，就可以点
+      rankBtnsHtml += `<div class="${cls}" onclick="setRank(${idx}, ${r})" title="${isUsedByOther ? '已被占用' : r}">${r}</div>`;
+    }
 
     bodyHtml += `<tr data-index="${idx}">`;
-    bodyHtml += `<td><input type="text" value="${escapeHtml(p.id)}" data-field="id"></td>`;
+    // ID
+    bodyHtml += `<td><input type="text" value="${escapeHtml(p.id)}" data-field="id" onchange="onFieldChange(this)"></td>`;
+    // 头像
     bodyHtml += `<td>
-      <div style="display:flex;flex-direction:column;gap:4px;align-items:center;">
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
         ${p.avatar ? `<img class="avatar-preview" src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.style.visibility='hidden'">` : '<div class="avatar-preview"></div>'}
-        <select data-field="avatar" style="font-size:11px;">${avatarOpts}</select>
+        <select data-field="avatar" onchange="onFieldChange(this)" style="font-size:11px;">${avatarOpts}</select>
       </div>
     </td>`;
-    bodyHtml += `<td>${tierHtml}</td>`;
-    bodyHtml += `<td>${dmgHtml}</td>`;
+    // 英雄
+    bodyHtml += `<td><select data-field="hero" onchange="onFieldChange(this)">${heroOpts}</select></td>`;
+    // 击杀数
     bodyHtml += `<td>
-      <div style="display:flex;flex-direction:column;gap:4px;align-items:center;">
-        ${heroHtml}
-        <select data-field="hero" style="font-size:11px;min-width:100px;">${heroOpts}</select>
+      <div class="kill-ctrl">
+        <button class="kill-btn" onclick="changeKills(${idx}, -1)">-</button>
+        <div class="kill-val">${kills}</div>
+        <button class="kill-btn" onclick="changeKills(${idx}, 1)">+</button>
       </div>
     </td>`;
-    bodyHtml += `<td><input type="number" min="0" value="${kills}" data-field="kills" style="width:60px"></td>`;
-    bodyHtml += `<td><select data-field="rank" style="width:70px"><option value="">-</option>`;
-    for (let r = 1; r <= 12; r++) {
-      bodyHtml += `<option value="${r}" ${rank === r ? 'selected' : ''}>${r}</option>`;
-    }
-    bodyHtml += `</select></td>`;
+    // 排名
+    bodyHtml += `<td><div class="rank-grid">${rankBtnsHtml}</div></td>`;
+    // 算分
     bodyHtml += `<td style="color:#e6c377; font-weight:700;">${gameScore.toFixed(1)}</td>`;
     bodyHtml += `<td class="total-cell">${total.toFixed(1)}</td>`;
     bodyHtml += `<td class="${isMatchPoint ? 'match-point' : ''}">${isMatchPoint ? '赛点' : '-'}</td>`;
-    bodyHtml += `<td><button class="remove-btn" data-remove="${idx}" title="删除">✕</button></td>`;
+    // 删除
+    bodyHtml += `<td><button class="remove-btn" onclick="onRemovePlayer(${idx})" title="删除">✕</button></td>`;
     bodyHtml += `</tr>`;
   });
   tbody.innerHTML = bodyHtml;
-
-  tbody.querySelectorAll('input, select').forEach(el => {
-    el.addEventListener('change', onFieldChange);
-  });
-  tbody.querySelectorAll('.remove-btn').forEach(btn => {
-    btn.addEventListener('click', onRemovePlayer);
-  });
 }
 
-function onFieldChange(e) {
-  const el = e.target;
+// ====== 交互逻辑 ======
+
+function changeKills(idx, delta) {
+  const p = state.players[idx];
+  let newVal = (p.kills[currentGame] || 0) + delta;
+  if (newVal < 0) newVal = 0;
+  p.kills[currentGame] = newVal;
+  saveState();
+  render();
+}
+
+function setRank(idx, rank) {
+  const p = state.players[idx];
+  const cur = p.ranks[currentGame];
+  // 如果点的是已经选中的，就取消；否则赋新值
+  p.ranks[currentGame] = (cur === rank) ? null : rank;
+  saveState();
+  render();
+}
+
+function onFieldChange(el) {
   const tr = el.closest('tr');
   const idx = parseInt(tr.dataset.index);
   const field = el.dataset.field;
@@ -351,12 +368,10 @@ function onFieldChange(e) {
 
   if (field === 'id') {
     player.id = el.value.trim() || `选手${idx + 1}`;
+    render(); // 名字变了可能影响其他人的显示
   } else if (field === 'avatar') {
     player.avatar = el.value || '';
-  } else if (field === 'kills') {
-    player.kills[currentGame] = Math.max(0, parseInt(el.value) || 0);
-  } else if (field === 'rank') {
-    player.ranks[currentGame] = el.value ? parseInt(el.value) : null;
+    render();
   } else if (field === 'hero') {
     const newHero = el.value || '';
     if (newHero) {
@@ -366,28 +381,24 @@ function onFieldChange(e) {
       }
       if (usedIn >= 0) {
         const ok = confirm(`${stripExt(player.id)} 在第 ${usedIn + 1} 局已使用过【${stripExt(newHero)}】\n\n是否仍强制登记？\n（取消 = 放弃本次选择）`);
-        if (!ok) {
-          render();
-          return;
-        }
+        if (!ok) { render(); return; } // 恢复原状
       }
     }
     player.heroes[currentGame] = newHero;
+    saveState();
+    render();
   }
-
-  saveState();
-  render();
 }
 
-function onRemovePlayer(e) {
-  const idx = parseInt(e.target.dataset.remove);
+function onRemovePlayer(idx) {
   if (state.players.length <= 2) { alert('最少需要 2 名选手'); return; }
   if (!confirm(`确定删除选手「${state.players[idx].id}」？`)) return;
   state.players.splice(idx, 1);
-  render();
   saveState();
+  render();
 }
 
+// 保存
 let saveTimer = null;
 function saveState() {
   clearTimeout(saveTimer);
@@ -407,16 +418,25 @@ function saveState() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-  }, 200);
+  }, 300);
 }
 
+// 顶部按钮事件
 document.getElementById('addPlayerBtn').onclick = async () => {
   if (state.players.length >= 16) { alert('最多 16 名选手'); return; }
   const res = await fetch(API + '/api/add-player', { method: 'POST' });
   if (res.ok) { const data = await res.json(); state = Object.assign(state, data.state); render(); }
 };
 
-document.getElementById('reloadAssetsBtn').onclick = reloadAssets;
+document.getElementById('reloadAssetsBtn').onclick = async () => {
+  const res = await fetch(API + '/api/state');
+  const data = await res.json();
+  heroOptions = data.assets?.heroes || [];
+  avatarOptions = data.assets?.avatars || [];
+  state.assets = data.assets;
+  render();
+  alert(`资源已刷新\n英雄：${heroOptions.length} 个\n头像：${avatarOptions.length} 个`);
+};
 
 document.getElementById('resetBtn').onclick = async () => {
   if (!confirm('确定重置所有比赛数据？此操作不可恢复。')) return;
@@ -425,34 +445,41 @@ document.getElementById('resetBtn').onclick = async () => {
   switchGame(0);
 };
 
+// SSE
 const evtSource = new EventSource(API + '/api/events');
 evtSource.onmessage = (e) => {
   try {
     const data = JSON.parse(e.data);
     if (!state) return;
+    
+    // 如果当前正在输入框打字，就不去覆盖重绘，防止失焦
     const active = document.activeElement;
     if (active && active.tagName === 'INPUT' && active.closest('#tableBody')) return;
 
-    state.displayMode = data.displayMode;
-    state.focusPlayerId = data.focusPlayerId;
-    state.carouselRunning = data.carouselRunning;
     state.threshold = data.threshold;
-    state.maxGames = data.maxGames;
     state.standings = data.standings;
-    if (data.cardPlayerId !== undefined) state.cardPlayerId = data.cardPlayerId;
-
+    
     if (typeof data.currentGame === 'number' && data.currentGame !== currentGame) {
       currentGame = data.currentGame;
-      document.querySelectorAll('.game-selector button').forEach((btn, i) => {
-        btn.classList.toggle('active', i === currentGame);
-      });
+      updateGameBtns();
     }
-
+    
+    // 合并基础数据，防止把本地的修改冲掉
     if (data.players && data.players.length === state.players.length) {
       data.players.forEach((p, i) => {
-        if (state.players[i]) state.players[i].votes = p.votes;
+        if (state.players[i]) {
+          // 如果是在 SSE 里同步导播端选卡的操作，需要实时更新
+          if (state.cardPlayerId !== data.cardPlayerId) {
+            state.cardPlayerId = data.cardPlayerId;
+          }
+          // 同步其他可能的变化（如投票数）
+          state.players[i].votes = p.votes;
+        }
       });
     }
+    
+    // 如果是别处（比如另一个裁判端）修改了分数或排名，可能需要全量重绘
+    // 在这里简化处理：只要不正在输入，就全量重绘保证两边数据一致
     render();
   } catch (err) { /* ignore */ }
 };

@@ -14,6 +14,7 @@
   }
   .wrap { max-width: 1200px; margin: 0 auto; }
   
+  /* ====== 头部信息 ====== */
   .header-bar {
     display: flex; align-items: center; justify-content: space-between;
     background: linear-gradient(90deg, rgba(230,195,119,.1) 0%, rgba(230,195,119,.02) 100%);
@@ -34,75 +35,72 @@
   .stat-card .value.highlight { color: #e6c377; text-shadow: 0 0 15px rgba(230,195,119,.5); }
   .stat-card .value.red { color: #e74c3c; text-shadow: 0 0 15px rgba(231,76,60,.5); }
   
-  .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
-  
-  .panel {
-    background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.2);
-    border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px;
-  }
-  .panel-title {
-    font-size: 16px; color: #e6c377; font-weight: 700; letter-spacing: .1em;
-    display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,.1);
-  }
-  
-  .mode-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .mode-btn {
+  /* ====== 一级菜单 ====== */
+  .primary-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+  .tab-btn {
     background: rgba(255,255,255,.03); border: 2px solid rgba(255,255,255,.1);
-    color: #b8bcc6; padding: 16px 10px; border-radius: 8px; cursor: pointer;
-    font-size: 15px; font-weight: 700; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+    color: #b8bcc6; padding: 20px 10px; border-radius: 12px; cursor: pointer;
+    font-size: 18px; font-weight: 800; transition: all .2s; text-align: center;
   }
-  .mode-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
-  .mode-btn.active { background: rgba(230,195,119,.15); border-color: #e6c377; color: #e6c377; box-shadow: 0 0 20px rgba(230,195,119,.3); }
-  
-  .select-group { display: flex; flex-direction: column; gap: 8px; }
-  .select-group label { font-size: 13px; color: #8b8f9a; }
-  .select-row { display: flex; gap: 12px; align-items: center; }
-  select {
-    flex: 1; background: rgba(0,0,0,.3); border: 1px solid rgba(230,195,119,.4);
-    color: #e6c377; padding: 14px 16px; border-radius: 8px; font-size: 15px; outline: none; cursor: pointer;
-    width: 100%;
+  .tab-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .tab-btn.active { background: rgba(230,195,119,.15); border-color: #e6c377; color: #e6c377; box-shadow: 0 0 25px rgba(230,195,119,.3); }
+  .tab-btn.danger { color: #e74c3c; border-color: rgba(231,76,60,.3); }
+  .tab-btn.danger:hover { background: rgba(231,76,60,.1); }
+  .tab-btn.danger.active { background: rgba(231,76,60,.2); border-color: #e74c3c; color: #ff8a80; box-shadow: 0 0 25px rgba(231,76,60,.4); }
+
+  /* ====== 二级菜单容器 ====== */
+  .sub-panel {
+    background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.2);
+    border-radius: 12px; padding: 24px; display: none; animation: fadeIn .3s ease-out;
   }
-  select:focus { border-color: #e6c377; }
-  select:disabled { opacity: .4; cursor: not-allowed; border-color: #333; color: #666; }
-  select option { color: #000; background: #fff; }
+  .sub-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
   
+  /* 轮播与聚焦控制 */
+  .carousel-controls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
   .carousel-btn {
     background: rgba(230,195,119,.1); border: 2px solid rgba(230,195,119,.4);
-    color: #e6c377; padding: 16px; border-radius: 8px; font-size: 16px; font-weight: 700;
-    cursor: pointer; transition: .2s; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    color: #e6c377; padding: 16px 32px; border-radius: 8px; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: .2s; display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-width: 200px;
   }
   .carousel-btn:hover:not(:disabled) { background: rgba(230,195,119,.2); }
   .carousel-btn.active { background: #e6c377; color: #0c0d11; box-shadow: 0 0 25px rgba(230,195,119,.5); }
-  .carousel-btn:disabled { opacity: .3; cursor: not-allowed; }
-  
-  .quick-board {
-    background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.2);
-    border-radius: 12px; padding: 24px;
+  .focus-select {
+    flex: 2; background: rgba(0,0,0,.3); border: 2px solid rgba(230,195,119,.4);
+    color: #e6c377; padding: 16px 20px; border-radius: 8px; font-size: 16px; outline: none; cursor: pointer; min-width: 200px;
   }
-  .qb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
-  .qb-card {
-    background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.08);
-    border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden;
-  }
-  .qb-card.champ { border-color: #e6c377; background: linear-gradient(90deg, rgba(230,195,119,.15), transparent); }
-  .qb-card.mp { border-color: #e74c3c; background: linear-gradient(90deg, rgba(231,76,60,.1), transparent); }
-  .qb-place { font-size: 20px; font-weight: 900; color: #666; width: 24px; text-align: center; flex-shrink: 0; }
-  .qb-place.p1 { color: #ffd700; } .qb-place.p2 { color: #e0e0e0; } .qb-place.p3 { color: #d18a4a; }
-  .qb-info { flex: 1; min-width: 0; }
-  .qb-name { font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .qb-score { font-size: 18px; font-weight: 900; color: #e6c377; flex-shrink: 0; }
-  .qb-tag {
-    position: absolute; right: 0; top: 0; padding: 2px 8px; font-size: 10px; font-weight: 900;
-    border-bottom-left-radius: 8px; letter-spacing: .05em;
-  }
-  .qb-tag.champ { background: linear-gradient(135deg, #ffe9a8, #e6c377); color: #0c0d11; }
-  .qb-tag.mp { background: #e74c3c; color: #fff; }
+  .focus-select:focus { border-color: #e6c377; }
+  .focus-select option { color: #000; background: #fff; }
 
+  /* 导播卡 12宫格 */
+  .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .player-card-btn {
+    background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 8px; padding: 14px 16px; cursor: pointer; transition: all .2s;
+    display: flex; justify-content: space-between; align-items: center;
+    opacity: 0.4; /* 默认暗淡，激活导播卡模式后变亮 */
+  }
+  .card-grid.active .player-card-btn { opacity: 1; }
+  
+  .player-card-btn:hover { background: rgba(255,255,255,.08); border-color: rgba(230,195,119,.5); }
+  .player-card-btn.selected { background: rgba(230,195,119,.15); border-color: #e6c377; box-shadow: 0 0 15px rgba(230,195,119,.4); opacity: 1; transform: scale(1.02); }
+  .player-card-btn.dimmed { opacity: 0.2; filter: grayscale(1); }
+  
+  .pcb-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+  .pcb-name { font-size: 15px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcb-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .pcb-score { font-size: 18px; font-weight: 900; color: #e6c377; }
+  .pcb-tag { font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px; display: none; }
+  .pcb-tag.mp { background: #e74c3c; color: #fff; display: block; }
+  .pcb-tag.champ { background: linear-gradient(135deg, #ffe9a8, #e6c377); color: #0c0d11; display: block; }
+
+  /* 遮罩层 */
   #authOverlay { display:none; position:fixed; inset:0; background:#0c0d11; z-index:99999; flex-direction:column; align-items:center; justify-content:center; background-image: radial-gradient(circle at 50% 0%, rgba(230,195,119,.08), transparent 40%); padding: 20px; }
   .auth-box { background: rgba(255,255,255,.02); border: 1px solid rgba(230,195,119,.3); padding: 40px 30px; border-radius: 16px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 0 40px rgba(230,195,119,.1); }
   .auth-box input { width:100%; padding:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); color:#fff; border-radius:8px; margin-bottom:16px; outline:none; font-size:15px; text-align:center; }
   .auth-box button { width:100%; padding:12px; background:rgba(230,195,119,.15); border:1px solid rgba(230,195,119,.6); color:#e6c377; border-radius:8px; cursor:pointer; font-weight:700; font-size:15px; letter-spacing: .1em; transition: .2s; }
 
+  /* ================= 移动端适配 ================= */
   @media (max-width: 768px) {
     body { padding: 10px; }
     .header-bar { padding: 15px; flex-direction: column; align-items: stretch; gap: 15px; }
@@ -111,16 +109,18 @@
     .stat-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .stat-card { padding: 10px; min-width: unset; }
     
-    .control-grid { grid-template-columns: 1fr; gap: 16px; }
-    .panel { padding: 16px; gap: 12px; }
-    .mode-btn { padding: 14px 10px; font-size: 14px; }
+    .primary-tabs { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tab-btn { padding: 15px 10px; font-size: 15px; }
+    .tab-btn:last-child { grid-column: 1 / -1; } /* 隐藏大屏按钮独占一行 */
     
-    .quick-board { padding: 16px; }
-    .qb-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-    .qb-card { padding: 10px; gap: 8px; }
-    .qb-place { font-size: 16px; width: 20px; }
-    .qb-name { font-size: 13px; }
-    .qb-score { font-size: 16px; }
+    .carousel-controls { flex-direction: column; align-items: stretch; }
+    .carousel-btn, .focus-select { min-width: unset; width: 100%; }
+    
+    /* 手机端导播卡变成 2列 */
+    .card-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .player-card-btn { padding: 12px; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .pcb-left { width: 100%; }
+    .pcb-right { width: 100%; justify-content: flex-end; }
   }
 </style>
 </head>
@@ -145,6 +145,7 @@
 </div>
 
 <div class="wrap">
+  <!-- 顶部信息 -->
   <div class="header-bar">
     <div class="header-title">
       <h1>永劫无间 · 导播控制台</h1>
@@ -170,50 +171,37 @@
     </div>
   </div>
 
-  <div class="control-grid">
-    <div class="panel">
-      <div class="panel-title">📺 大屏展示内容</div>
-      <div class="mode-buttons">
-        <button class="mode-btn" data-mode="hero-wall" onclick="setMode('hero-wall')">英雄墙</button>
-        <button class="mode-btn" data-mode="carousel" onclick="setMode('carousel')">轮播模式</button>
-        <button class="mode-btn" data-mode="scoreboard" onclick="setMode('scoreboard')">积分榜</button>
-        <button class="mode-btn" data-mode="hidden" onclick="setMode('hidden')" style="color:#e74c3c; border-color:rgba(231,76,60,.4);">隐藏大屏</button>
-      </div>
+  <!-- 一级菜单 -->
+  <div class="primary-tabs">
+    <button class="tab-btn" data-tab="hero-wall" onclick="switchTab('hero-wall')">🖼️ 英雄墙</button>
+    <button class="tab-btn" data-tab="scoreboard" onclick="switchTab('scoreboard')">📊 积分榜</button>
+    <button class="tab-btn" data-tab="carousel" onclick="switchTab('carousel')">🎞️ 轮播/聚焦</button>
+    <button class="tab-btn" data-tab="card" onclick="switchTab('card')">🎴 导播卡</button>
+    <button class="tab-btn danger" data-tab="hidden" onclick="switchTab('hidden')">🚫 隐藏大屏</button>
+  </div>
+
+  <!-- 二级菜单：轮播与聚焦 -->
+  <div class="sub-panel" id="panel-carousel">
+    <div class="carousel-controls">
       <button class="carousel-btn" id="carouselBtn" onclick="toggleCarousel()">▶ 开始轮播</button>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title">🎯 聚焦与大屏卡片</div>
-      
-      <div class="select-group">
-        <label>聚焦某位选手（大屏显示该选手详情）</label>
-        <div class="select-row">
-          <select id="focusSelect" onchange="changeFocus(this.value)">
-            <option value="">选择选手…</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="select-group" style="margin-top: 10px;">
-        <label>上屏导播卡（侧边条显示选手实时数据）</label>
-        <div class="select-row">
-          <select id="cardSelect" onchange="changeCard(this.value)">
-            <option value="">不显示</option>
-          </select>
-        </div>
-      </div>
+      <select class="focus-select" id="focusSelect" onchange="changeFocus(this.value)">
+        <option value="">聚焦某位选手（大屏显示该选手详情）…</option>
+      </select>
     </div>
   </div>
 
-  <div class="quick-board">
-    <div class="panel-title">🏆 赛况速览（仅供导播参考）</div>
-    <div class="qb-grid" id="qbGrid">
-      <div style="color:#666; grid-column: 1/-1; text-align:center; padding: 20px;">等待数据接入...</div>
+  <!-- 二级菜单：导播卡 -->
+  <div class="sub-panel" id="panel-card">
+    <div style="color:#8b8f9a; font-size:13px; margin-bottom:12px; display:flex; justify-content:space-between;">
+      <span>点击选手上卡，再次点击取消</span>
+      <span style="color:#e6c377;" id="cardStatusLabel">当前：不显示</span>
     </div>
+    <div class="card-grid" id="cardGrid"></div>
   </div>
 </div>
 
 <script>
+// ====== 密码验证 ======
 const DIRECTOR_PWD = 'daobo2024';
 const authOverlay = document.getElementById('authOverlay');
 if (localStorage.getItem('naraka_director_auth') !== DIRECTOR_PWD) {
@@ -231,10 +219,11 @@ document.getElementById('authPasswordInput').addEventListener('keydown', (e) => 
   if (e.key === 'Enter') document.getElementById('authSubmitBtn').click();
 });
 
-// ⚠️ 保持你的 Railway 线上地址
+// ====== 核心逻辑 ======
 const API = 'https://match-production-529746ca.up.railway.app'; 
 let state = null;
 let currentGame = 0;
+let activeTab = ''; // 记录当前选中的一级菜单
 
 async function loadState() {
   const res = await fetch(API + '/api/state');
@@ -261,6 +250,7 @@ function calcTotal(p) {
 function renderAll() {
   if (!state) return;
 
+  // 1. 更新顶部信息
   const threshold = state.threshold || 28; 
   document.getElementById('curGameLabel').textContent = `第${currentGame + 1}局`;
   document.getElementById('thresholdLabel').textContent = `${threshold}分`;
@@ -272,65 +262,108 @@ function renderAll() {
   const champ = players.find(p => p.isChampion);
   document.getElementById('champLabel').textContent = champ ? `${stripExt(champ.id)}` : '未产生';
 
-  const qbGrid = document.getElementById('qbGrid');
-  let qbHtml = '';
-  const sortedPlayers = [...players].sort((a, b) => {
-    const totalA = a.total !== undefined ? a.total : calcTotal(a);
-    const totalB = b.total !== undefined ? b.total : calcTotal(b);
-    return totalB - totalA;
-  });
-
-  sortedPlayers.slice(0, 8).forEach((p, idx) => {
+  // 2. 渲染 12宫格 导播卡按钮
+  const cardGrid = document.getElementById('cardGrid');
+  let gridHtml = '';
+  players.forEach(p => {
     const total = p.total !== undefined ? p.total : calcTotal(p);
     const isMP = total >= threshold && !p.isChampion;
     const isChamp = p.isChampion;
-    
-    let tagHtml = '';
-    if (isChamp) tagHtml = '<div class="qb-tag champ">冠军</div>';
-    else if (isMP) tagHtml = '<div class="qb-tag mp">赛点</div>';
+    const isSelected = state.cardPlayerId === p.id;
 
-    qbHtml += `
-      <div class="qb-card ${isChamp ? 'champ' : ''} ${isMP ? 'mp' : ''}">
-        <div class="qb-place ${idx === 0 ? 'p1' : idx === 1 ? 'p2' : idx === 2 ? 'p3' : ''}">${idx + 1}</div>
-        <div class="qb-info">
-          <div class="qb-name">${escapeHtml(stripExt(p.id))}</div>
+    let tagHtml = '';
+    if (isChamp) tagHtml = '<span class="pcb-tag champ">🏆</span>';
+    else if (isMP) tagHtml = '<span class="pcb-tag mp">赛</span>';
+
+    gridHtml += `
+      <div class="player-card-btn ${isSelected ? 'selected' : ''}" onclick="toggleCard('${escapeHtml(p.id)}')" id="card-btn-${escapeHtml(p.id)}">
+        <div class="pcb-left">
+          <span class="pcb-name">${escapeHtml(stripExt(p.id))}</span>
+          ${tagHtml}
         </div>
-        <div class="qb-score">${total.toFixed(1)}</div>
-        ${tagHtml}
+        <div class="pcb-right">
+          <span class="pcb-score">${total.toFixed(1)}</span>
+        </div>
       </div>
     `;
   });
-  if (!qbHtml) qbHtml = '<div style="color:#666; grid-column: 1/-1; text-align:center; padding: 20px;">暂无选手数据</div>';
-  qbGrid.innerHTML = qbHtml;
-
-  const focusSel = document.getElementById('focusSelect');
-  const cardSel = document.getElementById('cardSelect');
+  cardGrid.innerHTML = gridHtml;
   
-  let focusOpts = '<option value="">选择选手…</option>';
-  let cardOpts = '<option value="">不显示</option>';
+  // 更新卡片状态标签
+  document.getElementById('cardStatusLabel').textContent = state.cardPlayerId ? `当前：${stripExt(state.cardPlayerId)}` : '当前：不显示';
+
+  // 3. 更新聚焦下拉框
+  const focusSel = document.getElementById('focusSelect');
+  let focusOpts = '<option value="">聚焦某位选手（大屏显示该选手详情）…</option>';
   players.forEach(p => {
-    const sel1 = state.focusPlayerId === p.id ? 'selected' : '';
-    const sel2 = state.cardPlayerId === p.id ? 'selected' : '';
-    focusOpts += `<option value="${escapeHtml(p.id)}" ${sel1}>${escapeHtml(stripExt(p.id))}</option>`;
-    cardOpts += `<option value="${escapeHtml(p.id)}" ${sel2}>${escapeHtml(stripExt(p.id))}</option>`;
+    const sel = state.focusPlayerId === p.id ? 'selected' : '';
+    focusOpts += `<option value="${escapeHtml(p.id)}" ${sel}>${escapeHtml(stripExt(p.id))}</option>`;
   });
   focusSel.innerHTML = focusOpts;
-  cardSel.innerHTML = cardOpts;
 
-  document.querySelectorAll('.mode-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.mode === state.displayMode);
-  });
+  // 4. 更新 UI 状态（处理一级菜单高亮）
+  updateTabsUI();
+}
+
+// 切换一级菜单
+async function switchTab(tab) {
+  activeTab = tab;
   
-  if (state.displayMode === 'focus') focusSel.disabled = false;
-  else focusSel.disabled = true;
+  // 更新按钮高亮状态（UI 层面）
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
 
-  const carBtn = document.getElementById('carouselBtn');
-  if (state.displayMode !== 'carousel') {
-    carBtn.disabled = true;
-    carBtn.className = 'carousel-btn';
-    carBtn.textContent = '▶ 开始轮播 (需先切到轮播模式)';
+  // 显示对应的二级菜单
+  document.getElementById('panel-carousel').classList.toggle('active', tab === 'carousel');
+  document.getElementById('panel-card').classList.toggle('active', tab === 'card');
+  
+  // 网格是否可点击状态
+  if (tab === 'card') {
+    document.getElementById('cardGrid').classList.add('active');
+    // 如果切到了导播卡，自动把大屏隐藏（防重叠），但用户可以手动切回英雄墙
+    if (state.displayMode !== 'hidden') {
+      await pushDisplayMode({ mode: 'hidden' });
+    }
   } else {
-    carBtn.disabled = false;
+    document.getElementById('cardGrid').classList.remove('active');
+    // 如果切到其它模式，且原本是隐藏状态，就恢复大屏
+    if (tab !== 'hidden') {
+      await pushDisplayMode({ mode: tab });
+    } else {
+      await pushDisplayMode({ mode: 'hidden' });
+    }
+  }
+
+  // 强制先渲染一波按钮状态
+  renderAll();
+}
+
+// 同步 UI 按钮状态（当 SSE 推送更新时调用）
+function updateTabsUI() {
+  if (!state) return;
+  const mode = state.displayMode;
+  
+  // 根据后端的 displayMode 反推当前高亮的一级菜单
+  let highlightTab = mode;
+  if (mode === 'focus') highlightTab = 'carousel';
+  
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === highlightTab);
+  });
+
+  document.getElementById('panel-carousel').classList.toggle('active', highlightTab === 'carousel');
+  document.getElementById('panel-card').classList.toggle('active', highlightTab === 'card');
+  
+  if (highlightTab === 'card') {
+    document.getElementById('cardGrid').classList.add('active');
+  } else {
+    document.getElementById('cardGrid').classList.remove('active');
+  }
+
+  // 更新轮播按钮状态
+  const carBtn = document.getElementById('carouselBtn');
+  if (mode === 'carousel') {
     if (state.carouselRunning) {
       carBtn.className = 'carousel-btn active';
       carBtn.textContent = '⏹ 停止轮播';
@@ -338,9 +371,14 @@ function renderAll() {
       carBtn.className = 'carousel-btn';
       carBtn.textContent = '▶ 开始轮播';
     }
+    carBtn.disabled = false;
+  } else {
+    carBtn.disabled = true;
+    carBtn.textContent = '▶ 开始轮播 (需先切到轮播模式)';
   }
 }
 
+// ====== 交互操作 ======
 async function pushDisplayMode(extra) {
   await fetch(API + '/api/display/mode', {
     method: 'POST',
@@ -349,16 +387,32 @@ async function pushDisplayMode(extra) {
   });
 }
 
-function setMode(mode) { pushDisplayMode({ mode: mode }); }
-function changeFocus(val) { if (!val) return; pushDisplayMode({ mode: 'focus', focusPlayerId: val }); }
+// 轮播控制
+function toggleCarousel() {
+  pushDisplayMode({ carouselRunning: !state.carouselRunning });
+}
 
-async function changeCard(val) {
+// 聚焦控制
+function changeFocus(val) {
+  if (!val) return;
+  pushDisplayMode({ mode: 'focus', focusPlayerId: val });
+}
+
+// 导播卡选手点击
+async function toggleCard(id) {
+  let newId = id;
+  // 如果点的是已经选中的，就取消
+  if (state.cardPlayerId === id) {
+    newId = null;
+  }
+  
+  // 我们直接调用 /api/update 来修改 cardPlayerId 并同步
   const payload = {
     players: state.players,
     currentGame: currentGame,
     threshold: state.threshold,
     maxGames: state.maxGames,
-    cardPlayerId: val || null
+    cardPlayerId: newId
   };
   await fetch(API + '/api/update', {
     method: 'POST',
@@ -367,8 +421,7 @@ async function changeCard(val) {
   });
 }
 
-function toggleCarousel() { pushDisplayMode({ carouselRunning: !state.carouselRunning }); }
-
+// SSE 实时同步
 const evtSource = new EventSource(API + '/api/events');
 evtSource.onmessage = (e) => {
   try {
