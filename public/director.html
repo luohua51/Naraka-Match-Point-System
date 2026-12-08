@@ -84,7 +84,8 @@
   
   .player-card-btn:hover { background: rgba(255,255,255,.08); border-color: rgba(230,195,119,.5); }
   .player-card-btn.selected { background: rgba(230,195,119,.15); border-color: #e6c377; box-shadow: 0 0 15px rgba(230,195,119,.4); opacity: 1; transform: scale(1.02); }
-  .player-card-btn.dimmed { opacity: 0.2; filter: grayscale(1); }
+  /* 当有选中项时，其余未选中的变暗 */
+  .card-grid.has-selection .player-card-btn:not(.selected) { opacity: 0.2; filter: grayscale(1); }
   
   .pcb-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
   .pcb-name { font-size: 15px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -223,12 +224,18 @@ document.getElementById('authPasswordInput').addEventListener('keydown', (e) => 
 const API = 'https://match-production-529746ca.up.railway.app'; 
 let state = null;
 let currentGame = 0;
-let activeTab = ''; // 记录当前选中的一级菜单
+let activeTab = ''; // 记录当前选中的一级菜单，完全由前端控制
 
 async function loadState() {
   const res = await fetch(API + '/api/state');
   state = await res.json();
   currentGame = state.currentGame || 0;
+  
+  // 初始化时根据后端状态对齐一次 Tab
+  if (state.displayMode === 'focus') activeTab = 'carousel';
+  else if (state.displayMode === 'hidden') activeTab = 'hidden';
+  else activeTab = state.displayMode;
+  
   renderAll();
 }
 
@@ -265,6 +272,12 @@ function renderAll() {
   // 2. 渲染 12宫格 导播卡按钮
   const cardGrid = document.getElementById('cardGrid');
   let gridHtml = '';
+  
+  // 判断是否有选中项，用于控制非选中项变暗
+  const hasSelected = !!state.cardPlayerId;
+  if (hasSelected) cardGrid.classList.add('has-selection');
+  else cardGrid.classList.remove('has-selection');
+
   players.forEach(p => {
     const total = p.total !== undefined ? p.total : calcTotal(p);
     const isMP = total >= threshold && !p.isChampion;
@@ -276,7 +289,7 @@ function renderAll() {
     else if (isMP) tagHtml = '<span class="pcb-tag mp">赛</span>';
 
     gridHtml += `
-      <div class="player-card-btn ${isSelected ? 'selected' : ''}" onclick="toggleCard('${escapeHtml(p.id)}')" id="card-btn-${escapeHtml(p.id)}">
+      <div class="player-card-btn ${isSelected ? 'selected' : ''}" onclick="toggleCard('${escapeHtml(p.id)}')">
         <div class="pcb-left">
           <span class="pcb-name">${escapeHtml(stripExt(p.id))}</span>
           ${tagHtml}
@@ -301,61 +314,39 @@ function renderAll() {
   });
   focusSel.innerHTML = focusOpts;
 
-  // 4. 更新 UI 状态（处理一级菜单高亮）
+  // 4. 更新 UI 状态
   updateTabsUI();
 }
 
 // 切换一级菜单
 async function switchTab(tab) {
   activeTab = tab;
+  updateTabsUI(); // 立刻更新 UI 视觉效果
   
-  // 更新按钮高亮状态（UI 层面）
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === tab);
-  });
-
-  // 显示对应的二级菜单
-  document.getElementById('panel-carousel').classList.toggle('active', tab === 'carousel');
-  document.getElementById('panel-card').classList.toggle('active', tab === 'card');
-  
-  // 网格是否可点击状态
+  // 向后台发送指令
   if (tab === 'card') {
-    document.getElementById('cardGrid').classList.add('active');
-    // 如果切到了导播卡，自动把大屏隐藏（防重叠），但用户可以手动切回英雄墙
+    // 如果切到了导播卡，自动把大屏隐藏（防重叠）
     if (state.displayMode !== 'hidden') {
       await pushDisplayMode({ mode: 'hidden' });
     }
   } else {
-    document.getElementById('cardGrid').classList.remove('active');
-    // 如果切到其它模式，且原本是隐藏状态，就恢复大屏
-    if (tab !== 'hidden') {
-      await pushDisplayMode({ mode: tab });
-    } else {
-      await pushDisplayMode({ mode: 'hidden' });
-    }
+    // 如果切到其它模式，直接推送
+    await pushDisplayMode({ mode: tab });
   }
-
-  // 强制先渲染一波按钮状态
-  renderAll();
 }
 
-// 同步 UI 按钮状态（当 SSE 推送更新时调用）
+// 同步 UI 按钮状态，完全依赖前端的 activeTab，不再被后端的 state.displayMode 覆盖
 function updateTabsUI() {
-  if (!state) return;
-  const mode = state.displayMode;
-  
-  // 根据后端的 displayMode 反推当前高亮的一级菜单
-  let highlightTab = mode;
-  if (mode === 'focus') highlightTab = 'carousel';
+  const tab = activeTab;
   
   document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === highlightTab);
+    btn.classList.toggle('active', btn.dataset.tab === tab);
   });
 
-  document.getElementById('panel-carousel').classList.toggle('active', highlightTab === 'carousel');
-  document.getElementById('panel-card').classList.toggle('active', highlightTab === 'card');
+  document.getElementById('panel-carousel').classList.toggle('active', tab === 'carousel');
+  document.getElementById('panel-card').classList.toggle('active', tab === 'card');
   
-  if (highlightTab === 'card') {
+  if (tab === 'card') {
     document.getElementById('cardGrid').classList.add('active');
   } else {
     document.getElementById('cardGrid').classList.remove('active');
@@ -363,7 +354,7 @@ function updateTabsUI() {
 
   // 更新轮播按钮状态
   const carBtn = document.getElementById('carouselBtn');
-  if (mode === 'carousel') {
+  if (state.displayMode === 'carousel') {
     if (state.carouselRunning) {
       carBtn.className = 'carousel-btn active';
       carBtn.textContent = '⏹ 停止轮播';
@@ -406,7 +397,11 @@ async function toggleCard(id) {
     newId = null;
   }
   
-  // 我们直接调用 /api/update 来修改 cardPlayerId 并同步
+  // 本地立即更新以提供流畅反馈
+  state.cardPlayerId = newId;
+  renderAll();
+  
+  // 同步到后台
   const payload = {
     players: state.players,
     currentGame: currentGame,
@@ -431,6 +426,7 @@ evtSource.onmessage = (e) => {
       loadState();
       return;
     }
+    // 只同步状态数据，不碰 activeTab
     state.displayMode = data.displayMode;
     state.focusPlayerId = data.focusPlayerId;
     state.carouselRunning = data.carouselRunning;
