@@ -104,15 +104,20 @@
     z-index: 2;
   }
   .hw-top { display: flex; flex-direction: column; gap: 4px; }
-  .hw-rank-row { display: flex; align-items: center; gap: 8px; }
-  .hw-place { font-family: 'RussoOne', sans-serif; font-size: 23px; color: var(--red); line-height: 1; }
+  .hw-rank-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hw-place { font-family: 'RussoOne', sans-serif; font-size: 23px; color: var(--red); line-height: 1; flex-shrink: 0; }
   .hw-place.p1 { color: #d99a00; }
   .hw-place.p2 { color: #6e7787; }
   .hw-place.p3 { color: #b86b35; }
-  .hw-name { font-size: 20px; font-weight: 900; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hw-name {
+    font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 20px; font-weight: 700; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    letter-spacing: .01em;
+  }
   .hw-tier { display: inline-block; align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--sub); background: rgba(20,24,32,.06); padding: 2px 8px; border-radius: 4px; }
 
-  /* 中间：选手头像 + 人气/英雄名，填补空白 */
+  /* 中间：选手头像 + 人气/英雄名 */
   .hw-mid {
     display: flex; align-items: center; gap: 12px;
     margin: 8px 0;
@@ -199,11 +204,14 @@
   }
   .sb-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .sb-row .name-cell {
-    text-align: left; padding-left: 18px; font-size: 22px; font-weight: 900; color: var(--ink);
+    text-align: left; padding-left: 18px;
+    font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 21px; font-weight: 700; color: var(--ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     display: flex; align-items: center; gap: 10px;
+    letter-spacing: .01em;
   }
-  .champ-tag { font-size: 12px; color: #fff; background: var(--red); padding: 3px 10px; border-radius: 4px; font-weight: 800; }
+  .champ-tag { font-size: 12px; color: #fff; background: var(--red); padding: 3px 10px; border-radius: 4px; font-weight: 800; font-family: "Microsoft YaHei", sans-serif; }
   .sb-row .game-score {
     font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
     font-size: 20px; font-weight: 700; color: #9aa1ae;
@@ -241,8 +249,10 @@ function preloadAssets() {
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
+// 只用于英雄/头像等带后缀的资源文件名，选手ID不要用这个
 const stripExt = n => String(n).replace(/\.[^/.]+$/, '');
 const fmtScore = n => (n || 0).toFixed(1);
+
 function heroUrl(name) {
   if (!name) return '';
   const s = String(name);
@@ -316,8 +326,8 @@ function renderHeroWall(data) {
   let cardsHtml = '';
   players.forEach(p => {
     const hero = (p.heroes && p.heroes[g]) || '';
-    const safeId = escapeHtml(stripExt(p.id));
-    const initial = safeId.charAt(0) || '?';
+    const safeId = escapeHtml(p.id);
+    const initial = escapeHtml(String(p.id || '?').charAt(0));
     const tier = p.tier ? escapeHtml(p.tier) : '';
     const kills = p.kills?.[g] || 0;
     const rank = p.ranks?.[g];
@@ -378,14 +388,14 @@ function renderScoreboard(data) {
   headHtml += '<div>总积分</div></div>';
 
   const champ = standings.find(p => p.isChampion);
-  const champHtml = champ ? `<div class="champ-banner">🏆 冠军：${escapeHtml(stripExt(champ.id))}</div>` : '';
+  const champHtml = champ ? `<div class="champ-banner">🏆 冠军：${escapeHtml(champ.id)}</div>` : '';
 
   let bodyHtml = '';
   standings.forEach((p, i) => {
     const place = p.place || i + 1;
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
-    const safeId = escapeHtml(stripExt(p.id));
-    const initial = safeId.charAt(0) || '?';
+    const safeId = escapeHtml(p.id);
+    const initial = escapeHtml(String(p.id || '?').charAt(0));
     const avatarHtml = p.avatar
       ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
       : initial;

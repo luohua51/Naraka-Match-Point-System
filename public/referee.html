@@ -65,6 +65,9 @@
     color: var(--ink); padding: 7px 9px; border-radius: 6px;
     width: 100%; font-size: 13px; outline: none; font-weight: 600;
   }
+  input[type="text"] {
+    font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
   input:focus, select:focus { border-color: var(--red); }
   select option { color: #000; background: #fff; }
 
@@ -90,7 +93,7 @@
   .rank-btn {
     background: #fff; border: 1px solid rgba(20,24,32,.14);
     color: var(--sub); height: 25px; border-radius: 4px; cursor: pointer;
-    font-size: 12px; font-weight: 800;
+    font-size: 12px; font-weight: 800; font-family: 'RussoOne', sans-serif;
     display: flex; align-items: center; justify-content: center;
   }
   .rank-btn.selected { background: var(--red); color: #fff; border-color: var(--red); }
@@ -175,7 +178,7 @@
   <table>
     <thead>
       <tr>
-        <th style="width:120px;">选手ID</th>
+        <th style="width:130px;">选手ID</th>
         <th style="width:78px;">头像</th>
         <th style="width:150px;">本局英雄</th>
         <th style="width:84px;">存活状态</th>
@@ -231,7 +234,7 @@ async function loadState() {
   updateGameBtns();
 }
 
-function stripExt(name) { return String(name).replace(/\.[^/.]+$/, ''); }
+const stripExt = name => String(name).replace(/\.[^/.]+$/, '');
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
@@ -278,7 +281,7 @@ function render() {
   const warnEl = document.getElementById('warnBanner');
   if (champ) {
     warnEl.classList.add('show');
-    warnEl.textContent = `🏆 冠军已产生：${stripExt(champ.id)}（${currentGame === state.maxGames - 1 ? '5 局总分结算' : '赛点后吃鸡夺冠'}）`;
+    warnEl.textContent = `🏆 冠军已产生：${champ.id}（${currentGame === state.maxGames - 1 ? '5 局总分结算' : '赛点后吃鸡夺冠'}）`;
   } else if (mpCount > 0) {
     warnEl.classList.add('show');
     warnEl.textContent = `🔥 已有 ${mpCount} 名选手进入赛点（≥ ${state.threshold} 分），本局起吃鸡即夺冠`;
@@ -404,7 +407,7 @@ function onFieldChange(el) {
         if (g !== currentGame && player.heroes[g] === newHero) { usedIn = g; break; }
       }
       if (usedIn >= 0) {
-        const ok = confirm(`${stripExt(player.id)} 在第 ${usedIn + 1} 局已使用过【${stripExt(newHero)}】\n\n是否仍强制登记？`);
+        const ok = confirm(`${player.id} 在第 ${usedIn + 1} 局已使用过【${stripExt(newHero)}】\n\n是否仍强制登记？`);
         if (!ok) { render(); return; }
       }
     }

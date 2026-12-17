@@ -89,13 +89,17 @@
 
   .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .player-btn {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
     padding: 12px 14px; border-radius: 9px; cursor: pointer;
     background: #fff; border: 1.5px solid rgba(20,24,32,.12); transition: all .2s;
   }
   .player-btn:hover { border-color: rgba(225,25,32,.45); }
   .player-btn.selected { background: rgba(225,25,32,.10); border-color: var(--red); box-shadow: 0 4px 14px rgba(225,25,32,.18); }
-  .player-btn .p-name { font-size: 14px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-btn .p-name {
+    font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: .01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .player-btn .p-score { font-family: 'RussoOne', sans-serif; font-size: 17px; color: var(--red); flex-shrink: 0; }
 
   .toast {
@@ -178,7 +182,6 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
 }
 
-function stripExt(name) { return String(name).replace(/\.[^/.]+$/, ''); }
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
@@ -256,7 +259,7 @@ function renderAll() {
   document.getElementById('mpCountLabel').textContent =
     `${players.filter(p => (p.total ?? calcTotal(p)) >= threshold).length}人`;
   const champ = players.find(p => p.isChampion);
-  document.getElementById('champLabel').textContent = champ ? stripExt(champ.id) : '未产生';
+  document.getElementById('champLabel').textContent = champ ? champ.id : '未产生';
 
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.mode === state.displayMode);
@@ -269,9 +272,10 @@ function renderAll() {
   players.forEach(p => {
     const total = p.total ?? calcTotal(p);
     const isSelected = state.cardPlayerId === p.id;
+    const safeId = escapeHtml(p.id);
     html += `
-      <div class="player-btn ${isSelected ? 'selected' : ''}" onclick="selectCardPlayer('${escapeHtml(p.id)}')">
-        <span class="p-name">${escapeHtml(stripExt(p.id))}</span>
+      <div class="player-btn ${isSelected ? 'selected' : ''}" onclick="selectCardPlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}')">
+        <span class="p-name" title="${safeId}">${safeId}</span>
         <span class="p-score">${total.toFixed(1)}</span>
       </div>
     `;

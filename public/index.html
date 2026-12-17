@@ -31,7 +31,7 @@
   }
   .title { font-size: 28px; color: var(--ink); font-weight: 900; letter-spacing: .08em; }
   .subtitle { font-size: 14px; color: var(--sub); margin-top: 10px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; font-weight: 700; }
-  .subtitle span { color: var(--red); font-weight: 900; }
+  .subtitle span { color: var(--red); font-weight: 900; font-family: 'RussoOne', "Microsoft YaHei", sans-serif; }
   .live-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     margin-top: 14px; padding: 10px 24px;
@@ -66,7 +66,12 @@
   }
   .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
   .p-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .p-name { font-size: 18px; font-weight: 900; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-name {
+    font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 18px; font-weight: 700; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    letter-spacing: .01em;
+  }
   .p-meta { font-size: 12px; color: var(--sub); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 700; }
   .p-meta .tier { color: var(--sub); }
   .p-meta .badge { color: #fff; background: var(--red); padding: 2px 6px; border-radius: 4px; font-weight: 800; font-size: 11px; }
@@ -78,7 +83,6 @@
   .player-row.expanded .row-content { grid-template-rows: 1fr; }
   .content-inner { overflow: hidden; }
 
-  /* 5 局卡片：改为 44x44 小英雄图标 */
   .game-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 14px 14px 0; }
   @media (max-width: 768px) { .game-grid { grid-template-columns: repeat(3, 1fr); } }
 
@@ -109,14 +113,14 @@
 
   .game-info { padding: 6px 4px; text-align: center; font-size: 12px; color: var(--sub); background: #fff; display: flex; flex-direction: column; gap: 2px; font-weight: 700; }
   .game-info .g-title { color: var(--red); font-weight: 800; font-size: 11px; }
-  .game-info .g-stats { display: flex; justify-content: center; gap: 8px; }
-  .game-info .g-stats span { color: var(--ink); font-weight: 800; }
+  .game-info .g-stats { display: flex; justify-content: center; gap: 8px; font-family: 'RussoOne', "Microsoft YaHei", sans-serif; }
+  .game-info .g-stats span { color: var(--ink); font-weight: 700; }
 
   .vote-section { padding: 14px; background: rgba(225,25,32,.04); border-top: 1px dashed rgba(225,25,32,.2); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
   .vote-info { font-size: 14px; color: var(--sub); font-weight: 700; }
-  .vote-info span { color: var(--red); font-weight: 900; font-size: 18px; }
+  .vote-info span { color: var(--red); font-weight: 900; font-size: 18px; font-family: 'RussoOne', sans-serif; }
   .vote-actions { display: flex; gap: 10px; }
-  .vote-btn { background: var(--red); border: none; color: #fff; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 800; }
+  .vote-btn { background: var(--red); border: none; color: #fff; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 800; font-family: 'RussoOne', "Microsoft YaHei", sans-serif; }
   .vote-btn:disabled { opacity: .35; cursor: not-allowed; }
   .footer { text-align: center; color: var(--sub); font-size: 12px; margin-top: 24px; padding-bottom: 16px; font-weight: 600; }
 </style>
@@ -149,7 +153,6 @@ let myVotes = localStorage.getItem('naraka_votes_remaining');
 myVotes = myVotes !== null ? parseInt(myVotes) : 100;
 
 function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-const stripExt = n => String(n).replace(/\.[^/.]+$/, '');
 const fmtScore = n => (n || 0).toFixed(1);
 
 function heroIconUrl(name) {
@@ -179,7 +182,7 @@ function render(data) {
   const champ = data.standings.find(p => p.isChampion);
   const champBanner = document.getElementById('champBanner');
   if (champ) {
-    document.getElementById('champName').textContent = stripExt(champ.id);
+    document.getElementById('champName').textContent = champ.id;
     champBanner.style.display = 'block';
   } else champBanner.style.display = 'none';
 
@@ -188,8 +191,8 @@ function render(data) {
   data.standings.forEach((p, idx) => {
     const place = p.place || idx + 1;
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
-    const safeId = escapeHtml(stripExt(p.id));
-    const initial = safeId.charAt(0) || '?';
+    const safeId = escapeHtml(p.id);
+    const initial = escapeHtml(String(p.id || '?').charAt(0));
     const isExpanded = expandedPlayers.has(p.id);
     const isChamp = p.isChampion;
     const isMP = p.total >= data.threshold && !isChamp;
@@ -201,12 +204,12 @@ function render(data) {
     else if (isMP) badgeHtml = '<span class="badge">赛点</span>';
 
     html += `
-      <div class="player-row ${isExpanded ? 'expanded' : ''} ${isChamp ? 'champion' : ''} ${isTopVoted ? 'top-voted' : ''}" data-id="${p.id}">
-        <div class="row-header" onclick="toggleExpand('${p.id}')">
+      <div class="player-row ${isExpanded ? 'expanded' : ''} ${isChamp ? 'champion' : ''} ${isTopVoted ? 'top-voted' : ''}" data-id="${safeId}">
+        <div class="row-header" onclick="toggleExpand(this)">
           <div class="place ${placeCls}">${place}</div>
           <div class="avatar-wrap">${avatarHtml}</div>
           <div class="p-info">
-            <div class="p-name">${safeId}</div>
+            <div class="p-name" title="${safeId}">${safeId}</div>
             <div class="p-meta">
               ${p.tier ? `<span class="tier">${escapeHtml(p.tier)}</span>` : ''}
               ${badgeHtml}
@@ -222,9 +225,9 @@ function render(data) {
             <div class="vote-section">
               <div class="vote-info">你的剩余打榜额度：<span>${myVotes}</span> 点</div>
               <div class="vote-actions">
-                <button class="vote-btn" onclick="votePlayer('${p.id}', 10)" ${myVotes <= 0 ? 'disabled' : ''}>+10</button>
-                <button class="vote-btn" onclick="votePlayer('${p.id}', 50)" ${myVotes <= 0 ? 'disabled' : ''}>+50</button>
-                <button class="vote-btn" onclick="votePlayer('${p.id}', 100)" ${myVotes <= 0 ? 'disabled' : ''}>梭哈</button>
+                <button class="vote-btn" onclick="votePlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}', 10)" ${myVotes <= 0 ? 'disabled' : ''}>+10</button>
+                <button class="vote-btn" onclick="votePlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}', 50)" ${myVotes <= 0 ? 'disabled' : ''}>+50</button>
+                <button class="vote-btn" onclick="votePlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}', 100)" ${myVotes <= 0 ? 'disabled' : ''}>梭哈</button>
               </div>
             </div>
           </div>
@@ -274,9 +277,10 @@ function renderGameCards(player, maxGames) {
   return html;
 }
 
-function toggleExpand(id) {
-  const row = document.querySelector(`.player-row[data-id="${id}"]`);
+function toggleExpand(headerEl) {
+  const row = headerEl.closest('.player-row');
   if (!row) return;
+  const id = row.dataset.id;
   if (expandedPlayers.has(id)) { expandedPlayers.delete(id); row.classList.remove('expanded'); }
   else { expandedPlayers.add(id); row.classList.add('expanded'); }
 }
