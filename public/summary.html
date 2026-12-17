@@ -513,6 +513,7 @@
     color: #9aa1ae; font-size: 13px; font-weight: 800; background: #eef1f5;
   }
   .tl-game-title { font-size: 12px; font-weight: 900; color: var(--red); }
+  .tl-game.champ-game .tl-game-title { color: #b50f15; }
   .tl-game-stat { font-size: 12px; font-weight: 800; color: var(--ink); font-family: 'RussoOne', "Microsoft YaHei", sans-serif; }
   .tl-game-score { font-size: 13px; font-weight: 900; color: var(--red); font-family: 'RussoOne', sans-serif; }
 
@@ -834,13 +835,26 @@ function renderChampion(data) {
     return;
   }
 
-  // 找夺冠局：优先赛点后吃鸡那局；否则最后吃鸡局；否则最后有英雄的局
+  // 找真正的夺冠局：
+  // 1. 赛点后吃鸡：本局开始前 totalBefore >= threshold 且本局 rank === 1
+  // 2. 若没人赛点吃鸡，则 5 局总分结算：取最后一局有数据的局
+  // 3. 兜底取最后吃鸡局 / 最后有英雄的局
   let cg = -1;
   for (let g = 0; g < maxGames; g++) {
     const gm = champ.games?.[g];
     if (!gm) continue;
-    if (gm.rank === 1 && gm.totalBefore < threshold && (gm.totalBefore + gm.gameTotal) >= threshold) {
-      cg = g; break;
+    if (gm.totalBefore >= threshold && gm.rank === 1) {
+      cg = g;
+      break;
+    }
+  }
+  if (cg < 0) {
+    for (let g = maxGames - 1; g >= 0; g--) {
+      const gm = champ.games?.[g];
+      if (gm && ((gm.rank !== null && gm.rank !== undefined) || gm.kills > 0 || gm.hero)) {
+        cg = g;
+        break;
+      }
     }
   }
   if (cg < 0) {
@@ -869,8 +883,6 @@ function renderChampion(data) {
     if (gm.rank === 1) totalWins++;
   }
 
-  const initial = escapeHtml(String(champ.id || '?').charAt(0));
-
   const bgHtml = champHero
     ? `<img class="champ-bg" src="${posterUrl(champHero)}"
             onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${heroUrl(champHero)}';}else{this.style.display='none';}">`
@@ -881,16 +893,16 @@ function renderChampion(data) {
   for (let g = 0; g < maxGames; g++) {
     const gm = champ.games?.[g] || {};
     const hero = gm.hero || '';
-    const hasData = hero || gm.kills > 0 || gm.rank;
+    const hasData = hero || gm.kills > 0 || (gm.rank !== null && gm.rank !== undefined);
     const isWin = gm.rank === 1;
-    const isChampGame = g === cg && (isWin || champ.isChampion);
+    const isChampGame = g === cg;
 
     timelineHtml += `
       <div class="tl-game ${isChampGame ? 'champ-game' : (isWin ? 'win-game' : '')}">
         ${hero
           ? `<img class="tl-hero" src="${heroIconUrl(hero)}" onerror="this.style.visibility='hidden'">`
           : `<div class="tl-hero-empty">—</div>`}
-        <div class="tl-game-title">第${g + 1}局${isWin ? ' · 吃鸡' : ''}</div>
+        <div class="tl-game-title">第${g + 1}局${isChampGame ? ' · 夺冠局' : (isWin ? ' · 吃鸡' : '')}</div>
         <div class="tl-game-stat">${hasData ? `${gm.kills || 0}杀 ${gm.rank ? '#' + gm.rank : ''}` : '未进行'}</div>
         <div class="tl-game-score">${hasData ? '+' + fmtScore(gm.gameTotal || 0) : '—'}</div>
       </div>
