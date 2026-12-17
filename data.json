@@ -26,7 +26,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手2",
@@ -54,7 +61,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手3",
@@ -82,7 +96,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手4",
@@ -110,7 +131,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手5",
@@ -138,7 +166,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手6",
@@ -166,7 +201,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手7",
@@ -194,7 +236,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手8",
@@ -222,7 +271,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手9",
@@ -250,7 +306,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手10",
@@ -278,7 +341,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手11",
@@ -306,7 +376,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     },
     {
       "id": "选手12",
@@ -334,7 +411,14 @@
         null,
         null
       ],
-      "votes": 0
+      "votes": 0,
+      "dead": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     }
   ],
   "currentGame": 0,
@@ -345,6 +429,8 @@
   "champion": null,
   "cardPlayerId": null,
   "displayMode": "hero-wall",
+  "liveBoardVisible": true,
+  "cardVisible": true,
   "focusPlayerId": null,
   "carouselRunning": false
 }
