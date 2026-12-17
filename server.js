@@ -62,7 +62,7 @@ function defaultData() {
 }
 
 function normalizeSummaryGame(val) {
-  if (val === 'hidden' || val === 'auto') return val;
+  if (val === 'hidden' || val === 'auto' || val === 'champion') return val;
   const n = parseInt(val, 10);
   if (!isNaN(n) && n >= 0 && n < 5) return n;
   return 'auto';

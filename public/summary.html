@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>永劫无间 · 本局战报</title>
+<title>永劫无间 · 本局战报 / 冠军结算</title>
 <style>
   @font-face {
     font-family: 'RussoOne';
@@ -12,6 +12,7 @@
   :root {
     --red: #e11920;
     --red-dark: #b50f15;
+    --gold: #d99a00;
     --ink: #151820;
     --sub: #5a6270;
     --line: rgba(20,24,32,.14);
@@ -55,6 +56,7 @@
     content: ''; width: 8px; height: 30px; background: var(--red);
     transform: skewX(-14deg);
   }
+  .top-title.gold::before { background: var(--gold); }
   .round-badge {
     margin-left: 18px; padding: 6px 18px;
     background: var(--red); color: #fff;
@@ -62,6 +64,11 @@
     font-size: 16px; letter-spacing: .08em;
     transform: skewX(-10deg);
     box-shadow: 0 6px 16px rgba(225,25,32,.25);
+  }
+  .round-badge.gold {
+    background: linear-gradient(135deg, #ffe9a8, #d99a00);
+    color: #151820;
+    box-shadow: 0 6px 16px rgba(217,154,0,.3);
   }
   .round-badge > span { display: inline-block; transform: skewX(10deg); }
   .top-right {
@@ -71,6 +78,7 @@
   }
   .top-right b { color: var(--red); font-family: 'RussoOne', sans-serif; font-size: 20px; }
 
+  /* ===== 常规本局战报 ===== */
   .main-area {
     flex: 1; min-height: 0;
     display: grid;
@@ -79,7 +87,6 @@
     padding: 18px 0 16px;
   }
 
-  /* 左侧战神大卡，海报做背景 */
   .mvp-card {
     position: relative;
     border-radius: 18px;
@@ -127,14 +134,12 @@
     background: linear-gradient(to top, rgba(246,248,251,.85), transparent);
     z-index: 1; pointer-events: none;
   }
-
   .mvp-content {
     position: relative; z-index: 2;
     width: 58%;
     padding: 30px 0 26px 38px;
     display: flex; flex-direction: column; justify-content: space-between;
   }
-
   .mvp-tag-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .mvp-tag {
     background: var(--red); color: #fff;
@@ -150,7 +155,6 @@
     border: 1px solid rgba(225,25,32,.30);
     padding: 4px 12px; border-radius: 5px;
   }
-
   .mvp-name {
     margin-top: 14px;
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -186,7 +190,6 @@
     backdrop-filter: blur(4px);
     align-self: flex-start;
   }
-
   .mvp-stats {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -216,7 +219,7 @@
   }
   .stat-box.highlight .value { color: var(--red); font-size: 36px; }
 
-  /* 右侧广告位：支持轮播 */
+  /* 广告位 */
   .ad-slot {
     position: relative;
     border-radius: 18px;
@@ -234,8 +237,7 @@
     position: absolute; right: -66px; top: -66px;
     width: 190px; height: 190px;
     background: linear-gradient(135deg, transparent 48%, rgba(225,25,32,.16) 48%);
-    pointer-events: none;
-    z-index: 2;
+    pointer-events: none; z-index: 2;
   }
   .ad-slot::after {
     content: '';
@@ -244,7 +246,6 @@
     background: linear-gradient(180deg, #ff4b52, var(--red-dark));
     z-index: 3;
   }
-
   .ad-badge {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 12px; font-weight: 900; letter-spacing: .12em;
@@ -252,90 +253,36 @@
     background: rgba(225,25,32,.10);
     border: 1px solid rgba(225,25,32,.28);
     padding: 4px 10px; border-radius: 4px;
-    align-self: flex-start;
-    position: relative; z-index: 2;
+    align-self: flex-start; position: relative; z-index: 2;
   }
-  .ad-main {
-    display: flex; flex-direction: column; gap: 10px;
-    position: relative; z-index: 2;
-  }
-  .ad-title {
-    font-size: 44px; font-weight: 900; color: var(--ink);
-    line-height: 1.15; letter-spacing: .06em;
-  }
+  .ad-main { display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 2; }
+  .ad-title { font-size: 44px; font-weight: 900; color: var(--ink); line-height: 1.15; letter-spacing: .06em; }
   .ad-title span { color: var(--red); }
-  .ad-desc {
-    font-size: 14px; font-weight: 700; color: var(--sub);
-    line-height: 1.7;
-  }
+  .ad-desc { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.7; }
   .ad-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .ad-tag {
-    font-size: 12px; font-weight: 800; color: var(--ink);
-    background: rgba(20,24,32,.06);
-    padding: 4px 10px; border-radius: 4px;
-  }
+  .ad-tag { font-size: 12px; font-weight: 800; color: var(--ink); background: rgba(20,24,32,.06); padding: 4px 10px; border-radius: 4px; }
   .ad-footer {
     display: flex; align-items: center; justify-content: space-between;
-    padding-top: 14px;
-    border-top: 1px dashed rgba(20,24,32,.16);
+    padding-top: 14px; border-top: 1px dashed rgba(20,24,32,.16);
     font-size: 13px; font-weight: 800; color: var(--sub);
     position: relative; z-index: 2;
   }
-  .ad-footer b {
-    color: var(--red);
-    font-family: 'RussoOne', sans-serif;
-    font-size: 16px;
-  }
+  .ad-footer b { color: var(--red); font-family: 'RussoOne', sans-serif; font-size: 16px; }
 
-  /* 轮播层 */
-  .ad-carousel {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: #e8ecf2;
-  }
+  .ad-carousel { position: absolute; inset: 0; z-index: 1; background: #e8ecf2; }
   .ad-slide {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transform: scale(1.02);
-    transition: opacity .55s ease, transform .55s ease;
-    pointer-events: none;
+    position: absolute; inset: 0; opacity: 0; transform: scale(1.02);
+    transition: opacity .55s ease, transform .55s ease; pointer-events: none;
   }
-  .ad-slide.active {
-    opacity: 1;
-    transform: scale(1);
-    pointer-events: auto;
-  }
-  .ad-slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center center;
-    display: block;
-  }
-  .ad-dots {
-    position: absolute;
-    right: 16px;
-    bottom: 14px;
-    display: flex;
-    gap: 6px;
-    z-index: 4;
-  }
+  .ad-slide.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .ad-slide img { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; }
+  .ad-dots { position: absolute; right: 16px; bottom: 14px; display: flex; gap: 6px; z-index: 4; }
   .ad-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.55);
-    border: 1px solid rgba(20,24,32,.25);
-    box-shadow: 0 2px 6px rgba(0,0,0,.25);
-    transition: all .25s;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,.55); border: 1px solid rgba(20,24,32,.25);
+    box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: all .25s;
   }
-  .ad-dot.active {
-    background: var(--red);
-    border-color: var(--red);
-    transform: scale(1.25);
-  }
+  .ad-dot.active { background: var(--red); border-color: var(--red); transform: scale(1.25); }
 
   /* 底部条 */
   .bottom-band {
@@ -354,57 +301,36 @@
   }
   .mini-title {
     font-size: 14px; font-weight: 900; color: var(--ink);
-    letter-spacing: .06em;
-    display: flex; align-items: center; gap: 8px;
+    letter-spacing: .06em; display: flex; align-items: center; gap: 8px;
     margin-bottom: 8px;
   }
-  .mini-title::before {
-    content: ''; width: 4px; height: 14px; background: var(--red);
-  }
+  .mini-title::before { content: ''; width: 4px; height: 14px; background: var(--red); }
 
   .top5-list { display: flex; flex-direction: column; gap: 5px; }
   .top5-row {
     display: grid;
     grid-template-columns: 34px 34px 1fr 60px 54px 72px;
     align-items: center; gap: 8px;
-    padding: 4px 8px;
-    border-radius: 7px;
+    padding: 4px 8px; border-radius: 7px;
     background: rgba(20,24,32,.03);
     font-size: 13px; font-weight: 800;
   }
   .top5-row:nth-child(1) { background: rgba(225,25,32,.08); }
-  .top5-rank {
-    font-family: 'RussoOne', sans-serif;
-    font-size: 15px; color: var(--sub); text-align: center;
-  }
+  .top5-rank { font-family: 'RussoOne', sans-serif; font-size: 15px; color: var(--sub); text-align: center; }
   .top5-row:nth-child(1) .top5-rank { color: var(--red); }
-  .top5-hero {
-    width: 30px; height: 30px; border-radius: 6px;
-    object-fit: cover; border: 1.5px solid rgba(20,24,32,.15);
-  }
+  .top5-hero { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; border: 1.5px solid rgba(20,24,32,.15); }
   .top5-hero.dead { filter: grayscale(1) brightness(.75); opacity: .55; }
   .top5-name {
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink);
   }
-  .top5-kills, .top5-ranknum {
-    text-align: center; font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
-    color: var(--ink);
-  }
-  .top5-score {
-    text-align: right; font-family: 'RussoOne', sans-serif;
-    color: var(--red); font-size: 17px;
-  }
+  .top5-kills, .top5-ranknum { text-align: center; font-family: 'RussoOne', "Microsoft YaHei", sans-serif; color: var(--ink); }
+  .top5-score { text-align: right; font-family: 'RussoOne', sans-serif; color: var(--red); font-size: 17px; }
 
-  .award-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-  }
+  .award-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .award-item {
-    background: rgba(20,24,32,.03);
-    border: 1px solid rgba(20,24,32,.07);
-    border-radius: 8px;
-    padding: 7px 10px;
+    background: rgba(20,24,32,.03); border: 1px solid rgba(20,24,32,.07);
+    border-radius: 8px; padding: 7px 10px;
     display: flex; flex-direction: column; gap: 2px;
   }
   .award-item .k { font-size: 12px; font-weight: 800; color: var(--sub); }
@@ -415,6 +341,274 @@
   }
   .award-item.chick .v { color: #d99a00; }
   .award-item.kill .v { color: var(--red); }
+
+  /* ===== 冠军结算页 ===== */
+  .champ-layout {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 430px;
+    gap: 22px;
+    padding: 18px 0 0;
+  }
+
+  .champ-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid rgba(217,154,0,.65);
+    background: #e8ecf2;
+    box-shadow: 0 20px 48px rgba(18,22,30,.18), 0 0 0 1px rgba(217,154,0,.22);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .champ-bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    z-index: 0;
+    filter: saturate(1.05);
+  }
+  .champ-bg-placeholder {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'RussoOne', serif; font-size: 220px; font-weight: 900;
+    color: rgba(20,24,32,.10); z-index: 0;
+  }
+  .champ-shade {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg,
+        rgba(252,251,248,.97) 0%,
+        rgba(252,251,248,.95) 44%,
+        rgba(250,248,242,.78) 56%,
+        rgba(250,248,242,.20) 70%,
+        rgba(250,248,242,0) 84%),
+      linear-gradient(0deg, rgba(246,240,226,.82) 0%, transparent 32%);
+    z-index: 1; pointer-events: none;
+  }
+  .champ-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 9px;
+    background: linear-gradient(180deg, #ffe9a8, #d99a00, #b57a00);
+    z-index: 4;
+  }
+  .champ-card::after {
+    content: ''; position: absolute; right: -70px; top: -70px;
+    width: 220px; height: 220px;
+    background: linear-gradient(135deg, transparent 48%, rgba(217,154,0,.18) 48%);
+    z-index: 1; pointer-events: none;
+  }
+
+  .champ-top {
+    position: relative; z-index: 3;
+    padding: 30px 36px 0 38px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .champ-badge-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .champ-main-badge {
+    background: linear-gradient(135deg, #ffe9a8, #d99a00);
+    color: #151820;
+    font-size: 18px; font-weight: 900; letter-spacing: .14em;
+    padding: 7px 20px; border-radius: 6px;
+    transform: skewX(-8deg);
+    box-shadow: 0 8px 20px rgba(217,154,0,.35);
+  }
+  .champ-main-badge > span { display: inline-block; transform: skewX(8deg); }
+  .champ-sub-badge {
+    font-size: 13px; font-weight: 900; color: var(--red-dark);
+    background: rgba(225,25,32,.10);
+    border: 1px solid rgba(225,25,32,.30);
+    padding: 4px 12px; border-radius: 5px;
+  }
+  .champ-id {
+    font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 74px; font-weight: 700; color: var(--ink);
+    line-height: 1.02; letter-spacing: .01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 2px 0 rgba(255,255,255,.75);
+    max-width: 62%;
+  }
+  .champ-meta {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 15px; font-weight: 800; color: var(--sub);
+  }
+  .champ-meta .hero-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.82);
+    border: 1px solid rgba(217,154,0,.35);
+    padding: 5px 14px 5px 6px; border-radius: 9px;
+    color: var(--ink); backdrop-filter: blur(4px);
+  }
+  .champ-meta .hero-pill img {
+    width: 36px; height: 36px; border-radius: 6px;
+    object-fit: cover; border: 1.5px solid rgba(20,24,32,.15);
+  }
+
+  .champ-total-row {
+    position: relative; z-index: 3;
+    padding: 12px 36px 0 38px;
+    display: flex; align-items: flex-end; gap: 26px; flex-wrap: wrap;
+  }
+  .champ-total-block {
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .champ-total-block .k { font-size: 13px; font-weight: 800; color: var(--sub); }
+  .champ-total-block .v {
+    font-family: 'RussoOne', sans-serif;
+    font-size: 44px; line-height: 1; color: var(--red);
+    text-shadow: 0 2px 0 rgba(255,255,255,.65);
+  }
+  .champ-total-block .v.dark { color: var(--ink); font-size: 34px; }
+
+  .champ-spacer { flex: 1; min-height: 12px; }
+
+  /* 底部 5 局英雄时间线 */
+  .champ-timeline {
+    position: relative; z-index: 3;
+    margin: 0 22px 20px 22px;
+    padding: 12px 14px;
+    background: rgba(255,255,255,.86);
+    border: 1px solid rgba(217,154,0,.30);
+    border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(18,22,30,.10);
+    backdrop-filter: blur(8px);
+  }
+  .timeline-title {
+    font-size: 13px; font-weight: 900; color: var(--ink);
+    letter-spacing: .06em; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .timeline-title::before { content: ''; width: 4px; height: 13px; background: var(--gold); }
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .tl-game {
+    background: rgba(20,24,32,.035);
+    border: 1px solid rgba(20,24,32,.08);
+    border-radius: 10px;
+    padding: 8px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    text-align: center;
+  }
+  .tl-game.win-game {
+    background: linear-gradient(160deg, rgba(217,154,0,.16), rgba(255,255,255,.8));
+    border-color: rgba(217,154,0,.55);
+  }
+  .tl-game.champ-game {
+    background: linear-gradient(160deg, rgba(225,25,32,.14), rgba(255,255,255,.85));
+    border-color: rgba(225,25,32,.5);
+  }
+  .tl-hero {
+    width: 46px; height: 46px; border-radius: 8px;
+    object-fit: cover; border: 1.5px solid rgba(20,24,32,.16);
+    background: #e9edf2;
+  }
+  .tl-hero-empty {
+    width: 46px; height: 46px; border-radius: 8px;
+    border: 1.5px dashed rgba(20,24,32,.2);
+    display: flex; align-items: center; justify-content: center;
+    color: #9aa1ae; font-size: 13px; font-weight: 800; background: #eef1f5;
+  }
+  .tl-game-title { font-size: 12px; font-weight: 900; color: var(--red); }
+  .tl-game-stat { font-size: 12px; font-weight: 800; color: var(--ink); font-family: 'RussoOne', "Microsoft YaHei", sans-serif; }
+  .tl-game-score { font-size: 13px; font-weight: 900; color: var(--red); font-family: 'RussoOne', sans-serif; }
+
+  /* 右侧最终积分榜 */
+  .final-board {
+    background: var(--glass);
+    border: 1.5px solid rgba(217,154,0,.35);
+    border-radius: 16px;
+    box-shadow: 0 18px 42px rgba(18,22,30,.12);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+    min-height: 0;
+  }
+  .fb-head {
+    padding: 14px 16px;
+    background: linear-gradient(90deg, #1a1e26, #2a303c);
+    color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 16px; font-weight: 900; letter-spacing: .08em;
+    flex-shrink: 0;
+  }
+  .fb-head span:last-child {
+    font-family: 'RussoOne', sans-serif;
+    color: #ffe9a8; font-size: 15px;
+  }
+  .fb-cols {
+    display: grid;
+    grid-template-columns: 44px 50px 1fr 90px;
+    align-items: center; gap: 6px;
+    padding: 8px 14px;
+    background: rgba(20,24,32,.06);
+    border-bottom: 1px solid rgba(20,24,32,.10);
+    font-size: 12px; font-weight: 900; color: var(--sub);
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .fb-cols .c-name { text-align: left; padding-left: 4px; }
+  .fb-cols .c-total { text-align: right; padding-right: 6px; }
+
+  .fb-list {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    padding: 6px 8px;
+    gap: 4px;
+    overflow: hidden;
+  }
+  .fb-row {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 44px 50px 1fr 90px;
+    align-items: center; gap: 6px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: rgba(20,24,32,.03);
+    border: 1px solid transparent;
+  }
+  .fb-row.champ-row {
+    background: linear-gradient(90deg, rgba(217,154,0,.22), rgba(255,255,255,.4));
+    border-color: rgba(217,154,0,.55);
+    box-shadow: 0 4px 14px rgba(217,154,0,.16);
+  }
+  .fb-place {
+    font-family: 'RussoOne', sans-serif;
+    font-size: 19px; color: var(--sub); text-align: center;
+  }
+  .fb-place.p1 { color: var(--gold); }
+  .fb-place.p2 { color: #6e7787; }
+  .fb-place.p3 { color: #b86b35; }
+  .fb-avatar {
+    width: 36px; height: 36px; border-radius: 50%; margin: 0 auto;
+    overflow: hidden; border: 1.5px solid rgba(20,24,32,.16);
+    background: #e9edf2;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: var(--red); font-size: 14px;
+  }
+  .fb-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .fb-name {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 16px; font-weight: 700; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .fb-champ-tag {
+    flex-shrink: 0;
+    font-size: 10px; font-weight: 900; color: #151820;
+    background: linear-gradient(135deg, #ffe9a8, #d99a00);
+    padding: 2px 6px; border-radius: 3px;
+    font-family: "Microsoft YaHei", sans-serif;
+  }
+  .fb-total {
+    text-align: right; padding-right: 6px;
+    font-family: 'RussoOne', sans-serif;
+    font-size: 22px; color: var(--red);
+  }
+  .fb-row.champ-row .fb-total { color: #b57a00; }
 
   .empty-state {
     flex: 1; display: flex; flex-direction: column;
@@ -435,8 +629,6 @@
 <script>
 const API = 'https://match-production-529746ca.up.railway.app';
 
-// 广告位兜底配置：如果 /api/state 的 assets.ads 为空，会看这里
-// 也可以直接在这里写 images: ['/ads/a.webp', '/ads/b.webp'] 强制指定
 const AD_CONFIG = {
   images: [],
   badge: 'AD · 广告招租位',
@@ -496,7 +688,8 @@ function pickRound(data) {
   const standings = data.standings || [];
 
   const stateGame = data.summaryGame;
-  if (stateGame !== undefined && stateGame !== null && stateGame !== 'auto' && stateGame !== 'hidden') {
+  if (stateGame !== undefined && stateGame !== null &&
+      stateGame !== 'auto' && stateGame !== 'hidden' && stateGame !== 'champion') {
     const g = parseInt(stateGame, 10);
     if (!isNaN(g) && g >= 0 && g < maxGames) return g;
   }
@@ -573,7 +766,6 @@ async function loadAds() {
   }
 }
 
-/* ====== SSE 战报 ====== */
 const evtSource = new EventSource(API + '/api/events');
 evtSource.onmessage = e => {
   try { render(JSON.parse(e.data)); } catch (err) { console.error(err); }
@@ -620,6 +812,184 @@ function buildAdHtml() {
   `;
 }
 
+/* ====== 冠军结算页渲染 ====== */
+function renderChampion(data) {
+  const app = document.getElementById('app');
+  const standings = data.standings || [];
+  const maxGames = data.maxGames || 5;
+  const threshold = data.threshold || 28;
+
+  const champ = standings.find(p => p.isChampion);
+  if (!champ) {
+    app.innerHTML = `
+      <div class="top-bar">
+        <div class="top-title gold">永劫无间 · 冠军结算</div>
+        <div class="round-badge gold"><span>等待冠军产生</span></div>
+      </div>
+      <div class="empty-state" style="margin-top:20px;">
+        <div>🏆 冠军尚未产生</div>
+        <small>等待副裁判录入完整对局数据</small>
+      </div>
+    `;
+    return;
+  }
+
+  // 找夺冠局：优先赛点后吃鸡那局；否则最后吃鸡局；否则最后有英雄的局
+  let cg = -1;
+  for (let g = 0; g < maxGames; g++) {
+    const gm = champ.games?.[g];
+    if (!gm) continue;
+    if (gm.rank === 1 && gm.totalBefore < threshold && (gm.totalBefore + gm.gameTotal) >= threshold) {
+      cg = g; break;
+    }
+  }
+  if (cg < 0) {
+    for (let g = maxGames - 1; g >= 0; g--) {
+      if (champ.games?.[g]?.rank === 1) { cg = g; break; }
+    }
+  }
+  if (cg < 0) {
+    for (let g = maxGames - 1; g >= 0; g--) {
+      if (champ.games?.[g]?.hero) { cg = g; break; }
+    }
+  }
+
+  let champHero = (cg >= 0 && champ.games?.[cg]?.hero) || '';
+  if (!champHero) {
+    for (let g = maxGames - 1; g >= 0; g--) {
+      if (champ.games?.[g]?.hero) { champHero = champ.games[g].hero; break; }
+    }
+  }
+  const champHeroName = champHero ? stripExt(champHero) : '未知英雄';
+
+  let totalKills = 0, totalWins = 0;
+  for (let g = 0; g < maxGames; g++) {
+    const gm = champ.games?.[g] || {};
+    totalKills += gm.kills || 0;
+    if (gm.rank === 1) totalWins++;
+  }
+
+  const initial = escapeHtml(String(champ.id || '?').charAt(0));
+
+  const bgHtml = champHero
+    ? `<img class="champ-bg" src="${posterUrl(champHero)}"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${heroUrl(champHero)}';}else{this.style.display='none';}">`
+    : `<div class="champ-bg-placeholder">🏆</div>`;
+
+  // 5 局英雄时间线
+  let timelineHtml = '';
+  for (let g = 0; g < maxGames; g++) {
+    const gm = champ.games?.[g] || {};
+    const hero = gm.hero || '';
+    const hasData = hero || gm.kills > 0 || gm.rank;
+    const isWin = gm.rank === 1;
+    const isChampGame = g === cg && (isWin || champ.isChampion);
+
+    timelineHtml += `
+      <div class="tl-game ${isChampGame ? 'champ-game' : (isWin ? 'win-game' : '')}">
+        ${hero
+          ? `<img class="tl-hero" src="${heroIconUrl(hero)}" onerror="this.style.visibility='hidden'">`
+          : `<div class="tl-hero-empty">—</div>`}
+        <div class="tl-game-title">第${g + 1}局${isWin ? ' · 吃鸡' : ''}</div>
+        <div class="tl-game-stat">${hasData ? `${gm.kills || 0}杀 ${gm.rank ? '#' + gm.rank : ''}` : '未进行'}</div>
+        <div class="tl-game-score">${hasData ? '+' + fmtScore(gm.gameTotal || 0) : '—'}</div>
+      </div>
+    `;
+  }
+
+  // 右侧完整积分榜
+  const boardRowsHtml = standings.map((p, i) => {
+    const place = p.place || i + 1;
+    const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
+    const safeId = escapeHtml(p.id);
+    const pInitial = escapeHtml(String(p.id || '?').charAt(0));
+    const avatarHtml = p.avatar
+      ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${pInitial}'">`
+      : pInitial;
+    return `
+      <div class="fb-row ${p.isChampion ? 'champ-row' : ''}">
+        <div class="fb-place ${placeCls}">${place}</div>
+        <div class="fb-avatar">${avatarHtml}</div>
+        <div class="fb-name" title="${safeId}">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${safeId}</span>
+          ${p.isChampion ? '<span class="fb-champ-tag">冠军</span>' : ''}
+        </div>
+        <div class="fb-total">${fmtScore(p.total)}</div>
+      </div>
+    `;
+  }).join('');
+
+  app.innerHTML = `
+    <div class="top-bar">
+      <div class="top-title gold">永劫无间 · 冠军结算</div>
+      <div class="round-badge gold"><span>🏆 总冠军 CHAMPION</span></div>
+      <div class="top-right">
+        <span>最终总击败 <b>${totalKills}</b></span>
+        <span>吃鸡次数 <b>${totalWins}</b></span>
+      </div>
+    </div>
+
+    <div class="champ-layout">
+      <div class="champ-card">
+        ${bgHtml}
+        <div class="champ-shade"></div>
+
+        <div class="champ-top">
+          <div class="champ-badge-row">
+            <div class="champ-main-badge"><span>🏆 总冠军 CHAMPION</span></div>
+            ${cg >= 0 ? `<div class="champ-sub-badge">夺冠局：第 ${cg + 1} 局</div>` : ''}
+          </div>
+          <div class="champ-id" title="${escapeHtml(champ.id)}">${escapeHtml(champ.id)}</div>
+          <div class="champ-meta">
+            <span class="hero-pill">
+              ${champHero ? `<img src="${heroIconUrl(champHero)}" onerror="this.style.display='none'">` : ''}
+              夺冠英雄：${escapeHtml(champHeroName)}
+            </span>
+            ${champ.tier ? `<span>段位：${escapeHtml(champ.tier)}</span>` : ''}
+            ${champ.damage ? `<span>场伤：${escapeHtml(champ.damage)}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="champ-total-row">
+          <div class="champ-total-block">
+            <div class="k">最终总积分</div>
+            <div class="v">${fmtScore(champ.total)}</div>
+          </div>
+          <div class="champ-total-block">
+            <div class="k">总击败</div>
+            <div class="v dark">${totalKills}</div>
+          </div>
+          <div class="champ-total-block">
+            <div class="k">吃鸡次数</div>
+            <div class="v dark">${totalWins}</div>
+          </div>
+        </div>
+
+        <div class="champ-spacer"></div>
+
+        <div class="champ-timeline">
+          <div class="timeline-title">冠军全程英雄战绩</div>
+          <div class="timeline-grid">${timelineHtml}</div>
+        </div>
+      </div>
+
+      <div class="final-board">
+        <div class="fb-head">
+          <span>最终总积分榜</span>
+          <span>FINAL STANDINGS</span>
+        </div>
+        <div class="fb-cols">
+          <span>名次</span>
+          <span>头像</span>
+          <span class="c-name">选手</span>
+          <span class="c-total">总积分</span>
+        </div>
+        <div class="fb-list">${boardRowsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
 function render(data) {
   const app = document.getElementById('app');
 
@@ -629,6 +999,11 @@ function render(data) {
     return;
   }
   setHiddenMode(false);
+
+  if (data.summaryGame === 'champion') {
+    renderChampion(data);
+    return;
+  }
 
   const standings = data.standings || [];
   const threshold = data.threshold || 28;
@@ -678,7 +1053,6 @@ function render(data) {
     return;
   }
 
-  // 战神：本局击败最多 → 名次靠前 → 得分/总积分兜底
   const byKills = [...rows].sort((a, b) => {
     if (b.gameKills !== a.gameKills) return b.gameKills - a.gameKills;
     const ar = a.gameRank || 99;
@@ -821,7 +1195,6 @@ function render(data) {
     </div>
   `;
 
-  // 渲染完成后同步一次当前广告状态，避免 SSE 重绘后丢失 active
   refreshAdDom();
 }
 

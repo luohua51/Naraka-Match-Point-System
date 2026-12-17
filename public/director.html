@@ -13,6 +13,7 @@
   :root {
     --red: #e11920;
     --red-dark: #b50f15;
+    --gold: #d99a00;
     --ink: #151820;
     --sub: #5a6270;
     --line: rgba(20,24,32,.14);
@@ -73,6 +74,26 @@
   .mode-btn.active { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 8px 20px rgba(225,25,32,.28); }
   .mode-btn.danger { color: var(--red); border-color: rgba(225,25,32,.35); }
   .mode-btn.danger.active { background: var(--red); color: #fff; }
+
+  .mode-btn.champ-btn {
+    color: #8a6200;
+    border-color: rgba(217,154,0,.55);
+    background: linear-gradient(145deg, rgba(255,233,168,.38), #fff);
+  }
+  .mode-btn.champ-btn:hover { border-color: var(--gold); }
+  .mode-btn.champ-btn.active {
+    background: linear-gradient(135deg, #ffe9a8, #d99a00);
+    border-color: #b57a00;
+    color: #151820;
+    box-shadow: 0 8px 20px rgba(217,154,0,.35);
+  }
+  .mode-btn.champ-btn.has-champ {
+    animation: champPulse 1.4s infinite alternate;
+  }
+  @keyframes champPulse {
+    from { box-shadow: 0 0 6px rgba(217,154,0,.25); }
+    to { box-shadow: 0 0 20px rgba(217,154,0,.65); }
+  }
 
   .switch-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .switch-card {
@@ -150,7 +171,7 @@
   <div class="header-bar">
     <div class="header-title">
       <h1>永劫无间 · 导播控制台</h1>
-      <div class="sub">主舞台 display.html + 叠加层 overlay.html + 本局战报 summary.html</div>
+      <div class="sub">主舞台 display.html + 叠加层 overlay.html + 本局战报/冠军结算 summary.html</div>
     </div>
     <div class="stat-cards">
       <div class="stat-card"><div class="label">当前局</div><div class="value" id="curGameLabel">-</div></div>
@@ -160,7 +181,6 @@
     </div>
   </div>
 
-  <!-- 1. 主舞台 -->
   <div class="panel">
     <div class="panel-title">主舞台场景（display.html）</div>
     <div class="btn-grid">
@@ -170,7 +190,6 @@
     </div>
   </div>
 
-  <!-- 2. 叠加层开关 -->
   <div class="panel">
     <div class="panel-title">叠加层开关（overlay.html）</div>
     <div class="switch-row">
@@ -191,15 +210,13 @@
     </div>
   </div>
 
-  <!-- 3. 导播卡选人 -->
   <div class="panel">
     <div class="panel-title">右下导播卡 · 选择选手</div>
     <div class="card-grid" id="cardGrid"></div>
   </div>
 
-  <!-- 4. 本局战报放最下面 -->
   <div class="panel">
-    <div class="panel-title">本局战报 / 本局战神（summary.html 独立场景）</div>
+    <div class="panel-title">本局战报 / 本局战神 / 冠军结算（summary.html 独立场景）</div>
     <div class="summary-grid">
       <button type="button" class="mode-btn" data-summary="auto" onclick="setSummaryGame('auto')">🔄 自动最新局</button>
       <button type="button" class="mode-btn" data-summary="0" onclick="setSummaryGame(0)">第1局</button>
@@ -207,6 +224,7 @@
       <button type="button" class="mode-btn" data-summary="2" onclick="setSummaryGame(2)">第3局</button>
       <button type="button" class="mode-btn" data-summary="3" onclick="setSummaryGame(3)">第4局</button>
       <button type="button" class="mode-btn" data-summary="4" onclick="setSummaryGame(4)">第5局</button>
+      <button type="button" class="mode-btn champ-btn" id="champBtn" data-summary="champion" onclick="setSummaryGame('champion')">🏆 冠军结算页</button>
       <button type="button" class="mode-btn danger" data-summary="hidden" onclick="setSummaryGame('hidden')">🚫 隐藏战报</button>
     </div>
     <div class="summary-tip">
@@ -297,7 +315,7 @@ function selectCardPlayer(id) {
 }
 function setSummaryGame(val) {
   let target = val;
-  if (val === 'auto' || val === 'hidden') target = val;
+  if (val === 'auto' || val === 'hidden' || val === 'champion') target = val;
   else target = parseInt(val, 10);
   pushDisplayPatch({ summaryGame: target });
 }
@@ -325,6 +343,12 @@ function renderAll() {
   document.querySelectorAll('.mode-btn[data-summary]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.summary === curSummary);
   });
+
+  const champBtn = document.getElementById('champBtn');
+  if (champBtn) {
+    champBtn.classList.toggle('has-champ', !!champ && curSummary !== 'champion');
+    champBtn.textContent = champ ? `🏆 冠军结算页（${champ.id}）` : '🏆 冠军结算页';
+  }
 
   document.getElementById('liveSwitch').classList.toggle('on', state.liveBoardVisible !== false);
   document.getElementById('cardSwitch').classList.toggle('on', state.cardVisible !== false);
