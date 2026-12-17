@@ -40,7 +40,6 @@
     display: flex; flex-direction: column;
   }
 
-  /* 顶部栏 */
   .top-bar {
     display: flex; align-items: center;
     padding-bottom: 14px;
@@ -72,7 +71,6 @@
   }
   .top-right b { color: var(--red); font-family: 'RussoOne', sans-serif; font-size: 20px; }
 
-  /* 中间主区域：左战神大卡 + 右广告位 */
   .main-area {
     flex: 1; min-height: 0;
     display: grid;
@@ -81,7 +79,7 @@
     padding: 18px 0 16px;
   }
 
-  /* 左侧：战神卡（海报做背景） */
+  /* 左侧战神大卡，海报做背景 */
   .mvp-card {
     position: relative;
     border-radius: 18px;
@@ -107,7 +105,6 @@
     color: rgba(20,24,32,.10);
     z-index: 0;
   }
-  /* 左侧白灰渐变，保证文字可读，同时右侧露出英雄 */
   .mvp-shade {
     position: absolute; inset: 0;
     background:
@@ -219,7 +216,7 @@
   }
   .stat-box.highlight .value { color: var(--red); font-size: 36px; }
 
-  /* 右侧：广告招租位 */
+  /* 右侧广告位：支持轮播 */
   .ad-slot {
     position: relative;
     border-radius: 18px;
@@ -230,6 +227,7 @@
     display: flex; flex-direction: column; justify-content: space-between;
     padding: 26px 26px 22px;
     backdrop-filter: blur(8px);
+    min-height: 0;
   }
   .ad-slot::before {
     content: '';
@@ -237,13 +235,16 @@
     width: 190px; height: 190px;
     background: linear-gradient(135deg, transparent 48%, rgba(225,25,32,.16) 48%);
     pointer-events: none;
+    z-index: 2;
   }
   .ad-slot::after {
     content: '';
     position: absolute; left: 0; bottom: 0;
     width: 8px; height: 100%;
     background: linear-gradient(180deg, #ff4b52, var(--red-dark));
+    z-index: 3;
   }
+
   .ad-badge {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 12px; font-weight: 900; letter-spacing: .12em;
@@ -252,6 +253,7 @@
     border: 1px solid rgba(225,25,32,.28);
     padding: 4px 10px; border-radius: 4px;
     align-self: flex-start;
+    position: relative; z-index: 2;
   }
   .ad-main {
     display: flex; flex-direction: column; gap: 10px;
@@ -266,9 +268,7 @@
     font-size: 14px; font-weight: 700; color: var(--sub);
     line-height: 1.7;
   }
-  .ad-tags {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px;
-  }
+  .ad-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   .ad-tag {
     font-size: 12px; font-weight: 800; color: var(--ink);
     background: rgba(20,24,32,.06);
@@ -285,6 +285,56 @@
     color: var(--red);
     font-family: 'RussoOne', sans-serif;
     font-size: 16px;
+  }
+
+  /* 轮播层 */
+  .ad-carousel {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #e8ecf2;
+  }
+  .ad-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.02);
+    transition: opacity .55s ease, transform .55s ease;
+    pointer-events: none;
+  }
+  .ad-slide.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+  .ad-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    display: block;
+  }
+  .ad-dots {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    display: flex;
+    gap: 6px;
+    z-index: 4;
+  }
+  .ad-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.55);
+    border: 1px solid rgba(20,24,32,.25);
+    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    transition: all .25s;
+  }
+  .ad-dot.active {
+    background: var(--red);
+    border-color: var(--red);
+    transform: scale(1.25);
   }
 
   /* 底部条 */
@@ -385,9 +435,10 @@
 <script>
 const API = 'https://match-production-529746ca.up.railway.app';
 
-// 广告位配置：以后有图或品牌文字，直接改这里即可
+// 广告位兜底配置：如果 /api/state 的 assets.ads 为空，会看这里
+// 也可以直接在这里写 images: ['/ads/a.webp', '/ads/b.webp'] 强制指定
 const AD_CONFIG = {
-  image: '', // 例如 '/ads/banner.webp'，留空则显示默认招租位文字
+  images: [],
   badge: 'AD · 广告招租位',
   title: '广告招租位',
   highlight: '',
@@ -396,6 +447,12 @@ const AD_CONFIG = {
   footerLeft: '商务合作请联系赛事运营',
   footerRight: 'NARAKA ESPORTS'
 };
+
+const AD_INTERVAL_MS = 3000;
+
+let adImages = [];
+let adIndex = 0;
+let adTimer = null;
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -464,6 +521,59 @@ function setHiddenMode(on) {
   document.body.classList.toggle('hidden-mode', !!on);
 }
 
+/* ====== 广告轮播 ====== */
+function applyAdList(list) {
+  const normalized = (list || []).filter(Boolean);
+  const same = normalized.length === adImages.length &&
+    normalized.every((x, i) => x === adImages[i]);
+  if (same) return;
+  adImages = normalized;
+  adIndex = 0;
+  startAdTimer();
+  refreshAdDom();
+}
+
+function startAdTimer() {
+  if (adTimer) {
+    clearInterval(adTimer);
+    adTimer = null;
+  }
+  if (adImages.length <= 1) return;
+  adTimer = setInterval(() => {
+    adIndex = (adIndex + 1) % adImages.length;
+    refreshAdDom();
+  }, AD_INTERVAL_MS);
+}
+
+function refreshAdDom() {
+  const slides = document.querySelectorAll('.ad-slide');
+  if (!slides.length) return;
+  slides.forEach((el, i) => {
+    el.classList.toggle('active', i === adIndex);
+  });
+  document.querySelectorAll('.ad-dot').forEach((el, i) => {
+    el.classList.toggle('active', i === adIndex);
+  });
+}
+
+async function loadAds() {
+  try {
+    const res = await fetch(API + '/api/state');
+    const data = await res.json();
+    const files = data.assets?.ads || [];
+    if (files.length) {
+      applyAdList(files.map(f => `/ads/${encodeURIComponent(f)}`));
+    } else if (AD_CONFIG.images && AD_CONFIG.images.length) {
+      applyAdList(AD_CONFIG.images);
+    } else {
+      applyAdList([]);
+    }
+  } catch (e) {
+    if (AD_CONFIG.images && AD_CONFIG.images.length) applyAdList(AD_CONFIG.images);
+  }
+}
+
+/* ====== SSE 战报 ====== */
 const evtSource = new EventSource(API + '/api/events');
 evtSource.onmessage = e => {
   try { render(JSON.parse(e.data)); } catch (err) { console.error(err); }
@@ -471,16 +581,27 @@ evtSource.onmessage = e => {
 evtSource.onerror = () => console.warn('SSE 断开，自动重连…');
 
 function buildAdHtml() {
-  if (AD_CONFIG.image) {
+  if (adImages.length) {
+    const slides = adImages.map((src, i) => `
+      <div class="ad-slide ${i === adIndex ? 'active' : ''}">
+        <img src="${escapeHtml(src)}" alt="ad">
+      </div>
+    `).join('');
+    const dots = adImages.length > 1
+      ? `<div class="ad-dots">${adImages.map((_, i) => `<div class="ad-dot ${i === adIndex ? 'active' : ''}"></div>`).join('')}</div>`
+      : '';
     return `
-      <div class="ad-slot" style="padding:0;">
-        <img src="${escapeHtml(AD_CONFIG.image)}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="ad">
+      <div class="ad-slot" style="padding:0; border-color:rgba(225,25,32,.28);">
+        <div class="ad-carousel">${slides}</div>
+        ${dots}
       </div>
     `;
   }
+
   const titleHtml = AD_CONFIG.highlight
     ? `${escapeHtml(AD_CONFIG.title)}<span>${escapeHtml(AD_CONFIG.highlight)}</span>`
     : escapeHtml(AD_CONFIG.title);
+
   return `
     <div class="ad-slot">
       <div class="ad-badge">${escapeHtml(AD_CONFIG.badge)}</div>
@@ -699,7 +820,12 @@ function render(data) {
       </div>
     </div>
   `;
+
+  // 渲染完成后同步一次当前广告状态，避免 SSE 重绘后丢失 active
+  refreshAdDom();
 }
+
+loadAds();
 </script>
 </body>
 </html>

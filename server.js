@@ -211,7 +211,8 @@ app.get('/api/state', (req, res) => {
       heroes: getAssetFiles('heroes'),
       heroIcons: getAssetFiles('hero_icons'),
       posters: getAssetFiles('posters'),
-      avatars: getAssetFiles('avatars')
+      avatars: getAssetFiles('avatars'),
+      ads: getAssetFiles('ads')
     }
   });
 });
