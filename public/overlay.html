@@ -73,15 +73,29 @@
     border-bottom: 1px solid rgba(20,24,32,.06);
   }
   .lb-row:last-child { border-bottom: none; }
+  .lb-row.mp-row { background: rgba(225,25,32,.055); }
   .lb-rank { font-family: 'RussoOne', sans-serif; font-size: 15px; color: var(--sub); text-align: center; }
   .lb-rank.p1 { color: #d99a00; }
   .lb-rank.p2 { color: #6e7787; }
   .lb-rank.p3 { color: #b86b35; }
   .lb-name {
+    display: flex; align-items: center; gap: 4px; min-width: 0;
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
     font-weight: 700; color: var(--ink); font-size: 14px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     letter-spacing: .01em;
+  }
+  .lb-name-text {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .lb-mp-tag {
+    flex-shrink: 0;
+    font-size: 10px; font-weight: 900; color: #fff;
+    background: var(--red); padding: 1px 4px; border-radius: 3px;
+    line-height: 1.3; font-family: "Microsoft YaHei", sans-serif;
+  }
+  .lb-mp-tag.champ {
+    background: linear-gradient(135deg, #ffe9a8, #e6c377);
+    color: #151820;
   }
   .lb-hero {
     width: 34px; height: 34px; border-radius: 7px; overflow: hidden;
@@ -95,7 +109,7 @@
   .lb-kills { text-align: center; font-family: 'RussoOne', sans-serif; font-size: 17px; color: var(--ink); font-weight: 700; }
   .lb-total { text-align: right; font-family: 'RussoOne', sans-serif; font-size: 19px; color: var(--red); padding-right: 2px; }
 
-  /* 右下：导播卡（英雄区域逼近卡片一半宽度） */
+  /* 右下：导播卡 */
   #directorCard {
     position: fixed; right: 26px; bottom: 22px;
     width: 480px; height: 224px;
@@ -130,7 +144,6 @@
   .dc-info {
     position: relative; z-index: 3;
     flex: 1; min-width: 0;
-    /* 右侧给 228px 英雄 + 间隔预留 242px */
     padding: 18px 242px 16px 24px;
     display: flex; flex-direction: column; justify-content: space-between;
   }
@@ -143,8 +156,22 @@
   .dc-tag-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; flex-wrap: wrap; }
   .dc-tag {
     display: inline-block; font-size: 13px; font-weight: 900; color: #fff;
-    background: var(--red); padding: 3px 11px; border-radius: 4px;
+    background: #1a1e26; padding: 3px 11px; border-radius: 4px;
     transform: skewX(-8deg);
+  }
+  .dc-tag > span { display: inline-block; transform: skewX(8deg); }
+  .dc-mp-badge {
+    display: none; font-size: 13px; font-weight: 900; color: #fff;
+    background: linear-gradient(135deg, #ff2a32, var(--red-dark));
+    padding: 3px 11px; border-radius: 4px;
+    transform: skewX(-8deg);
+    box-shadow: 0 4px 12px rgba(225,25,32,.32);
+  }
+  .dc-mp-badge > span { display: inline-block; transform: skewX(8deg); }
+  .dc-mp-badge.champ {
+    background: linear-gradient(135deg, #ffe9a8, #e6c377);
+    color: #151820;
+    box-shadow: 0 4px 12px rgba(217,154,0,.32);
   }
   .dc-meta {
     font-size: 12px; font-weight: 800; color: var(--sub);
@@ -156,7 +183,6 @@
   .dc-stat .val { font-family: 'RussoOne', sans-serif; font-size: 33px; color: var(--ink); line-height: 1; }
   .dc-stat .val.red { color: var(--red); font-size: 39px; }
 
-  /* 英雄展示：宽 228px ≈ 卡片 480px 的 47.5%，高 344px，顶部突出 120px */
   .dc-hero {
     position: absolute;
     right: 0;
@@ -217,7 +243,8 @@
     <div>
       <div class="dc-name" id="dcName">选手</div>
       <div class="dc-tag-row">
-        <div class="dc-tag" id="dcTag">第1局</div>
+        <div class="dc-tag"><span id="dcTag">第1局</span></div>
+        <div class="dc-mp-badge" id="dcMpBadge"><span>赛 点</span></div>
         <div class="dc-meta" id="dcMeta"></div>
       </div>
     </div>
@@ -279,6 +306,7 @@ function render(data) {
   const players = data.players || [];
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
+  const threshold = data.threshold || 28;
 
   const liveVisible = data.liveBoardVisible !== false;
   document.getElementById('liveBoard').classList.toggle('show', liveVisible);
@@ -297,6 +325,9 @@ function render(data) {
     const place = p.place || idx + 1;
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
     const safeId = escapeHtml(p.id);
+    const total = Number(p.total) || 0;
+    const isChamp = !!p.isChampion;
+    const isMP = total >= threshold && !isChamp;
 
     const gameObj = p.games?.[g];
     const hero = gameObj?.hero || (p.heroes && p.heroes[g]) || '';
@@ -310,12 +341,15 @@ function render(data) {
       : '?';
 
     listHtml += `
-      <div class="lb-row">
+      <div class="lb-row ${isMP ? 'mp-row' : ''}">
         <div class="lb-rank ${placeCls}">${place}</div>
-        <div class="lb-name" title="${safeId}">${safeId}</div>
+        <div class="lb-name" title="${safeId}">
+          <span class="lb-name-text">${safeId}</span>
+          ${isChamp ? '<span class="lb-mp-tag champ">冠</span>' : (isMP ? '<span class="lb-mp-tag">赛</span>' : '')}
+        </div>
         <div class="lb-hero ${isDead ? 'dead' : 'alive'}">${iconHtml}</div>
         <div class="lb-kills">${kills}</div>
-        <div class="lb-total">${fmtScore(p.total)}</div>
+        <div class="lb-total">${fmtScore(total)}</div>
       </div>
     `;
   });
@@ -333,11 +367,27 @@ function render(data) {
       const hero = gameObj.hero || (p.heroes && p.heroes[g]) || '';
       const kills = gameObj.kills ?? (p.kills?.[g] || 0);
       const place = p.place || '';
+      const total = Number(p.total) || 0;
+      const isChamp = !!p.isChampion;
+      const isMP = total >= threshold && !isChamp;
 
       const nameEl = document.getElementById('dcName');
       nameEl.textContent = p.id;
       nameEl.title = p.id;
       document.getElementById('dcTag').textContent = `第${g + 1}局`;
+
+      const mpBadgeEl = document.getElementById('dcMpBadge');
+      if (isChamp) {
+        mpBadgeEl.style.display = 'inline-block';
+        mpBadgeEl.className = 'dc-mp-badge champ';
+        mpBadgeEl.innerHTML = '<span>🏆 冠军</span>';
+      } else if (isMP) {
+        mpBadgeEl.style.display = 'inline-block';
+        mpBadgeEl.className = 'dc-mp-badge';
+        mpBadgeEl.innerHTML = '<span>赛 点</span>';
+      } else {
+        mpBadgeEl.style.display = 'none';
+      }
 
       const metaParts = [];
       if (place) metaParts.push(`排名 #${place}`);
@@ -346,7 +396,7 @@ function render(data) {
       document.getElementById('dcMeta').textContent = metaParts.join(' · ');
 
       document.getElementById('dcKills').textContent = kills;
-      document.getElementById('dcTotal').textContent = fmtScore(p.total);
+      document.getElementById('dcTotal').textContent = fmtScore(total);
 
       const dcHero = document.getElementById('dcHero');
       if (hero) {

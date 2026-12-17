@@ -93,6 +93,14 @@
   }
   .hw-card.empty { border-style: dashed; border-color: rgba(20,24,32,.18); background: rgba(255,255,255,.58); }
   .hw-card.filled { border-color: rgba(225,25,32,.28); }
+  .hw-card.match-point {
+    border-color: rgba(225,25,32,.65);
+    box-shadow: 0 0 0 1px rgba(225,25,32,.18), 0 12px 26px rgba(225,25,32,.16);
+  }
+  .hw-card.champion-card {
+    border-color: #d99a00;
+    box-shadow: 0 0 0 2px rgba(217,154,0,.25), 0 12px 26px rgba(217,154,0,.22);
+  }
   .hw-card.top-voted {
     border-color: var(--red);
     box-shadow: 0 0 0 2px rgba(225,25,32,.18), 0 12px 26px rgba(225,25,32,.18);
@@ -110,14 +118,26 @@
   .hw-place.p2 { color: #6e7787; }
   .hw-place.p3 { color: #b86b35; }
   .hw-name {
+    flex: 1; min-width: 0;
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
     font-size: 21px; font-weight: 700; color: var(--ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     letter-spacing: .01em;
   }
+  .hw-mp-tag {
+    flex-shrink: 0;
+    font-size: 11px; font-weight: 900; color: #fff;
+    background: var(--red); padding: 2px 7px; border-radius: 4px;
+    letter-spacing: .04em; line-height: 1.3;
+    box-shadow: 0 2px 6px rgba(225,25,32,.25);
+  }
+  .hw-mp-tag.champ {
+    background: linear-gradient(135deg, #ffe9a8, #e6c377);
+    color: #151820;
+    box-shadow: 0 2px 6px rgba(217,154,0,.3);
+  }
   .hw-tier { display: inline-block; align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--sub); background: rgba(20,24,32,.06); padding: 2px 8px; border-radius: 4px; }
 
-  /* 中间：自适应内容宽度 */
   .hw-mid {
     display: inline-flex;
     align-self: flex-start;
@@ -150,7 +170,6 @@
   .hw-total span { font-size: 13px; color: var(--sub); font-weight: 700; }
   .hw-total strong { font-family: 'RussoOne', sans-serif; font-size: 28px; color: var(--red); line-height: 1; }
 
-  /* 右侧英雄立绘 */
   .hw-right {
     width: 168px; flex-shrink: 0; position: relative;
     display: flex; align-items: stretch; justify-content: center;
@@ -223,7 +242,8 @@
     display: flex; align-items: center; gap: 10px;
     letter-spacing: .01em;
   }
-  .champ-tag { font-size: 12px; color: #fff; background: var(--red); padding: 3px 10px; border-radius: 4px; font-weight: 800; font-family: "Microsoft YaHei", sans-serif; }
+  .champ-tag { font-size: 12px; color: #151820; background: linear-gradient(135deg, #ffe9a8, #e6c377); padding: 3px 10px; border-radius: 4px; font-weight: 900; font-family: "Microsoft YaHei", sans-serif; }
+  .mp-name-tag { font-size: 12px; color: #fff; background: var(--red); padding: 3px 10px; border-radius: 4px; font-weight: 800; font-family: "Microsoft YaHei", sans-serif; }
   .sb-row .game-score {
     font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
     font-size: 20px; font-weight: 700; color: #9aa1ae;
@@ -331,11 +351,11 @@ function renderHeroWall(data) {
   const standings = data.standings || [];
   const g = data.currentGame;
   const maxGames = data.maxGames || 5;
+  const threshold = data.threshold || 28;
 
   let maxVotes = 0;
   standings.forEach(p => { if (p.votes > maxVotes) maxVotes = p.votes; });
 
-  // 按当前名次顺序排列：直接以 standings 顺序为准
   const ordered = standings.length
     ? standings.map(s => {
         const raw = rawPlayers.find(p => p.id === s.id) || {};
@@ -363,15 +383,7 @@ function renderHeroWall(data) {
         const gameScore = calcGameScore(kills, rank);
         let total = 0;
         for (let i = 0; i < maxGames; i++) total += calcGameScore(p.kills?.[i] || 0, p.ranks?.[i]);
-        return {
-          ...p,
-          hero,
-          kills,
-          rank,
-          gameScore,
-          total,
-          place: ''
-        };
+        return { ...p, hero, kills, rank, gameScore, total, place: '' };
       });
 
   let cardsHtml = '';
@@ -383,22 +395,25 @@ function renderHeroWall(data) {
     const kills = p.kills || 0;
     const rank = p.rank;
     const gameScore = p.gameScore || 0;
-    const total = p.total || 0;
+    const total = Number(p.total) || 0;
     const place = p.place || '';
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
     const isTopVoted = maxVotes > 0 && p.votes === maxVotes;
+    const isChamp = !!p.isChampion;
+    const isMP = total >= threshold && !isChamp;
 
     const avatarHtml = p.avatar
       ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
       : initial;
 
     cardsHtml += `
-      <div class="hw-card ${hero ? 'filled' : 'empty'} ${isTopVoted ? 'top-voted' : ''}">
+      <div class="hw-card ${hero ? 'filled' : 'empty'} ${isTopVoted ? 'top-voted' : ''} ${isChamp ? 'champion-card' : (isMP ? 'match-point' : '')}">
         <div class="hw-left">
           <div class="hw-top">
             <div class="hw-rank-row">
               ${place ? `<span class="hw-place ${placeCls}">#${place}</span>` : ''}
               <div class="hw-name">${safeId}</div>
+              ${isChamp ? `<span class="hw-mp-tag champ">冠军</span>` : (isMP ? `<span class="hw-mp-tag">赛点</span>` : '')}
             </div>
             ${tier ? `<div class="hw-tier">${tier}</div>` : ''}
           </div>
@@ -446,11 +461,13 @@ function renderScoreboard(data) {
     const avatarHtml = p.avatar
       ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
       : initial;
+    const isChamp = !!p.isChampion;
+    const isMP = (p.total || 0) >= threshold && !isChamp;
 
-    bodyHtml += `<div class="sb-row ${p.isChampion ? 'champion' : ''}">`;
+    bodyHtml += `<div class="sb-row ${isChamp ? 'champion' : ''}">`;
     bodyHtml += `<div class="place ${placeCls}">${place}</div>`;
     bodyHtml += `<div><div class="sb-avatar">${avatarHtml}</div></div>`;
-    bodyHtml += `<div class="name-cell">${safeId}${p.isChampion ? '<span class="champ-tag">冠军</span>' : ''}</div>`;
+    bodyHtml += `<div class="name-cell">${safeId}${isChamp ? '<span class="champ-tag">冠军</span>' : (isMP ? '<span class="mp-name-tag">赛点</span>' : '')}</div>`;
 
     for (let g = 0; g < maxGames; g++) {
       const game = p.games?.[g];
