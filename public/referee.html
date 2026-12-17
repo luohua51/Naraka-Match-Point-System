@@ -171,6 +171,9 @@
   </div>
   <button id="addPlayerBtn" class="main-btn">＋ 添加选手</button>
   <button id="reloadAssetsBtn" class="main-btn">🔄 刷新资源</button>
+  <button id="exportDataBtn" class="main-btn">⬇ 导出数据</button>
+  <button id="importDataBtn" class="main-btn">⬆ 导入数据</button>
+  <input type="file" id="importFileInput" accept=".json,application/json" style="display:none">
   <button id="resetBtn" class="main-btn danger">⟲ 重置比赛</button>
 </div>
 
@@ -195,7 +198,7 @@
 </div>
 
 <div class="footer">
-  💡 提示：修改自动保存并实时同步 · 排名按钮防重 · 点击「存活/阵亡」用于左上实时榜英雄头像灰化
+  💡 提示：修改自动保存并实时同步 · 排名按钮防重 · 点击「存活/阵亡」用于左上实时榜英雄头像灰化 · 导出数据可备份整份 JSON，导入可直接恢复
 </div>
 
 <script>
@@ -441,6 +444,125 @@ function saveState() {
     });
   }, 300);
 }
+
+/* ====== 导入 / 导出数据 ====== */
+function exportData() {
+  if (!state) return;
+  const exportObj = {
+    players: state.players,
+    currentGame,
+    threshold: state.threshold,
+    maxGames: state.maxGames,
+    visible: state.visible,
+    scoreboardCollapsed: state.scoreboardCollapsed,
+    champion: state.champion,
+    cardPlayerId: state.cardPlayerId,
+    displayMode: state.displayMode,
+    liveBoardVisible: state.liveBoardVisible,
+    cardVisible: state.cardVisible
+  };
+  const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+  a.href = url;
+  a.download = `naraka_data_${stamp}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function normalizeImportedPlayer(p, maxGames) {
+  const heroes = Array.isArray(p.heroes) ? p.heroes.slice(0, maxGames) : [];
+  const kills = Array.isArray(p.kills) ? p.kills.slice(0, maxGames) : [];
+  const ranks = Array.isArray(p.ranks) ? p.ranks.slice(0, maxGames) : [];
+  const dead = Array.isArray(p.dead) ? p.dead.slice(0, maxGames).map(Boolean) : [];
+  while (heroes.length < maxGames) heroes.push('');
+  while (kills.length < maxGames) kills.push(0);
+  while (ranks.length < maxGames) ranks.push(null);
+  while (dead.length < maxGames) dead.push(false);
+  return {
+    id: p.id || '未命名',
+    avatar: p.avatar || '',
+    tier: p.tier || '',
+    damage: p.damage || '',
+    votes: typeof p.votes === 'number' ? p.votes : 0,
+    heroes,
+    kills,
+    ranks,
+    dead
+  };
+}
+
+async function importDataFromFile(file) {
+  try {
+    const text = await file.text();
+    const raw = JSON.parse(text);
+    if (!raw || !Array.isArray(raw.players) || raw.players.length < 2) {
+      alert('导入失败：JSON 中缺少有效的 players 数组（至少 2 名选手）');
+      return;
+    }
+    if (raw.players.length > 16) {
+      alert('导入失败：选手数量超过 16');
+      return;
+    }
+    if (!confirm(`确定导入这份数据？\n选手数量：${raw.players.length}\n将覆盖当前比赛数据。`)) return;
+
+    const maxGames = typeof raw.maxGames === 'number' ? raw.maxGames : 5;
+    const threshold = typeof raw.threshold === 'number' ? raw.threshold : 28;
+    const players = raw.players.map(p => normalizeImportedPlayer(p, maxGames));
+    const nextGame = typeof raw.currentGame === 'number' ? raw.currentGame : 0;
+
+    state.players = players;
+    state.maxGames = maxGames;
+    state.threshold = threshold;
+    currentGame = nextGame;
+
+    // 写入主数据
+    await fetch(API + '/api/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        players,
+        currentGame: nextGame,
+        threshold,
+        maxGames
+      })
+    });
+
+    // 如果有导播状态也同步
+    const displayPatch = {};
+    if (raw.displayMode) displayPatch.mode = raw.displayMode;
+    if (typeof raw.liveBoardVisible === 'boolean') displayPatch.liveBoardVisible = raw.liveBoardVisible;
+    if (typeof raw.cardVisible === 'boolean') displayPatch.cardVisible = raw.cardVisible;
+    if (raw.cardPlayerId !== undefined) displayPatch.cardPlayerId = raw.cardPlayerId;
+    if (Object.keys(displayPatch).length) {
+      await fetch(API + '/api/display/mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(displayPatch)
+      });
+    }
+
+    await loadState();
+    alert('导入成功，数据已同步');
+  } catch (e) {
+    console.error(e);
+    alert('导入失败：文件不是合法 JSON 或格式不正确');
+  }
+}
+
+document.getElementById('exportDataBtn').onclick = exportData;
+document.getElementById('importDataBtn').onclick = () => {
+  const input = document.getElementById('importFileInput');
+  input.value = '';
+  input.click();
+};
+document.getElementById('importFileInput').onchange = e => {
+  const file = e.target.files?.[0];
+  if (file) importDataFromFile(file);
+};
 
 document.getElementById('addPlayerBtn').onclick = async () => {
   if (state.players.length >= 16) { alert('最多 16 名选手'); return; }
