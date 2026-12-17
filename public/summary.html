@@ -428,14 +428,15 @@
 <div id="app">
   <div class="empty-state">
     <div>本局战报连接中…</div>
-    <small>正在预加载高清海报与广告资源</small>
+    <small>等待赛事数据</small>
   </div>
 </div>
 
 <script>
 const API = 'https://match-production-529746ca.up.railway.app';
 
-// 广告位兜底配置：如果 public/ads 为空，会看这里
+// 广告位兜底配置：如果 /api/state 的 assets.ads 为空，会看这里
+// 也可以直接在这里写 images: ['/ads/a.webp', '/ads/b.webp'] 强制指定
 const AD_CONFIG = {
   images: [],
   badge: 'AD · 广告招租位',
@@ -452,10 +453,6 @@ const AD_INTERVAL_MS = 3000;
 let adImages = [];
 let adIndex = 0;
 let adTimer = null;
-
-// 预加载保活，防止 OBS 长时间挂机后大图被回收
-const preloadedKeepAlive = [];
-const preloadedSet = new Set();
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -491,38 +488,37 @@ function calcGameScore(kills, rank) {
   return (kills || 0) * 2.5 + calcRankPoints(rank);
 }
 
-/* ====== 图片预加载 ====== */
-function preloadOne(url) {
-  if (!url || preloadedSet.has(url)) return Promise.resolve();
-  preloadedSet.add(url);
-  return new Promise(resolve => {
-    const img = new Image();
-    preloadedKeepAlive.push(img);
-    img.onload = () => {
-      if (typeof img.decode === 'function') {
-        img.decode().then(resolve).catch(resolve);
-      } else {
-        resolve();
-      }
-    };
-    img.onerror = () => resolve();
-    img.src = url;
+const urlParams = new URLSearchParams(location.search);
+const urlForcedGame = urlParams.has('game') ? parseInt(urlParams.get('game'), 10) : null;
+
+function pickRound(data) {
+  const maxGames = data.maxGames || 5;
+  const standings = data.standings || [];
+
+  const stateGame = data.summaryGame;
+  if (stateGame !== undefined && stateGame !== null && stateGame !== 'auto' && stateGame !== 'hidden') {
+    const g = parseInt(stateGame, 10);
+    if (!isNaN(g) && g >= 0 && g < maxGames) return g;
+  }
+
+  if (urlForcedGame !== null && !isNaN(urlForcedGame) && urlForcedGame >= 0 && urlForcedGame < maxGames) {
+    return urlForcedGame;
+  }
+
+  const cur = data.currentGame || 0;
+  const hasGameData = g => standings.some(p => {
+    const game = p.games?.[g];
+    return game && (game.kills > 0 || (game.rank !== null && game.rank !== undefined) || game.hero);
   });
+  if (hasGameData(cur)) return cur;
+  for (let g = cur - 1; g >= 0; g--) if (hasGameData(g)) return g;
+  for (let g = cur + 1; g < maxGames; g++) if (hasGameData(g)) return g;
+  return -1;
 }
 
-async function preloadWithLimit(urls, limit = 4) {
-  const list = [...new Set((urls || []).filter(Boolean))];
-  let cursor = 0;
-  async function worker() {
-    while (cursor < list.length) {
-      const url = list[cursor++];
-      await preloadOne(url);
-    }
-  }
-  const workers = [];
-  const count = Math.min(limit, list.length);
-  for (let i = 0; i < count; i++) workers.push(worker());
-  await Promise.all(workers);
+function setHiddenMode(on) {
+  document.documentElement.classList.toggle('hidden-mode', !!on);
+  document.body.classList.toggle('hidden-mode', !!on);
 }
 
 /* ====== 广告轮播 ====== */
@@ -560,79 +556,24 @@ function refreshAdDom() {
   });
 }
 
-/* ====== 初始化资源与广告预加载 ====== */
-async function initAssetsAndAds() {
-  let assets = {};
-  let adFiles = [];
-
+async function loadAds() {
   try {
     const res = await fetch(API + '/api/state');
     const data = await res.json();
-    assets = data.assets || {};
-    adFiles = assets.ads || [];
+    const files = data.assets?.ads || [];
+    if (files.length) {
+      applyAdList(files.map(f => `/ads/${encodeURIComponent(f)}`));
+    } else if (AD_CONFIG.images && AD_CONFIG.images.length) {
+      applyAdList(AD_CONFIG.images);
+    } else {
+      applyAdList([]);
+    }
   } catch (e) {
-    console.warn('读取资源列表失败，使用本地兜底广告配置', e);
+    if (AD_CONFIG.images && AD_CONFIG.images.length) applyAdList(AD_CONFIG.images);
   }
-
-  // 1. 先确定广告列表并启动轮播
-  let adUrls = [];
-  if (adFiles.length) {
-    adUrls = adFiles.map(f => `/ads/${encodeURIComponent(f)}`);
-  } else if (AD_CONFIG.images && AD_CONFIG.images.length) {
-    adUrls = AD_CONFIG.images.slice();
-  }
-  applyAdList(adUrls);
-
-  // 2. 整理所有需要预加载的高清资源
-  const posterUrls = (assets.posters || []).map(f => `/posters/${encodeURIComponent(f)}`);
-  const heroUrls = (assets.heroes || []).map(f => `/heroes/${encodeURIComponent(f)}`);
-  const iconUrls = (assets.heroIcons || []).map(f => `/hero_icons/${encodeURIComponent(f)}`);
-
-  // 3. 背景 + 广告 + 海报优先，随后竖版立绘与小图标兜底
-  await preloadOne('/bg/bg.webp');
-  await preloadWithLimit([...adUrls, ...posterUrls], 4);
-  await preloadWithLimit([...heroUrls, ...iconUrls], 6);
-
-  console.log(
-    `✅ 本局战报资源预加载完成：` +
-    `广告 ${adUrls.length} 张，海报 ${posterUrls.length} 张，` +
-    `英雄立绘 ${heroUrls.length} 张，小图标 ${iconUrls.length} 张`
-  );
 }
 
-const urlParams = new URLSearchParams(location.search);
-const urlForcedGame = urlParams.has('game') ? parseInt(urlParams.get('game'), 10) : null;
-
-function pickRound(data) {
-  const maxGames = data.maxGames || 5;
-  const standings = data.standings || [];
-
-  const stateGame = data.summaryGame;
-  if (stateGame !== undefined && stateGame !== null && stateGame !== 'auto' && stateGame !== 'hidden') {
-    const g = parseInt(stateGame, 10);
-    if (!isNaN(g) && g >= 0 && g < maxGames) return g;
-  }
-
-  if (urlForcedGame !== null && !isNaN(urlForcedGame) && urlForcedGame >= 0 && urlForcedGame < maxGames) {
-    return urlForcedGame;
-  }
-
-  const cur = data.currentGame || 0;
-  const hasGameData = g => standings.some(p => {
-    const game = p.games?.[g];
-    return game && (game.kills > 0 || (game.rank !== null && game.rank !== undefined) || game.hero);
-  });
-  if (hasGameData(cur)) return cur;
-  for (let g = cur - 1; g >= 0; g--) if (hasGameData(g)) return g;
-  for (let g = cur + 1; g < maxGames; g++) if (hasGameData(g)) return g;
-  return -1;
-}
-
-function setHiddenMode(on) {
-  document.documentElement.classList.toggle('hidden-mode', !!on);
-  document.body.classList.toggle('hidden-mode', !!on);
-}
-
+/* ====== SSE 战报 ====== */
 const evtSource = new EventSource(API + '/api/events');
 evtSource.onmessage = e => {
   try { render(JSON.parse(e.data)); } catch (err) { console.error(err); }
@@ -880,10 +821,11 @@ function render(data) {
     </div>
   `;
 
+  // 渲染完成后同步一次当前广告状态，避免 SSE 重绘后丢失 active
   refreshAdDom();
 }
 
-initAssetsAndAds();
+loadAds();
 </script>
 </body>
 </html>
