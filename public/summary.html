@@ -463,7 +463,7 @@
 
   .champ-spacer { flex: 1; min-height: 12px; }
 
-  /* 底部 5 局英雄时间线 */
+  /* 底部 5 局英雄时间线：左图右文 */
   .champ-timeline {
     position: relative; z-index: 3;
     margin: 0 22px 20px 22px;
@@ -486,36 +486,103 @@
     gap: 10px;
   }
   .tl-game {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 12px;
+    border-radius: 12px;
     background: rgba(20,24,32,.035);
     border: 1px solid rgba(20,24,32,.08);
-    border-radius: 10px;
-    padding: 8px 6px;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    text-align: center;
+    text-align: left;
+    min-width: 0;
   }
   .tl-game.win-game {
-    background: linear-gradient(160deg, rgba(217,154,0,.16), rgba(255,255,255,.8));
+    background: linear-gradient(160deg, rgba(217,154,0,.16), rgba(255,255,255,.82));
     border-color: rgba(217,154,0,.55);
   }
   .tl-game.champ-game {
-    background: linear-gradient(160deg, rgba(225,25,32,.14), rgba(255,255,255,.85));
+    background: linear-gradient(160deg, rgba(225,25,32,.14), rgba(255,255,255,.88));
     border-color: rgba(225,25,32,.5);
+    box-shadow: 0 4px 12px rgba(225,25,32,.12);
   }
   .tl-hero {
-    width: 46px; height: 46px; border-radius: 8px;
-    object-fit: cover; border: 1.5px solid rgba(20,24,32,.16);
+    width: 66px;
+    height: 66px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1.5px solid rgba(20,24,32,.16);
     background: #e9edf2;
+    box-shadow: 0 4px 10px rgba(18,22,30,.10);
   }
   .tl-hero-empty {
-    width: 46px; height: 46px; border-radius: 8px;
+    width: 66px;
+    height: 66px;
+    flex-shrink: 0;
+    border-radius: 10px;
     border: 1.5px dashed rgba(20,24,32,.2);
     display: flex; align-items: center; justify-content: center;
-    color: #9aa1ae; font-size: 13px; font-weight: 800; background: #eef1f5;
+    color: #9aa1ae; font-size: 16px; font-weight: 800;
+    background: #eef1f5;
   }
-  .tl-game-title { font-size: 12px; font-weight: 900; color: var(--red); }
-  .tl-game.champ-game .tl-game-title { color: #b50f15; }
-  .tl-game-stat { font-size: 12px; font-weight: 800; color: var(--ink); font-family: 'RussoOne', "Microsoft YaHei", sans-serif; }
-  .tl-game-score { font-size: 13px; font-weight: 900; color: var(--red); font-family: 'RussoOne', sans-serif; }
+  .tl-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .tl-game-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .tl-game-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .tl-badge {
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 3px;
+    line-height: 1.3;
+    white-space: nowrap;
+    font-family: "Microsoft YaHei", sans-serif;
+  }
+  .tl-badge.champ {
+    background: var(--red);
+    color: #fff;
+  }
+  .tl-badge.win {
+    background: rgba(217,154,0,.20);
+    color: #9a6b00;
+    border: 1px solid rgba(217,154,0,.45);
+  }
+  .tl-badge.mp {
+    background: rgba(225,25,32,.12);
+    color: var(--red-dark);
+    border: 1px solid rgba(225,25,32,.30);
+  }
+  .tl-game-stat {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
+    white-space: nowrap;
+  }
+  .tl-game-score {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--red);
+    font-family: 'RussoOne', sans-serif;
+    line-height: 1.1;
+  }
 
   /* 右侧最终积分榜 */
   .final-board {
@@ -888,23 +955,39 @@ function renderChampion(data) {
             onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${heroUrl(champHero)}';}else{this.style.display='none';}">`
     : `<div class="champ-bg-placeholder">🏆</div>`;
 
-  // 5 局英雄时间线
+  // 5 局英雄时间线：左图右文
   let timelineHtml = '';
   for (let g = 0; g < maxGames; g++) {
     const gm = champ.games?.[g] || {};
     const hero = gm.hero || '';
-    const hasData = hero || gm.kills > 0 || (gm.rank !== null && gm.rank !== undefined);
-    const isWin = gm.rank === 1;
+    const kills = gm.kills || 0;
+    const rank = gm.rank ?? null;
+    const gameTotal = gm.gameTotal ?? calcGameScore(kills, rank);
+    const totalBefore = gm.totalBefore ?? 0;
+    const hasData = hero || kills > 0 || (rank !== null && rank !== undefined);
+
+    const isWin = rank === 1;
     const isChampGame = g === cg;
+    const hitMp = hasData && totalBefore < threshold && (totalBefore + gameTotal) >= threshold;
+
+    let badgeHtml = '';
+    if (isChampGame) badgeHtml = '<span class="tl-badge champ">夺冠</span>';
+    else if (isWin) badgeHtml = '<span class="tl-badge win">吃鸡</span>';
+    else if (hitMp) badgeHtml = '<span class="tl-badge mp">赛点</span>';
 
     timelineHtml += `
       <div class="tl-game ${isChampGame ? 'champ-game' : (isWin ? 'win-game' : '')}">
         ${hero
           ? `<img class="tl-hero" src="${heroIconUrl(hero)}" onerror="this.style.visibility='hidden'">`
           : `<div class="tl-hero-empty">—</div>`}
-        <div class="tl-game-title">第${g + 1}局${isChampGame ? ' · 夺冠局' : (isWin ? ' · 吃鸡' : '')}</div>
-        <div class="tl-game-stat">${hasData ? `${gm.kills || 0}杀 ${gm.rank ? '#' + gm.rank : ''}` : '未进行'}</div>
-        <div class="tl-game-score">${hasData ? '+' + fmtScore(gm.gameTotal || 0) : '—'}</div>
+        <div class="tl-info">
+          <div class="tl-game-head">
+            <span class="tl-game-title">第${g + 1}局</span>
+            ${badgeHtml}
+          </div>
+          <div class="tl-game-stat">${hasData ? `${kills}杀 ${rank ? '#' + rank : '—'}` : '未进行'}</div>
+          <div class="tl-game-score">${hasData ? '+' + fmtScore(gameTotal) : '—'}</div>
+        </div>
       </div>
     `;
   }
