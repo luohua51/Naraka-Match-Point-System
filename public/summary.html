@@ -26,6 +26,13 @@
     font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
     user-select: none;
   }
+  html.hidden-mode, body.hidden-mode {
+    background: transparent !important;
+    background-image: none !important;
+  }
+  html.hidden-mode #app, body.hidden-mode #app {
+    display: none !important;
+  }
 
   #app {
     width: 100%; height: 100%;
@@ -319,14 +326,25 @@ function calcGameScore(kills, rank) {
 }
 
 const urlParams = new URLSearchParams(location.search);
-const forcedGame = urlParams.has('game') ? parseInt(urlParams.get('game'), 10) : null;
+const urlForcedGame = urlParams.has('game') ? parseInt(urlParams.get('game'), 10) : null;
 
 function pickRound(data) {
   const maxGames = data.maxGames || 5;
   const standings = data.standings || [];
-  if (forcedGame !== null && !isNaN(forcedGame) && forcedGame >= 0 && forcedGame < maxGames) {
-    return forcedGame;
+
+  // 导播端 summaryGame 优先：指定局数直接显示该局
+  const stateGame = data.summaryGame;
+  if (stateGame !== undefined && stateGame !== null && stateGame !== 'auto') {
+    const g = parseInt(stateGame, 10);
+    if (!isNaN(g) && g >= 0 && g < maxGames) return g;
   }
+
+  // 其次 URL ?game=
+  if (urlForcedGame !== null && !isNaN(urlForcedGame) && urlForcedGame >= 0 && urlForcedGame < maxGames) {
+    return urlForcedGame;
+  }
+
+  // 自动：当前局有数据就用当前局，否则往前找，再往后找
   const cur = data.currentGame || 0;
   const hasGameData = g => standings.some(p => {
     const game = p.games?.[g];
@@ -338,6 +356,11 @@ function pickRound(data) {
   return -1;
 }
 
+function setHiddenMode(on) {
+  document.documentElement.classList.toggle('hidden-mode', !!on);
+  document.body.classList.toggle('hidden-mode', !!on);
+}
+
 const evtSource = new EventSource(API + '/api/events');
 evtSource.onmessage = e => {
   try { render(JSON.parse(e.data)); } catch (err) { console.error(err); }
@@ -346,6 +369,14 @@ evtSource.onerror = () => console.warn('SSE 断开，自动重连…');
 
 function render(data) {
   const app = document.getElementById('app');
+
+  if (data.summaryGame === 'hidden') {
+    setHiddenMode(true);
+    app.innerHTML = '';
+    return;
+  }
+  setHiddenMode(false);
+
   const standings = data.standings || [];
   const threshold = data.threshold || 28;
 
@@ -394,7 +425,7 @@ function render(data) {
     return;
   }
 
-  // 战神规则：本局击败最多 → 击败相同名次靠前 → 再看得分/总积分
+  // 战神：本局击败最多 → 名次靠前 → 得分/总积分兜底
   const byKills = [...rows].sort((a, b) => {
     if (b.gameKills !== a.gameKills) return b.gameKills - a.gameKills;
     const ar = a.gameRank || 99;
@@ -404,7 +435,6 @@ function render(data) {
     return b.totalAfter - a.totalAfter;
   });
 
-  // 得分前五：按本局得分排序
   const byScore = [...rows].sort((a, b) => {
     if (b.gameTotal !== a.gameTotal) return b.gameTotal - a.gameTotal;
     const ar = a.gameRank || 99;
@@ -522,7 +552,7 @@ function render(data) {
           </div>
           <div class="award-item">
             <div class="k">单局最高分</div>
-            <div class="v">${escapeHtml(topScorePlayer.id)}（+${fmtScore(topScorePlayer.gameTotal)}）</div>
+            <div class="v">${escapeHtml(topScorePlayer.id)}（+${fmtScore(topScorePlayer.gameScore || topScorePlayer.gameTotal)}）</div>
           </div>
           <div class="award-item">
             <div class="k">本局总击败</div>

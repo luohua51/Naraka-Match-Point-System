@@ -56,8 +56,16 @@ function defaultData() {
     cardPlayerId: null,
     displayMode: 'hero-wall',
     liveBoardVisible: true,
-    cardVisible: true
+    cardVisible: true,
+    summaryGame: 'auto'
   };
+}
+
+function normalizeSummaryGame(val) {
+  if (val === 'hidden' || val === 'auto') return val;
+  const n = parseInt(val, 10);
+  if (!isNaN(n) && n >= 0 && n < 5) return n;
+  return 'auto';
 }
 
 function normalizeState(s) {
@@ -96,6 +104,7 @@ function normalizeState(s) {
   if (!DISPLAY_MODES.includes(s.displayMode)) s.displayMode = 'hero-wall';
   if (typeof s.liveBoardVisible !== 'boolean') s.liveBoardVisible = true;
   if (typeof s.cardVisible !== 'boolean') s.cardVisible = true;
+  s.summaryGame = normalizeSummaryGame(s.summaryGame);
   return s;
 }
 
@@ -201,6 +210,7 @@ app.get('/api/state', (req, res) => {
     assets: {
       heroes: getAssetFiles('heroes'),
       heroIcons: getAssetFiles('hero_icons'),
+      posters: getAssetFiles('posters'),
       avatars: getAssetFiles('avatars')
     }
   });
@@ -233,6 +243,7 @@ app.post('/api/update', (req, res) => {
   if (ns.displayMode !== undefined && DISPLAY_MODES.includes(ns.displayMode)) state.displayMode = ns.displayMode;
   if (typeof ns.liveBoardVisible === 'boolean') state.liveBoardVisible = ns.liveBoardVisible;
   if (typeof ns.cardVisible === 'boolean') state.cardVisible = ns.cardVisible;
+  if (ns.summaryGame !== undefined) state.summaryGame = normalizeSummaryGame(ns.summaryGame);
 
   normalizeState(state);
   saveData();
@@ -241,11 +252,12 @@ app.post('/api/update', (req, res) => {
 });
 
 app.post('/api/display/mode', (req, res) => {
-  const { mode, liveBoardVisible, cardVisible, cardPlayerId } = req.body || {};
+  const { mode, liveBoardVisible, cardVisible, cardPlayerId, summaryGame } = req.body || {};
   if (mode && DISPLAY_MODES.includes(mode)) state.displayMode = mode;
   if (typeof liveBoardVisible === 'boolean') state.liveBoardVisible = liveBoardVisible;
   if (typeof cardVisible === 'boolean') state.cardVisible = cardVisible;
   if (cardPlayerId !== undefined) state.cardPlayerId = cardPlayerId;
+  if (summaryGame !== undefined) state.summaryGame = normalizeSummaryGame(summaryGame);
   saveData();
   broadcast();
   res.json({ ok: true });

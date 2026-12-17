@@ -63,13 +63,16 @@
   .panel-title::before { content: ''; width: 4px; height: 16px; background: var(--red); }
 
   .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .mode-btn {
-    padding: 16px 12px; border-radius: 10px; cursor: pointer;
+    padding: 14px 10px; border-radius: 10px; cursor: pointer;
     background: #fff; border: 2px solid rgba(20,24,32,.12);
-    color: var(--ink); font-size: 16px; font-weight: 900; transition: all .2s;
+    color: var(--ink); font-size: 15px; font-weight: 900; transition: all .2s;
   }
   .mode-btn:hover { border-color: rgba(225,25,32,.45); }
   .mode-btn.active { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 8px 20px rgba(225,25,32,.28); }
+  .mode-btn.danger { color: var(--red); border-color: rgba(225,25,32,.35); }
+  .mode-btn.danger.active { background: var(--red); color: #fff; }
 
   .switch-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .switch-card {
@@ -102,6 +105,19 @@
   }
   .player-btn .p-score { font-family: 'RussoOne', sans-serif; font-size: 17px; color: var(--red); flex-shrink: 0; }
 
+  .summary-tip {
+    margin-top: 12px; padding: 10px 14px;
+    background: rgba(20,24,32,.04);
+    border-radius: 8px;
+    font-size: 13px; font-weight: 700; color: var(--sub);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .summary-tip code {
+    font-family: 'RussoOne', monospace;
+    background: rgba(225,25,32,.10); color: var(--red-dark);
+    padding: 2px 8px; border-radius: 4px;
+  }
+
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
     background: #1a1e26; color: #fff; padding: 10px 18px; border-radius: 8px;
@@ -112,6 +128,7 @@
   @media (max-width: 768px) {
     body { padding: 10px; }
     .btn-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
     .switch-row { grid-template-columns: 1fr; }
     .card-grid { grid-template-columns: repeat(2, 1fr); }
   }
@@ -122,7 +139,7 @@
   <div class="header-bar">
     <div class="header-title">
       <h1>永劫无间 · 导播控制台</h1>
-      <div class="sub">主舞台 display.html + 叠加层 overlay.html · 击杀 2.5 / 排名 3~0.1 · 赛点 28</div>
+      <div class="sub">主舞台 display.html + 叠加层 overlay.html + 本局战报 summary.html</div>
     </div>
     <div class="stat-cards">
       <div class="stat-card"><div class="label">当前局</div><div class="value" id="curGameLabel">-</div></div>
@@ -137,7 +154,7 @@
     <div class="btn-grid">
       <button type="button" class="mode-btn" data-mode="hero-wall" onclick="setDisplayMode('hero-wall')">🖼️ 英雄墙</button>
       <button type="button" class="mode-btn" data-mode="scoreboard" onclick="setDisplayMode('scoreboard')">📊 总积分榜</button>
-      <button type="button" class="mode-btn" data-mode="hidden" onclick="setDisplayMode('hidden')">🚫 隐藏主舞台</button>
+      <button type="button" class="mode-btn danger" data-mode="hidden" onclick="setDisplayMode('hidden')">🚫 隐藏主舞台</button>
     </div>
   </div>
 
@@ -158,6 +175,23 @@
         </div>
         <div class="switch-pill"></div>
       </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">本局战报 / 本局战神（summary.html 独立场景）</div>
+    <div class="summary-grid">
+      <button type="button" class="mode-btn" data-summary="auto" onclick="setSummaryGame('auto')">🔄 自动最新局</button>
+      <button type="button" class="mode-btn" data-summary="0" onclick="setSummaryGame(0)">第1局</button>
+      <button type="button" class="mode-btn" data-summary="1" onclick="setSummaryGame(1)">第2局</button>
+      <button type="button" class="mode-btn" data-summary="2" onclick="setSummaryGame(2)">第3局</button>
+      <button type="button" class="mode-btn" data-summary="3" onclick="setSummaryGame(3)">第4局</button>
+      <button type="button" class="mode-btn" data-summary="4" onclick="setSummaryGame(4)">第5局</button>
+      <button type="button" class="mode-btn danger" data-summary="hidden" onclick="setSummaryGame('hidden')">🚫 隐藏战报</button>
+    </div>
+    <div class="summary-tip">
+      <span>OBS 独立浏览器源地址：<code>/summary.html</code>（会自动跟随上方选择）</span>
+      <a href="/summary.html" target="_blank" style="color:var(--red); font-weight:800; text-decoration:none;">新窗口打开预览 ↗</a>
     </div>
   </div>
 
@@ -210,6 +244,7 @@ async function loadState() {
     if (state.liveBoardVisible === undefined) state.liveBoardVisible = true;
     if (state.cardVisible === undefined) state.cardVisible = true;
     if (!state.displayMode) state.displayMode = 'hero-wall';
+    if (state.summaryGame === undefined) state.summaryGame = 'auto';
     renderAll();
   } catch (e) {
     showToast('读取状态失败');
@@ -245,6 +280,12 @@ function selectCardPlayer(id) {
   const next = cur === id ? '' : id;
   pushDisplayPatch({ cardPlayerId: next, cardVisible: !!next });
 }
+function setSummaryGame(val) {
+  let target = val;
+  if (val === 'auto' || val === 'hidden') target = val;
+  else target = parseInt(val, 10);
+  pushDisplayPatch({ summaryGame: target });
+}
 
 function renderAll() {
   if (!state) return;
@@ -261,9 +302,15 @@ function renderAll() {
   const champ = players.find(p => p.isChampion);
   document.getElementById('champLabel').textContent = champ ? champ.id : '未产生';
 
-  document.querySelectorAll('.mode-btn').forEach(btn => {
+  document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.mode === state.displayMode);
   });
+
+  const curSummary = String(state.summaryGame ?? 'auto');
+  document.querySelectorAll('.mode-btn[data-summary]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.summary === curSummary);
+  });
+
   document.getElementById('liveSwitch').classList.toggle('on', state.liveBoardVisible !== false);
   document.getElementById('cardSwitch').classList.toggle('on', state.cardVisible !== false);
 
@@ -297,6 +344,7 @@ evtSource.onmessage = e => {
     if (data.liveBoardVisible !== undefined) state.liveBoardVisible = data.liveBoardVisible;
     if (data.cardVisible !== undefined) state.cardVisible = data.cardVisible;
     if (data.cardPlayerId !== undefined) state.cardPlayerId = data.cardPlayerId;
+    if (data.summaryGame !== undefined) state.summaryGame = data.summaryGame;
     renderAll();
   } catch (err) {}
 };
