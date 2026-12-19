@@ -124,21 +124,21 @@
     z-index: 1;
     pointer-events: none;
   }
-  /* 选手抠图：放在遮罩上方、文字下方 */
+  /* 选手抠图：放大并往左移 */
   .mvp-cutout {
     position: absolute;
-    left: 46%;
+    left: 34%;
     bottom: 0;
-    height: 86%;
+    height: 94%;
     aspect-ratio: 5 / 7;
-    max-width: 31%;
+    max-width: 38%;
     object-fit: contain;
     object-position: bottom center;
     z-index: 2;
     pointer-events: none;
     filter: drop-shadow(0 12px 24px rgba(18,22,30,.20));
-    -webkit-mask-image: linear-gradient(to bottom, #000 87%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 87%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
   }
   .mvp-card::before {
     content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
@@ -206,34 +206,37 @@
     backdrop-filter: blur(4px);
     align-self: flex-start;
   }
+  /* 4 个数据卡片收窄 */
   .mvp-stats {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
     margin-top: 18px;
+    width: 380px;
+    max-width: 72%;
   }
   .stat-box {
-    background: rgba(255,255,255,.82);
+    background: rgba(255,255,255,.86);
     border: 1px solid rgba(20,24,32,.09);
-    border-radius: 11px;
-    padding: 13px 12px;
+    border-radius: 10px;
+    padding: 10px 8px;
     text-align: center;
     backdrop-filter: blur(6px);
     box-shadow: 0 6px 16px rgba(18,22,30,.06);
   }
   .stat-box .label {
-    font-size: 13px; font-weight: 800; color: var(--sub);
-    margin-bottom: 5px;
+    font-size: 12px; font-weight: 800; color: var(--sub);
+    margin-bottom: 4px;
   }
   .stat-box .value {
     font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
-    font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1;
+    font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1;
   }
   .stat-box.highlight {
-    background: linear-gradient(145deg, rgba(225,25,32,.12), rgba(255,255,255,.88));
+    background: linear-gradient(145deg, rgba(225,25,32,.12), rgba(255,255,255,.90));
     border-color: rgba(225,25,32,.28);
   }
-  .stat-box.highlight .value { color: var(--red); font-size: 36px; }
+  .stat-box.highlight .value { color: var(--red); font-size: 31px; }
 
   /* 广告位 */
   .ad-slot {
@@ -404,14 +407,14 @@
       linear-gradient(0deg, rgba(246,240,226,.82) 0%, transparent 32%);
     z-index: 1; pointer-events: none;
   }
-  /* 冠军抠图：同样在遮罩之上、文字/时间线之下 */
+  /* 冠军抠图：放大并往左移 */
   .champ-cutout {
     position: absolute;
-    left: 41%;
+    left: 34%;
     bottom: 0;
-    height: 80%;
+    height: 90%;
     aspect-ratio: 5 / 7;
-    max-width: 37%;
+    max-width: 42%;
     object-fit: contain;
     object-position: bottom center;
     z-index: 2;
