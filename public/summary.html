@@ -124,18 +124,34 @@
     z-index: 1;
     pointer-events: none;
   }
+  /* 选手抠图：放在遮罩上方、文字下方 */
+  .mvp-cutout {
+    position: absolute;
+    left: 46%;
+    bottom: 0;
+    height: 86%;
+    aspect-ratio: 5 / 7;
+    max-width: 31%;
+    object-fit: contain;
+    object-position: bottom center;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 24px rgba(18,22,30,.20));
+    -webkit-mask-image: linear-gradient(to bottom, #000 87%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 87%, transparent 100%);
+  }
   .mvp-card::before {
     content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
     background: linear-gradient(180deg, #ff4b52, var(--red-dark));
-    z-index: 3;
+    z-index: 4;
   }
   .mvp-card::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 74px;
     background: linear-gradient(to top, rgba(246,248,251,.85), transparent);
-    z-index: 1; pointer-events: none;
+    z-index: 2; pointer-events: none;
   }
   .mvp-content {
-    position: relative; z-index: 2;
+    position: relative; z-index: 3;
     width: 58%;
     padding: 30px 0 26px 38px;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -388,6 +404,22 @@
       linear-gradient(0deg, rgba(246,240,226,.82) 0%, transparent 32%);
     z-index: 1; pointer-events: none;
   }
+  /* 冠军抠图：同样在遮罩之上、文字/时间线之下 */
+  .champ-cutout {
+    position: absolute;
+    left: 41%;
+    bottom: 0;
+    height: 80%;
+    aspect-ratio: 5 / 7;
+    max-width: 37%;
+    object-fit: contain;
+    object-position: bottom center;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 14px 28px rgba(18,22,30,.22));
+    -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+  }
   .champ-card::before {
     content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 9px;
     background: linear-gradient(180deg, #ffe9a8, #d99a00, #b57a00);
@@ -555,10 +587,7 @@
     white-space: nowrap;
     font-family: "Microsoft YaHei", sans-serif;
   }
-  .tl-badge.champ {
-    background: var(--red);
-    color: #fff;
-  }
+  .tl-badge.champ { background: var(--red); color: #fff; }
   .tl-badge.win {
     background: rgba(217,154,0,.20);
     color: #9a6b00;
@@ -735,6 +764,12 @@ function heroIconUrl(name) {
   const s = String(name);
   return `/hero_icons/${encodeURIComponent(s.includes('.') ? s : s + '.webp')}`;
 }
+function cutoutUrl(id) {
+  if (!id) return '';
+  const s = String(id);
+  const file = /\.(png|jpe?g|webp|gif)$/i.test(s) ? s : `${s}.webp`;
+  return `/cutouts/${encodeURIComponent(file)}`;
+}
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
@@ -902,26 +937,16 @@ function renderChampion(data) {
     return;
   }
 
-  // 找真正的夺冠局：
-  // 1. 赛点后吃鸡：本局开始前 totalBefore >= threshold 且本局 rank === 1
-  // 2. 若没人赛点吃鸡，则 5 局总分结算：取最后一局有数据的局
-  // 3. 兜底取最后吃鸡局 / 最后有英雄的局
   let cg = -1;
   for (let g = 0; g < maxGames; g++) {
     const gm = champ.games?.[g];
     if (!gm) continue;
-    if (gm.totalBefore >= threshold && gm.rank === 1) {
-      cg = g;
-      break;
-    }
+    if (gm.totalBefore >= threshold && gm.rank === 1) { cg = g; break; }
   }
   if (cg < 0) {
     for (let g = maxGames - 1; g >= 0; g--) {
       const gm = champ.games?.[g];
-      if (gm && ((gm.rank !== null && gm.rank !== undefined) || gm.kills > 0 || gm.hero)) {
-        cg = g;
-        break;
-      }
+      if (gm && ((gm.rank !== null && gm.rank !== undefined) || gm.kills > 0 || gm.hero)) { cg = g; break; }
     }
   }
   if (cg < 0) {
@@ -955,7 +980,10 @@ function renderChampion(data) {
             onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${heroUrl(champHero)}';}else{this.style.display='none';}">`
     : `<div class="champ-bg-placeholder">🏆</div>`;
 
-  // 5 局英雄时间线：左图右文
+  const cutoutHtml = champ.id
+    ? `<img class="champ-cutout" src="${cutoutUrl(champ.id)}" onerror="this.style.display='none'">`
+    : '';
+
   let timelineHtml = '';
   for (let g = 0; g < maxGames; g++) {
     const gm = champ.games?.[g] || {};
@@ -992,7 +1020,6 @@ function renderChampion(data) {
     `;
   }
 
-  // 右侧完整积分榜
   const boardRowsHtml = standings.map((p, i) => {
     const place = p.place || i + 1;
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
@@ -1028,6 +1055,7 @@ function renderChampion(data) {
       <div class="champ-card">
         ${bgHtml}
         <div class="champ-shade"></div>
+        ${cutoutHtml}
 
         <div class="champ-top">
           <div class="champ-badge-row">
@@ -1202,6 +1230,10 @@ function render(data) {
             onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${heroUrl(mvpHero)}';}else{this.style.display='none';}">`
     : `<div class="mvp-bg-placeholder">?</div>`;
 
+  const mvpCutoutHtml = mvp.id
+    ? `<img class="mvp-cutout" src="${cutoutUrl(mvp.id)}" onerror="this.style.display='none'">`
+    : '';
+
   app.innerHTML = `
     <div class="top-bar">
       <div class="top-title">永劫无间 · 本局战报</div>
@@ -1216,6 +1248,7 @@ function render(data) {
       <div class="mvp-card">
         ${bgHtml}
         <div class="mvp-shade"></div>
+        ${mvpCutoutHtml}
         <div class="mvp-content">
           <div>
             <div class="mvp-tag-row">
