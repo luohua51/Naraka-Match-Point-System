@@ -375,7 +375,7 @@
     <div class="title">永劫无间 · 赛点积分赛</div>
     <div class="subtitle">
       <div>当前局数：<span id="currentGameText">第 1 局</span></div>
-      <div>赛点线：<span id="thresholdText">28 分</span></div>
+      <div>赛点线：<span id="thresholdText">12 分</span></div>
     </div>
     <a class="live-btn" href="https://v.douyin.com/3prh7qq_w-o/" target="_blank" rel="noopener">
       <span class="icon"></span> 进入赛事直播间
@@ -406,17 +406,27 @@ function heroIconUrl(name) {
   const s = String(name);
   return `/hero_icons/${encodeURIComponent(s.includes('.') ? s : s + '.webp')}`;
 }
+
+// 新排名分：1=2.5, 2=1.5, 3=1, 4~6=0.5, 7=0.4, 8=0.3, 9=0.2, 10=0.1
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
-    case 1: return 3; case 2: return 2.5; case 3: return 2;
-    case 4: return 1.5; case 5: return 1; case 6: return 0.5;
-    case 7: return 0.4; case 8: return 0.3; case 9: return 0.2;
-    case 10: return 0.1; default: return 0;
+    case 1: return 2.5;
+    case 2: return 1.5;
+    case 3: return 1;
+    case 4:
+    case 5:
+    case 6: return 0.5;
+    case 7: return 0.4;
+    case 8: return 0.3;
+    case 9: return 0.2;
+    case 10: return 0.1;
+    default: return 0;
   }
 }
+// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
-  return (kills || 0) * 2.5 + calcRankPoints(rank);
+  return (kills || 0) * 1 + calcRankPoints(rank);
 }
 
 async function loadData() {
@@ -449,7 +459,7 @@ function render(data) {
 
   // 找夺冠局给整行/小卡标注
   const maxGames = data.maxGames || 5;
-  const threshold = data.threshold || 28;
+  const threshold = data.threshold || 12;
   let champWinGame = -1;
   if (champ) {
     for (let g = 0; g < maxGames; g++) {

@@ -124,7 +124,6 @@
     z-index: 1;
     pointer-events: none;
   }
-  /* 本局战神抠图：保持你感觉刚好的位置和大小 */
   .mvp-cutout {
     position: absolute;
     left: 34%;
@@ -196,7 +195,6 @@
     width: 36px; height: 36px; border-radius: 6px;
     object-fit: cover; border: 1.5px solid rgba(20,24,32,.15);
   }
-  /* 白色战绩条：缩短，不再顶到人物抠图 */
   .mvp-quote {
     margin-top: 18px;
     font-size: 13px; font-weight: 800; color: var(--sub);
@@ -211,7 +209,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* 4 个数据卡片收窄 */
   .mvp-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -412,7 +409,6 @@
       linear-gradient(0deg, rgba(246,240,226,.82) 0%, transparent 32%);
     z-index: 1; pointer-events: none;
   }
-  /* 冠军抠图：继续往左挪，避免挡住右侧英雄 */
   .champ-cutout {
     position: absolute;
     left: 24%;
@@ -503,7 +499,6 @@
 
   .champ-spacer { flex: 1; min-height: 12px; }
 
-  /* 底部 5 局英雄时间线：左图右文 */
   .champ-timeline {
     position: relative; z-index: 3;
     margin: 0 22px 20px 22px;
@@ -621,7 +616,6 @@
     line-height: 1.1;
   }
 
-  /* 右侧最终积分榜 */
   .final-board {
     background: var(--glass);
     border: 1.5px solid rgba(217,154,0,.35);
@@ -778,17 +772,27 @@ function cutoutUrl(id) {
   const file = /\.(png|jpe?g|webp|gif)$/i.test(s) ? s : `${s}.webp`;
   return `/cutouts/${encodeURIComponent(file)}`;
 }
+
+// 新排名分：1=2.5, 2=1.5, 3=1, 4~6=0.5, 7=0.4, 8=0.3, 9=0.2, 10=0.1
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
-    case 1: return 3; case 2: return 2.5; case 3: return 2;
-    case 4: return 1.5; case 5: return 1; case 6: return 0.5;
-    case 7: return 0.4; case 8: return 0.3; case 9: return 0.2;
-    case 10: return 0.1; default: return 0;
+    case 1: return 2.5;
+    case 2: return 1.5;
+    case 3: return 1;
+    case 4:
+    case 5:
+    case 6: return 0.5;
+    case 7: return 0.4;
+    case 8: return 0.3;
+    case 9: return 0.2;
+    case 10: return 0.1;
+    default: return 0;
   }
 }
+// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
-  return (kills || 0) * 2.5 + calcRankPoints(rank);
+  return (kills || 0) * 1 + calcRankPoints(rank);
 }
 
 const urlParams = new URLSearchParams(location.search);
@@ -928,7 +932,7 @@ function renderChampion(data) {
   const app = document.getElementById('app');
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
-  const threshold = data.threshold || 28;
+  const threshold = data.threshold || 12;
 
   const champ = standings.find(p => p.isChampion);
   if (!champ) {
@@ -1137,7 +1141,7 @@ function render(data) {
   }
 
   const standings = data.standings || [];
-  const threshold = data.threshold || 28;
+  const threshold = data.threshold || 12;
 
   const g = pickRound(data);
   if (g < 0) {

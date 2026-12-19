@@ -171,7 +171,7 @@
   <div class="header-bar">
     <div class="header-title">
       <h1>永劫无间 · 导播控制台</h1>
-      <div class="sub">主舞台 display.html + 叠加层 overlay.html + 本局战报/冠军结算 summary.html</div>
+      <div class="sub">击杀 1 / 排名 2.5~0.1 · 赛点 12 分 · 主舞台 + 叠加层 + 战报/冠军结算</div>
     </div>
     <div class="stat-cards">
       <div class="stat-card"><div class="label">当前局</div><div class="value" id="curGameLabel">-</div></div>
@@ -252,17 +252,27 @@ function showToast(msg) {
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
+
+// 新排名分：1=2.5, 2=1.5, 3=1, 4~6=0.5, 7=0.4, 8=0.3, 9=0.2, 10=0.1
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
-    case 1: return 3; case 2: return 2.5; case 3: return 2;
-    case 4: return 1.5; case 5: return 1; case 6: return 0.5;
-    case 7: return 0.4; case 8: return 0.3; case 9: return 0.2;
-    case 10: return 0.1; default: return 0;
+    case 1: return 2.5;
+    case 2: return 1.5;
+    case 3: return 1;
+    case 4:
+    case 5:
+    case 6: return 0.5;
+    case 7: return 0.4;
+    case 8: return 0.3;
+    case 9: return 0.2;
+    case 10: return 0.1;
+    default: return 0;
   }
 }
+// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
-  return (kills || 0) * 2.5 + calcRankPoints(rank);
+  return (kills || 0) * 1 + calcRankPoints(rank);
 }
 function calcTotal(p) {
   let total = 0;
@@ -322,7 +332,7 @@ function setSummaryGame(val) {
 
 function renderAll() {
   if (!state) return;
-  const threshold = state.threshold || 28;
+  const threshold = state.threshold || 12;
   const curGame = state.currentGame || 0;
   const players = state.standings?.length
     ? state.standings

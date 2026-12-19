@@ -29,7 +29,7 @@ function getAssetFiles(dir) {
 
 const MAX_PLAYERS = 16;
 const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'hidden'];
-const DEFAULT_THRESHOLD = 28;
+const DEFAULT_THRESHOLD = 12; // 赛点线 12 分
 
 function defaultPlayer(i) {
   return {
@@ -95,7 +95,8 @@ function normalizeState(s) {
   });
 
   if (typeof s.currentGame !== 'number') s.currentGame = 0;
-  if (typeof s.threshold !== 'number' || s.threshold === 39 || s.threshold === 19) {
+  // 旧阈值自动迁移到 12
+  if (typeof s.threshold !== 'number' || [39, 19, 28].includes(s.threshold)) {
     s.threshold = DEFAULT_THRESHOLD;
   }
   if (typeof s.visible !== 'boolean') s.visible = true;
@@ -127,15 +128,26 @@ function saveData() {
   try { fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2)); } catch (e) { console.error('❌ 保存失败:', e.message); }
 }
 
+// 新排名分
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
-    case 1: return 3; case 2: return 2.5; case 3: return 2; case 4: return 1.5; case 5: return 1;
-    case 6: return 0.5; case 7: return 0.4; case 8: return 0.3; case 9: return 0.2; case 10: return 0.1; default: return 0;
+    case 1: return 2.5;
+    case 2: return 1.5;
+    case 3: return 1;
+    case 4:
+    case 5:
+    case 6: return 0.5;
+    case 7: return 0.4;
+    case 8: return 0.3;
+    case 9: return 0.2;
+    case 10: return 0.1;
+    default: return 0;
   }
 }
+// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
-  return (kills || 0) * 2.5 + calcRankPoints(rank);
+  return (kills || 0) * 1 + calcRankPoints(rank);
 }
 
 function computeStandings(s) {
@@ -147,7 +159,7 @@ function computeStandings(s) {
       const rank = p.ranks[g];
       const hero = p.heroes ? (p.heroes[g] || '') : '';
       const dead = !!(p.dead && p.dead[g]);
-      const killPoints = kills * 2.5;
+      const killPoints = kills * 1;
       const rankPoints = calcRankPoints(rank);
       const gameTotal = killPoints + rankPoints;
       total += gameTotal;
