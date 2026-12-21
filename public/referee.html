@@ -93,7 +93,7 @@
   }
   .kill-val { width: 36px; font-family: 'RussoOne', sans-serif; font-size: 19px; color: var(--ink); text-align: center; }
 
-  .rank-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 176px; margin: 0 auto; }
+  .rank-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 176px; margin: 0 auto; }
   .rank-btn {
     background: #fff; border: 1px solid rgba(20,24,32,.14);
     color: var(--sub); height: 25px; border-radius: 4px; cursor: pointer;
@@ -444,7 +444,7 @@ function render() {
     });
 
     let rankBtnsHtml = '';
-    for (let r = 1; r <= 12; r++) {
+    for (let r = 1; r <= 8; r++) {
       const isSelected = (rank === r);
       const isUsedByOther = (usedRanks[r] && usedRanks[r] !== p.id);
       let cls = 'rank-btn';
