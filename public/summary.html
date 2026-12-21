@@ -886,7 +886,6 @@ function render(data) {
 
   const standings = data.standings || [];
   const threshold = data.threshold || 12.5;
-  const showWudao = !!data.wudaoEnabled;
 
   const g = pickRound(data);
   if (g < 0) {
@@ -965,7 +964,6 @@ function render(data) {
 
   const mvpHero = mvp.gameHero || '';
   const mvpHeroName = mvpHero ? stripExt(mvpHero) : '未选择英雄';
-  const mvpWudao = Number(mvp.wudaoScore) || 0;
 
   const top5Html = top5.map((r, i) => {
     const icon = r.gameHero
@@ -1021,7 +1019,6 @@ function render(data) {
                 ${mvpHero ? `<img src="${heroIconUrl(mvpHero)}" onerror="this.style.display='none'">` : ''}
                 ${escapeHtml(mvpHeroName)}
               </span>
-              ${showWudao && mvpWudao > 0 ? `<span>武道 +${mvpWudao}</span>` : ''}
               ${mvp.tier ? `<span>段位：${escapeHtml(mvp.tier)}</span>` : ''}
               ${mvp.place ? `<span>当前总排名：#${mvp.place}</span>` : ''}
             </div>

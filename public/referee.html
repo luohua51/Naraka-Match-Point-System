@@ -127,12 +127,6 @@
     box-shadow: 0 3px 10px rgba(217,154,0,.3);
   }
 
-  .wudao-badge-mini {
-    display: inline-block; font-size: 10px; font-weight: 900;
-    background: #5a6270; color: #fff; padding: 1px 5px; border-radius: 3px;
-    margin-left: 4px; vertical-align: middle;
-  }
-
   .total-cell { font-family: 'RussoOne', sans-serif; color: var(--red); font-weight: 700; font-size: 16px; }
   .match-point { color: var(--red); font-weight: 800; }
   .remove-btn { background: transparent; border: none; color: #9aa1ae; cursor: pointer; font-size: 18px; padding: 4px 8px; }
@@ -431,7 +425,6 @@ function render() {
     const gameScore = calcGameScore(kills, rank);
     const total = calcTotal(p);
     const isMatchPoint = total >= state.threshold;
-    const wudaoVal = Number(p.wudaoScore) || 0;
 
     let avatarOpts = '<option value="">-</option>';
     avatarOptions.forEach(a => {
@@ -457,9 +450,6 @@ function render() {
       if (isUsedByOther) cls += ' disabled';
       rankBtnsHtml += `<div class="${cls}" onclick="setRank(${idx}, ${r})">${r}</div>`;
     }
-
-    const wudaoMini = (state.wudaoEnabled && wudaoVal > 0)
-      ? `<span class="wudao-badge-mini">武+${wudaoVal}</span>` : '';
 
     bodyHtml += `<tr data-index="${idx}">`;
     bodyHtml += `<td><input type="text" value="${escapeHtml(p.id)}" data-field="id" onchange="onFieldChange(this)"></td>`;
@@ -487,7 +477,7 @@ function render() {
     </td>`;
     bodyHtml += `<td><div class="rank-grid">${rankBtnsHtml}</div></td>`;
     bodyHtml += `<td style="color:var(--red); font-family:'RussoOne',sans-serif; font-weight:700;">${gameScore.toFixed(1)}</td>`;
-    bodyHtml += `<td class="total-cell">${total.toFixed(1)}${wudaoMini}</td>`;
+    bodyHtml += `<td class="total-cell">${total.toFixed(1)}</td>`;
     bodyHtml += `<td class="${isMatchPoint ? 'match-point' : ''}">${isMatchPoint ? '赛点' : '-'}</td>`;
     bodyHtml += `<td><button class="remove-btn" onclick="onRemovePlayer(${idx})">✕</button></td>`;
     bodyHtml += `</tr>`;

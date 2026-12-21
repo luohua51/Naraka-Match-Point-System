@@ -97,10 +97,6 @@
     background: linear-gradient(135deg, #ffe9a8, #e6c377);
     color: #151820;
   }
-  .lb-mp-tag.wudao {
-    background: #5a6270;
-    color: #fff;
-  }
   .lb-hero {
     width: 34px; height: 34px; border-radius: 7px; overflow: hidden;
     border: 1.5px solid rgba(20,24,32,.18); background: #e9edf2; margin: 0 auto;
@@ -407,7 +403,6 @@ function render(data) {
   const maxGames = data.maxGames || 5;
   const threshold = data.threshold || 12.5;
   const wudaoOn = !!data.wudaoEnabled;
-  const showWudao = wudaoOn && !!data.showWudaoCol;
 
   const duelVisible = wudaoOn && !!data.wudaoMatchVisible;
   const liveVisible = !duelVisible && data.liveBoardVisible !== false;
@@ -453,7 +448,6 @@ function render(data) {
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
     const safeId = escapeHtml(p.id);
     const total = Number(p.total) || 0;
-    const wudao = Number(p.wudaoScore) || 0;
     const isChamp = !!p.isChampion;
     const isMP = total >= threshold && !isChamp;
 
@@ -473,7 +467,6 @@ function render(data) {
         <div class="lb-rank ${placeCls}">${place}</div>
         <div class="lb-name" title="${safeId}">
           <span class="lb-name-text">${safeId}</span>
-          ${showWudao && wudao > 0 ? `<span class="lb-mp-tag wudao">武+${wudao}</span>` : ''}
           ${isChamp ? '<span class="lb-mp-tag champ">冠</span>' : (isMP ? '<span class="lb-mp-tag">赛</span>' : '')}
         </div>
         <div class="lb-hero ${isDead ? 'dead' : 'alive'}">${iconHtml}</div>
@@ -493,7 +486,6 @@ function render(data) {
       const kills = gameObj.kills ?? (p.kills?.[g] || 0);
       const place = p.place || '';
       const total = Number(p.total) || 0;
-      const wudao = Number(p.wudaoScore) || 0;
       const isChamp = !!p.isChampion;
       const isMP = total >= threshold && !isChamp;
 
@@ -517,7 +509,6 @@ function render(data) {
 
       const metaParts = [];
       if (place) metaParts.push(`排名 #${place}`);
-      if (showWudao && wudao > 0) metaParts.push(`武道 +${wudao}`);
       if (p.tier) metaParts.push(p.tier);
       if (p.damage) metaParts.push(`场伤 ${p.damage}`);
       document.getElementById('dcMeta').textContent = metaParts.join(' · ');

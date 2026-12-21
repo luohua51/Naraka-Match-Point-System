@@ -179,7 +179,6 @@
   }
   .player-btn .p-tag.mp { background: var(--red); color: #fff; }
   .player-btn .p-tag.champ { background: linear-gradient(135deg, #ffe9a8, #e6c377); color: #151820; }
-  .player-btn .p-tag.wudao { background: #5a6270; color: #fff; }
   .player-btn .p-score { font-family: 'RussoOne', sans-serif; font-size: 17px; color: var(--red); flex-shrink: 0; }
 
   .summary-tip {
@@ -510,12 +509,10 @@ function renderAll() {
     const safeId = escapeHtml(p.id);
     const isChamp = !!p.isChampion;
     const isMP = total >= threshold && !isChamp;
-    const wudao = Number(p.wudaoScore) || 0;
     html += `
       <div class="player-btn ${isSelected ? 'selected' : ''} ${isMP ? 'match-point' : ''}" onclick="selectCardPlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}')">
         <span class="p-left">
           <span class="p-name" title="${safeId}">${safeId}</span>
-          ${wudaoOn && state.showWudaoCol && wudao > 0 ? `<span class="p-tag wudao">武+${wudao}</span>` : ''}
           ${isChamp ? '<span class="p-tag champ">冠</span>' : (isMP ? '<span class="p-tag mp">赛点</span>' : '')}
         </span>
         <span class="p-score">${total.toFixed(1)}</span>
