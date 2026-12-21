@@ -28,7 +28,7 @@ function getAssetFiles(dir) {
 }
 
 const MAX_PLAYERS = 16;
-const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'hidden'];
+const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'champion', 'hidden'];
 const DEFAULT_THRESHOLD = 12.5;
 
 function defaultPlayer(i) {

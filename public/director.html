@@ -267,7 +267,8 @@
     <div class="panel-title">主舞台场景（display.html）</div>
     <div class="btn-grid">
       <button type="button" class="mode-btn" data-mode="hero-wall" onclick="setDisplayMode('hero-wall')">🖼️ 英雄墙</button>
-      <button type="button" class="mode-btn" data-mode="scoreboard" onclick="setDisplayMode('scoreboard')">📊 总积分榜</button>
+      <button type="button" class="mode-btn" data-mode="champion" onclick="setDisplayMode('champion')">🏆 冠军展示页</button>
+      <button type="button" class="mode-btn" data-mode="scoreboard" onclick="setDisplayMode('scoreboard')">📊 总积分结算页</button>
       <button type="button" class="mode-btn danger" data-mode="hidden" onclick="setDisplayMode('hidden')">🚫 隐藏主舞台</button>
     </div>
   </div>
@@ -301,7 +302,7 @@
 
   <!-- 本局战报 -->
   <div class="panel">
-    <div class="panel-title">本局战报 / 本局战神 / 冠军结算（summary.html 独立场景）</div>
+    <div class="panel-title">本局战报 / 本局战神（summary.html 独立场景）</div>
     <div class="summary-grid">
       <button type="button" class="mode-btn" data-summary="auto" onclick="setSummaryGame('auto')">🔄 自动最新局</button>
       <button type="button" class="mode-btn" data-summary="0" onclick="setSummaryGame(0)">第1局</button>
@@ -309,7 +310,6 @@
       <button type="button" class="mode-btn" data-summary="2" onclick="setSummaryGame(2)">第3局</button>
       <button type="button" class="mode-btn" data-summary="3" onclick="setSummaryGame(3)">第4局</button>
       <button type="button" class="mode-btn" data-summary="4" onclick="setSummaryGame(4)">第5局</button>
-      <button type="button" class="mode-btn champ-btn" id="champBtn" data-summary="champion" onclick="setSummaryGame('champion')">🏆 冠军结算页</button>
       <button type="button" class="mode-btn danger" data-summary="hidden" onclick="setSummaryGame('hidden')">🚫 隐藏战报</button>
     </div>
     <div class="summary-tip">
@@ -460,12 +460,6 @@ function renderAll() {
   document.querySelectorAll('.mode-btn[data-summary]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.summary === curSummary);
   });
-
-  const champBtn = document.getElementById('champBtn');
-  if (champBtn) {
-    champBtn.classList.toggle('has-champ', !!champ && curSummary !== 'champion');
-    champBtn.textContent = champ ? `🏆 冠军结算页（${champ.id}）` : '🏆 冠军结算页';
-  }
 
   const wudaoOn = !!state.wudaoEnabled;
   const showWudaoSwitch = document.getElementById('showWudaoSwitch');

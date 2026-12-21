@@ -418,14 +418,16 @@
   .cr-avatar-cell { display: flex; align-items: center; justify-content: center; }
   .cr-avatar {
     width: clamp(30px, 4.8vh, 50px); height: clamp(30px, 4.8vh, 50px); border-radius: 50%;
+    aspect-ratio: 1 / 1; flex: 0 0 auto;
     overflow: hidden; background: #e9edf2;
     border: 2px solid rgba(20,24,32,.12);
     display: flex; align-items: center; justify-content: center;
     font-family: 'RussoOne', sans-serif; font-size: 18px; color: var(--red);
   }
-  .cr-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cr-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
   .champ-row.champion-big .cr-avatar {
     width: clamp(46px, 8.6vh, 92px); height: clamp(46px, 8.6vh, 92px);
+    aspect-ratio: 1 / 1;
     font-size: clamp(18px, 3.3vh, 32px);
     border: 3px solid rgba(217,154,0,.85);
     box-shadow: 0 8px 20px rgba(217,154,0,.35);
