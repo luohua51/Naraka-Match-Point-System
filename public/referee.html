@@ -126,6 +126,11 @@
     color: #151820; border-color: #b57a00;
     box-shadow: 0 3px 10px rgba(217,154,0,.3);
   }
+  .wudao-opt.selected-15 {
+    background: linear-gradient(135deg, #ffd36b, #c07f00);
+    color: #151820; border-color: #a86c00;
+    box-shadow: 0 3px 10px rgba(217,154,0,.4);
+  }
 
   .total-cell { font-family: 'RussoOne', sans-serif; color: var(--red); font-weight: 700; font-size: 16px; }
   .match-point { color: var(--red); font-weight: 800; }
@@ -184,7 +189,7 @@
 </div>
 
 <h1>永劫无间 · 副裁判端</h1>
-<div class="sub">极速录入 · 击杀 1 / 个 · 排名 1.2/0.9/0.7/0.5(4~6)/0.4/0.3/0.2/0.1 · 赛点 12.5 分 · 武道对决 0/0.5/1</div>
+<div class="sub">极速录入 · 击杀 1 / 个 · 排名 1.2/0.9/0.5/0.4/0.3/0.2/0.1 · 赛点 12.5 分 · 武道对决 0/0.5/1/1.5</div>
 
 <div class="warn-banner" id="warnBanner"></div>
 <div class="wudao-info-banner" id="wudaoInfoBanner"></div>
@@ -234,7 +239,7 @@
       <tr>
         <th style="width:160px;">选手ID</th>
         <th style="width:90px;">头像</th>
-        <th style="width:420px;">前置武道积分（12进6=0 / 6进3=0.5 / 前3=1）</th>
+        <th style="width:420px;">前置武道积分（后四名=0 / 三四名=0.5 / 亚军=1 / 冠军=1.5）</th>
         <th style="width:120px;">武道积分</th>
       </tr>
     </thead>
@@ -243,7 +248,7 @@
 </div>
 
 <div class="footer">
-  💡 提示：先在「武道对决」视图中设置前置武道分（可选 0 / 0.5 / 1），再切回第1~5局正常录分 · 开启武道对决后导播端才能展示武道列与武道对决叠加层
+  💡 提示：先在「武道对决」视图中设置前置武道分（可选 0 / 0.5 / 1 / 1.5），再切回第1~5局正常录分 · 开启武道对决后导播端才能展示武道列与武道对决叠加层
 </div>
 
 <script>
@@ -301,14 +306,11 @@ function calcRankPoints(rank) {
   switch (rank) {
     case 1: return 1.2;
     case 2: return 0.9;
-    case 3: return 0.7;
-    case 4:
-    case 5:
-    case 6: return 0.5;
-    case 7: return 0.4;
-    case 8: return 0.3;
-    case 9: return 0.2;
-    case 10: return 0.1;
+    case 3: return 0.5;
+    case 4: return 0.4;
+    case 5: return 0.3;
+    case 6: return 0.2;
+    case 7: return 0.1;
     default: return 0;
   }
 }
@@ -389,7 +391,7 @@ function render() {
   if (isW) {
     warnEl.classList.remove('show');
     wudaoInfo.classList.add('show');
-    wudaoInfo.textContent = '⚔️ 前置武道对决填分：12进6淘汰为 0 分；6进3淘汰（4~6名）为 0.5 分；前三名为 1 分。填好后切回第1局开始正常录入。';
+    wudaoInfo.textContent = '⚔️ 前置武道对决填分：八进四后四名为 0 分；三四名为 0.5 分；亚军为 1 分；冠军为 1.5 分。填好后切回第1局开始正常录入。';
     renderWudaoTable();
     return;
   } else {
@@ -497,14 +499,16 @@ function renderWudaoTable() {
     const cls0 = val === 0 ? 'selected-0' : '';
     const cls05 = val === 0.5 ? 'selected-05' : '';
     const cls1 = val === 1 ? 'selected-1' : '';
+    const cls15 = val === 1.5 ? 'selected-15' : '';
     html += `<tr data-index="${idx}">`;
     html += `<td><input type="text" value="${escapeHtml(p.id)}" data-field="id" onchange="onFieldChange(this)"></td>`;
     html += `<td><div class="avatar-preview" style="display:flex;align-items:center;justify-content:center;">${avatarHtml}</div></td>`;
     html += `<td>
       <div class="wudao-option-group">
-        <button type="button" class="wudao-opt ${cls0}" onclick="setWudaoScore(${idx}, 0)">0 分（未进6强）</button>
-        <button type="button" class="wudao-opt ${cls05}" onclick="setWudaoScore(${idx}, 0.5)">+0.5（6进3败）</button>
-        <button type="button" class="wudao-opt ${cls1}" onclick="setWudaoScore(${idx}, 1)">+1（前3）</button>
+        <button type="button" class="wudao-opt ${cls0}" onclick="setWudaoScore(${idx}, 0)">0 分（后四名）</button>
+        <button type="button" class="wudao-opt ${cls05}" onclick="setWudaoScore(${idx}, 0.5)">+0.5（三四名）</button>
+        <button type="button" class="wudao-opt ${cls1}" onclick="setWudaoScore(${idx}, 1)">+1（亚军）</button>
+        <button type="button" class="wudao-opt ${cls15}" onclick="setWudaoScore(${idx}, 1.5)">+1.5（冠军）</button>
       </div>
     </td>`;
     html += `<td class="total-cell">${val > 0 ? '+ ' + val : '0'}</td>`;

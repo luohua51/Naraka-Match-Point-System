@@ -45,7 +45,7 @@ function defaultPlayer(i) {
 
 function defaultData() {
   const players = [];
-  for (let i = 1; i <= 12; i++) players.push(defaultPlayer(i));
+  for (let i = 1; i <= 8; i++) players.push(defaultPlayer(i));
   return {
     players,
     currentGame: 0,
@@ -126,7 +126,7 @@ if (fs.existsSync(DATA_FILE)) {
   try {
     const saved = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     state = normalizeState(Object.assign(defaultData(), saved));
-    while (state.players.length < 12) state.players.push(defaultPlayer(state.players.length + 1));
+    while (state.players.length < 8) state.players.push(defaultPlayer(state.players.length + 1));
     fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2));
     console.log('✅ 已加载数据:', DATA_FILE);
   } catch (e) { console.error('❌ 读取数据失败', e); }
@@ -144,14 +144,11 @@ function calcRankPoints(rank) {
   switch (rank) {
     case 1: return 1.2;
     case 2: return 0.9;
-    case 3: return 0.7;
-    case 4:
-    case 5:
-    case 6: return 0.5;
-    case 7: return 0.4;
-    case 8: return 0.3;
-    case 9: return 0.2;
-    case 10: return 0.1;
+    case 3: return 0.5;
+    case 4: return 0.4;
+    case 5: return 0.3;
+    case 6: return 0.2;
+    case 7: return 0.1;
     default: return 0;
   }
 }
