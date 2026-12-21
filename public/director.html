@@ -411,7 +411,7 @@ function selectCardPlayer(id) {
 }
 function setSummaryGame(val) {
   let target = val;
-  if (val === 'auto' || val === 'hidden' || val === 'champion') target = val;
+  if (val === 'auto' || val === 'hidden' || val === 'champion' || val === 'standings') target = val;
   else target = parseInt(val, 10);
   pushDisplayPatch({ summaryGame: target });
 }
