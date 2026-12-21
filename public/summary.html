@@ -702,6 +702,13 @@
     padding: 2px 6px; border-radius: 3px;
     font-family: "Microsoft YaHei", sans-serif;
   }
+  .fb-wudao-tag {
+    flex-shrink: 0;
+    font-size: 10px; font-weight: 900; color: #fff;
+    background: #5a6270;
+    padding: 2px 6px; border-radius: 3px;
+    font-family: "Microsoft YaHei", sans-serif;
+  }
   .fb-total {
     text-align: right; padding-right: 6px;
     font-family: 'RussoOne', sans-serif;
@@ -773,7 +780,6 @@ function cutoutUrl(id) {
   return `/cutouts/${encodeURIComponent(file)}`;
 }
 
-// 新排名分：1=2.5, 2=1.5, 3=1, 4~6=0.5, 7=0.4, 8=0.3, 9=0.2, 10=0.1
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
@@ -790,7 +796,6 @@ function calcRankPoints(rank) {
     default: return 0;
   }
 }
-// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
   return (kills || 0) * 1 + calcRankPoints(rank);
 }
@@ -927,12 +932,13 @@ function buildAdHtml() {
   `;
 }
 
-/* ====== 冠军结算页渲染 ====== */
+/* ====== 冠军结算页 ====== */
 function renderChampion(data) {
   const app = document.getElementById('app');
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
-  const threshold = data.threshold || 12;
+  const threshold = data.threshold || 12.5;
+  const showWudao = !!data.showWudaoCol;
 
   const champ = standings.find(p => p.isChampion);
   if (!champ) {
@@ -1037,6 +1043,7 @@ function renderChampion(data) {
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
     const safeId = escapeHtml(p.id);
     const pInitial = escapeHtml(String(p.id || '?').charAt(0));
+    const wudao = Number(p.wudaoScore) || 0;
     const avatarHtml = p.avatar
       ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${pInitial}'">`
       : pInitial;
@@ -1046,6 +1053,7 @@ function renderChampion(data) {
         <div class="fb-avatar">${avatarHtml}</div>
         <div class="fb-name" title="${safeId}">
           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${safeId}</span>
+          ${showWudao && wudao > 0 ? `<span class="fb-wudao-tag">武+${wudao}</span>` : ''}
           ${p.isChampion ? '<span class="fb-champ-tag">冠军</span>' : ''}
         </div>
         <div class="fb-total">${fmtScore(p.total)}</div>
@@ -1080,6 +1088,7 @@ function renderChampion(data) {
               ${champHero ? `<img src="${heroIconUrl(champHero)}" onerror="this.style.display='none'">` : ''}
               夺冠英雄：${escapeHtml(champHeroName)}
             </span>
+            ${showWudao && (champ.wudaoScore || 0) > 0 ? `<span style="color:#5a6270;font-weight:900;">武道加成 +${champ.wudaoScore}</span>` : ''}
             ${champ.tier ? `<span>段位：${escapeHtml(champ.tier)}</span>` : ''}
             ${champ.damage ? `<span>场伤：${escapeHtml(champ.damage)}</span>` : ''}
           </div>
@@ -1141,7 +1150,8 @@ function render(data) {
   }
 
   const standings = data.standings || [];
-  const threshold = data.threshold || 12;
+  const threshold = data.threshold || 12.5;
+  const showWudao = !!data.showWudaoCol;
 
   const g = pickRound(data);
   if (g < 0) {
@@ -1220,6 +1230,7 @@ function render(data) {
 
   const mvpHero = mvp.gameHero || '';
   const mvpHeroName = mvpHero ? stripExt(mvpHero) : '未选择英雄';
+  const mvpWudao = Number(mvp.wudaoScore) || 0;
 
   const top5Html = top5.map((r, i) => {
     const icon = r.gameHero
@@ -1275,6 +1286,7 @@ function render(data) {
                 ${mvpHero ? `<img src="${heroIconUrl(mvpHero)}" onerror="this.style.display='none'">` : ''}
                 ${escapeHtml(mvpHeroName)}
               </span>
+              ${showWudao && mvpWudao > 0 ? `<span>武道 +${mvpWudao}</span>` : ''}
               ${mvp.tier ? `<span>段位：${escapeHtml(mvp.tier)}</span>` : ''}
               ${mvp.place ? `<span>当前总排名：#${mvp.place}</span>` : ''}
             </div>

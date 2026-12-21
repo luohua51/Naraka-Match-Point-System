@@ -30,7 +30,6 @@
   }
   .container { max-width: 920px; margin: 0 auto; }
 
-  /* 顶部 */
   .header {
     text-align: center; margin-bottom: 18px; padding: 16px 14px;
     background: var(--glass); border: 1px solid var(--line); border-radius: 14px;
@@ -61,7 +60,6 @@
     box-shadow: 0 0 8px rgba(255,255,255,.9);
   }
 
-  /* 冠军横幅 */
   .champ-banner {
     background: linear-gradient(90deg, rgba(217,154,0,.10), rgba(217,154,0,.25), rgba(217,154,0,.10));
     border: 1px solid rgba(217,154,0,.55);
@@ -75,7 +73,6 @@
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
   }
 
-  /* 排行榜 */
   .leaderboard { display: flex; flex-direction: column; gap: 10px; }
   .player-row {
     background: var(--glass); border: 1px solid var(--line); border-radius: 12px;
@@ -133,6 +130,7 @@
   }
   .p-tag.champ { background: linear-gradient(135deg, #ffe9a8, #d99a00); color: #151820; }
   .p-tag.mp { background: var(--red); color: #fff; }
+  .p-tag.wudao { background: #5a6270; color: #fff; }
 
   .p-meta {
     font-size: 12px; color: var(--sub);
@@ -154,7 +152,6 @@
   }
   .player-row.expanded .arrow { transform: rotate(180deg); color: var(--red); }
 
-  /* 展开内容 */
   .row-content {
     display: grid; grid-template-rows: 0fr;
     transition: grid-template-rows .28s ease-out;
@@ -163,7 +160,6 @@
   .player-row.expanded .row-content { grid-template-rows: 1fr; }
   .content-inner { overflow: hidden; }
 
-  /* 每局卡片：左图右文，不灰化 */
   .game-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -284,7 +280,6 @@
   .game-card.no-data .g-stats,
   .game-card.no-data .g-score { color: #9aa1ae; }
 
-  /* 投票区 */
   .vote-section {
     margin-top: 12px;
     padding: 12px 14px;
@@ -316,7 +311,6 @@
     margin-top: 22px; padding-bottom: 10px; font-weight: 600;
   }
 
-  /* ================= 响应式适配 ================= */
   @media (max-width: 860px) {
     .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
@@ -375,7 +369,7 @@
     <div class="title">永劫无间 · 赛点积分赛</div>
     <div class="subtitle">
       <div>当前局数：<span id="currentGameText">第 1 局</span></div>
-      <div>赛点线：<span id="thresholdText">12 分</span></div>
+      <div>赛点线：<span id="thresholdText">12.5 分</span></div>
     </div>
     <a class="live-btn" href="https://v.douyin.com/3prh7qq_w-o/" target="_blank" rel="noopener">
       <span class="icon"></span> 进入赛事直播间
@@ -407,7 +401,6 @@ function heroIconUrl(name) {
   return `/hero_icons/${encodeURIComponent(s.includes('.') ? s : s + '.webp')}`;
 }
 
-// 新排名分：1=2.5, 2=1.5, 3=1, 4~6=0.5, 7=0.4, 8=0.3, 9=0.2, 10=0.1
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
@@ -424,7 +417,6 @@ function calcRankPoints(rank) {
     default: return 0;
   }
 }
-// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
   return (kills || 0) * 1 + calcRankPoints(rank);
 }
@@ -457,9 +449,10 @@ function render(data) {
     champBanner.style.display = 'none';
   }
 
-  // 找夺冠局给整行/小卡标注
   const maxGames = data.maxGames || 5;
-  const threshold = data.threshold || 12;
+  const threshold = data.threshold || 12.5;
+  const showWudao = !!data.showWudaoCol;
+
   let champWinGame = -1;
   if (champ) {
     for (let g = 0; g < maxGames; g++) {
@@ -491,6 +484,7 @@ function render(data) {
     const isChamp = !!p.isChampion;
     const isMP = (p.total || 0) >= threshold && !isChamp;
     const isTopVoted = maxVotes > 0 && p.votes === maxVotes;
+    const wudao = Number(p.wudaoScore) || 0;
     const avatarHtml = p.avatar
       ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" loading="lazy" onerror="this.parentNode.textContent='${initial}'">`
       : initial;
@@ -503,6 +497,7 @@ function render(data) {
           <div class="p-info">
             <div class="p-name-row">
               <div class="p-name" title="${safeId}">${safeId}</div>
+              ${showWudao && wudao > 0 ? `<span class="p-tag wudao">武道+${wudao}</span>` : ''}
               ${isChamp ? '<span class="p-tag champ">冠军</span>' : (isMP ? '<span class="p-tag mp">赛点</span>' : '')}
             </div>
             <div class="p-meta">

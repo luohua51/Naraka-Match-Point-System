@@ -29,7 +29,7 @@ function getAssetFiles(dir) {
 
 const MAX_PLAYERS = 16;
 const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'hidden'];
-const DEFAULT_THRESHOLD = 12; // 赛点线 12 分
+const DEFAULT_THRESHOLD = 12.5;
 
 function defaultPlayer(i) {
   return {
@@ -38,6 +38,7 @@ function defaultPlayer(i) {
     kills: new Array(5).fill(0),
     ranks: new Array(5).fill(null),
     dead: new Array(5).fill(false),
+    wudaoScore: 0,
     votes: 0
   };
 }
@@ -57,7 +58,12 @@ function defaultData() {
     displayMode: 'hero-wall',
     liveBoardVisible: true,
     cardVisible: true,
-    summaryGame: 'auto'
+    summaryGame: 'auto',
+    wudaoEnabled: false,
+    showWudaoCol: false,
+    wudaoMatchVisible: false,
+    wudaoPlayerA: '',
+    wudaoPlayerB: ''
   };
 }
 
@@ -81,6 +87,7 @@ function normalizeState(s) {
     p.kills  = Array.isArray(p.kills)  ? p.kills  : [];
     p.ranks  = Array.isArray(p.ranks)  ? p.ranks  : [];
     p.dead   = Array.isArray(p.dead)   ? p.dead   : [];
+    p.wudaoScore = typeof p.wudaoScore === 'number' ? p.wudaoScore : 0;
     p.votes  = typeof p.votes === 'number' ? p.votes : 0;
 
     while (p.heroes.length < s.maxGames) p.heroes.push('');
@@ -95,8 +102,7 @@ function normalizeState(s) {
   });
 
   if (typeof s.currentGame !== 'number') s.currentGame = 0;
-  // 旧阈值自动迁移到 12
-  if (typeof s.threshold !== 'number' || [39, 19, 28].includes(s.threshold)) {
+  if (typeof s.threshold !== 'number' || [39, 19, 28, 12].includes(s.threshold)) {
     s.threshold = DEFAULT_THRESHOLD;
   }
   if (typeof s.visible !== 'boolean') s.visible = true;
@@ -105,6 +111,11 @@ function normalizeState(s) {
   if (!DISPLAY_MODES.includes(s.displayMode)) s.displayMode = 'hero-wall';
   if (typeof s.liveBoardVisible !== 'boolean') s.liveBoardVisible = true;
   if (typeof s.cardVisible !== 'boolean') s.cardVisible = true;
+  if (typeof s.wudaoEnabled !== 'boolean') s.wudaoEnabled = false;
+  if (typeof s.showWudaoCol !== 'boolean') s.showWudaoCol = false;
+  if (typeof s.wudaoMatchVisible !== 'boolean') s.wudaoMatchVisible = false;
+  if (typeof s.wudaoPlayerA !== 'string') s.wudaoPlayerA = '';
+  if (typeof s.wudaoPlayerB !== 'string') s.wudaoPlayerB = '';
   s.summaryGame = normalizeSummaryGame(s.summaryGame);
   return s;
 }
@@ -128,7 +139,6 @@ function saveData() {
   try { fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2)); } catch (e) { console.error('❌ 保存失败:', e.message); }
 }
 
-// 新排名分
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
@@ -145,15 +155,16 @@ function calcRankPoints(rank) {
     default: return 0;
   }
 }
-// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
   return (kills || 0) * 1 + calcRankPoints(rank);
 }
 
 function computeStandings(s) {
-  const { maxGames, threshold } = s;
+  const { maxGames, threshold, wudaoEnabled } = s;
   const players = s.players.map((p, idx) => {
-    let total = 0; const games = [];
+    const wudaoScore = wudaoEnabled ? (p.wudaoScore || 0) : 0;
+    let total = wudaoScore;
+    const games = [];
     for (let g = 0; g < maxGames; g++) {
       const kills = p.kills[g] || 0;
       const rank = p.ranks[g];
@@ -162,16 +173,20 @@ function computeStandings(s) {
       const killPoints = kills * 1;
       const rankPoints = calcRankPoints(rank);
       const gameTotal = killPoints + rankPoints;
+      const totalBefore = total;
       total += gameTotal;
-      games.push({ kills, rank, hero, dead, killPoints, rankPoints, gameTotal, totalBefore: total - gameTotal });
+      games.push({ kills, rank, hero, dead, killPoints, rankPoints, gameTotal, totalBefore });
     }
     return {
       id: p.id, avatar: p.avatar || '', tier: p.tier || '', damage: p.damage || '',
+      wudaoScore,
+      rawWudaoScore: p.wudaoScore || 0,
       total, games, votes: p.votes, index: idx
     };
   });
 
-  let championId = null; let championGame = -1; const running = players.map(() => 0);
+  let championId = null; let championGame = -1;
+  const running = players.map(p => p.wudaoScore || 0);
   for (let g = 0; g < maxGames; g++) {
     players.forEach((p, i) => {
       if (running[i] >= threshold && p.games[g].rank === 1) {
@@ -243,7 +258,8 @@ app.post('/api/update', (req, res) => {
       heroes: Array.isArray(p.heroes) ? p.heroes : (old.heroes || []),
       kills: Array.isArray(p.kills) ? p.kills : (old.kills || []),
       ranks: Array.isArray(p.ranks) ? p.ranks : (old.ranks || []),
-      dead: Array.isArray(p.dead) ? p.dead.map(Boolean) : (old.dead || [])
+      dead: Array.isArray(p.dead) ? p.dead.map(Boolean) : (old.dead || []),
+      wudaoScore: typeof p.wudaoScore === 'number' ? p.wudaoScore : (old.wudaoScore || 0)
     };
   });
 
@@ -256,6 +272,11 @@ app.post('/api/update', (req, res) => {
   if (ns.displayMode !== undefined && DISPLAY_MODES.includes(ns.displayMode)) state.displayMode = ns.displayMode;
   if (typeof ns.liveBoardVisible === 'boolean') state.liveBoardVisible = ns.liveBoardVisible;
   if (typeof ns.cardVisible === 'boolean') state.cardVisible = ns.cardVisible;
+  if (typeof ns.wudaoEnabled === 'boolean') state.wudaoEnabled = ns.wudaoEnabled;
+  if (typeof ns.showWudaoCol === 'boolean') state.showWudaoCol = ns.showWudaoCol;
+  if (typeof ns.wudaoMatchVisible === 'boolean') state.wudaoMatchVisible = ns.wudaoMatchVisible;
+  if (typeof ns.wudaoPlayerA === 'string') state.wudaoPlayerA = ns.wudaoPlayerA;
+  if (typeof ns.wudaoPlayerB === 'string') state.wudaoPlayerB = ns.wudaoPlayerB;
   if (ns.summaryGame !== undefined) state.summaryGame = normalizeSummaryGame(ns.summaryGame);
 
   normalizeState(state);
@@ -265,12 +286,22 @@ app.post('/api/update', (req, res) => {
 });
 
 app.post('/api/display/mode', (req, res) => {
-  const { mode, liveBoardVisible, cardVisible, cardPlayerId, summaryGame } = req.body || {};
+  const {
+    mode, liveBoardVisible, cardVisible, cardPlayerId, summaryGame,
+    wudaoEnabled, showWudaoCol, wudaoMatchVisible, wudaoPlayerA, wudaoPlayerB
+  } = req.body || {};
+
   if (mode && DISPLAY_MODES.includes(mode)) state.displayMode = mode;
   if (typeof liveBoardVisible === 'boolean') state.liveBoardVisible = liveBoardVisible;
   if (typeof cardVisible === 'boolean') state.cardVisible = cardVisible;
   if (cardPlayerId !== undefined) state.cardPlayerId = cardPlayerId;
   if (summaryGame !== undefined) state.summaryGame = normalizeSummaryGame(summaryGame);
+  if (typeof wudaoEnabled === 'boolean') state.wudaoEnabled = wudaoEnabled;
+  if (typeof showWudaoCol === 'boolean') state.showWudaoCol = showWudaoCol;
+  if (typeof wudaoMatchVisible === 'boolean') state.wudaoMatchVisible = wudaoMatchVisible;
+  if (typeof wudaoPlayerA === 'string') state.wudaoPlayerA = wudaoPlayerA;
+  if (typeof wudaoPlayerB === 'string') state.wudaoPlayerB = wudaoPlayerB;
+
   saveData();
   broadcast();
   res.json({ ok: true });

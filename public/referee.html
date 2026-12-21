@@ -55,7 +55,7 @@
     background: var(--glass); margin-top: 6px;
     box-shadow: 0 12px 30px rgba(18,22,30,.10); backdrop-filter: blur(8px);
   }
-  table { border-collapse: collapse; width: 100%; min-width: 1240px; }
+  table { border-collapse: collapse; width: 100%; min-width: 1320px; }
   th, td { padding: 9px 8px; border-bottom: 1px solid rgba(20,24,32,.08); text-align: center; font-size: 13px; }
   th { background: linear-gradient(90deg, #1a1e26, #2a303c); color: #fff; font-weight: 800; white-space: nowrap; letter-spacing: .05em; }
   td { color: var(--ink); vertical-align: middle; }
@@ -70,6 +70,7 @@
   }
   input:focus, select:focus { border-color: var(--red); }
   select option { color: #000; background: #fff; }
+  select:disabled { opacity: .45; cursor: not-allowed; }
 
   .avatar-preview {
     width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
@@ -106,6 +107,11 @@
   }
   .alive-btn.alive { border-color: rgba(30,160,80,.5); color: #1a8a45; }
   .alive-btn.dead { background: #eef0f3; color: #8b909a; border-color: rgba(20,24,32,.12); }
+
+  .wudao-select {
+    width: 92px; margin: 0 auto;
+    font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
+  }
 
   .total-cell { font-family: 'RussoOne', sans-serif; color: var(--red); font-weight: 700; font-size: 16px; }
   .match-point { color: var(--red); font-weight: 800; }
@@ -156,7 +162,7 @@
 </div>
 
 <h1>永劫无间 · 副裁判端</h1>
-<div class="sub">极速录入 · 击杀 1 / 个 · 排名 2.5/1.5/1/0.5(4~6)/0.4/0.3/0.2/0.1 · 赛点 12 分</div>
+<div class="sub">极速录入 · 击杀 1 / 个 · 排名 2.5/1.5/1/0.5(4~6)/0.4/0.3/0.2/0.1 · 赛点 12.5 分</div>
 
 <div class="warn-banner" id="warnBanner"></div>
 
@@ -169,6 +175,7 @@
     <button id="gameBtn3" class="main-btn" onclick="switchGame(3)">第4局</button>
     <button id="gameBtn4" class="main-btn" onclick="switchGame(4)">第5局</button>
   </div>
+  <button id="wudaoBtn" class="main-btn" onclick="toggleWudao()">武道对决：关</button>
   <button id="addPlayerBtn" class="main-btn">＋ 添加选手</button>
   <button id="reloadAssetsBtn" class="main-btn">🔄 刷新资源</button>
   <button id="exportDataBtn" class="main-btn">⬇ 导出数据</button>
@@ -183,10 +190,11 @@
       <tr>
         <th style="width:130px;">选手ID</th>
         <th style="width:78px;">头像</th>
-        <th style="width:150px;">本局英雄</th>
-        <th style="width:84px;">存活状态</th>
+        <th style="width:140px;">本局英雄</th>
+        <th style="width:80px;">存活状态</th>
+        <th style="width:110px;">武道积分</th>
         <th style="width:130px;">击杀数</th>
-        <th style="width:200px;">本局排名</th>
+        <th style="width:190px;">本局排名</th>
         <th style="width:80px;">本局得分</th>
         <th style="width:80px;">总积分</th>
         <th style="width:60px;">赛点</th>
@@ -264,10 +272,9 @@ function calcRankPoints(rank) {
     default: return 0;
   }
 }
-// 击杀 1 分 / 个
 function calcGameScore(kills, rank) { return (kills || 0) * 1 + calcRankPoints(rank); }
 function calcTotal(p) {
-  let total = 0;
+  let total = state.wudaoEnabled ? (p.wudaoScore || 0) : 0;
   for (let g = 0; g < state.maxGames; g++) total += calcGameScore(p.kills[g], p.ranks[g]);
   return total;
 }
@@ -287,9 +294,32 @@ async function switchGame(g) {
   } catch (e) {}
 }
 
+async function toggleWudao() {
+  if (!state) return;
+  state.wudaoEnabled = !state.wudaoEnabled;
+  render();
+  await fetch(API + '/api/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      players: state.players,
+      currentGame,
+      threshold: state.threshold,
+      maxGames: state.maxGames,
+      wudaoEnabled: state.wudaoEnabled
+    })
+  });
+}
+
 function render() {
   const tbody = document.getElementById('tableBody');
   let bodyHtml = '';
+
+  const wudaoBtn = document.getElementById('wudaoBtn');
+  if (wudaoBtn) {
+    wudaoBtn.textContent = state.wudaoEnabled ? '武道对决：开' : '武道对决：关';
+    wudaoBtn.classList.toggle('active', !!state.wudaoEnabled);
+  }
 
   const mpCount = state.players.filter(p => calcTotal(p) >= state.threshold).length;
   const champ = (state.standings || []).find(p => p.isChampion);
@@ -318,6 +348,8 @@ function render() {
     const gameScore = calcGameScore(kills, rank);
     const total = calcTotal(p);
     const isMatchPoint = total >= state.threshold;
+    const wudaoVal = p.wudaoScore || 0;
+    const wudaoDisabled = !state.wudaoEnabled ? 'disabled' : '';
 
     let avatarOpts = '<option value="">-</option>';
     avatarOptions.forEach(a => {
@@ -360,6 +392,13 @@ function render() {
     </td>`;
     bodyHtml += `<td>
       <button class="alive-btn ${dead ? 'dead' : 'alive'}" onclick="toggleDead(${idx})">${dead ? '阵亡' : '存活'}</button>
+    </td>`;
+    bodyHtml += `<td>
+      <select class="wudao-select" data-field="wudao" onchange="onFieldChange(this)" ${wudaoDisabled}>
+        <option value="0" ${wudaoVal === 0 ? 'selected' : ''}>0</option>
+        <option value="0.5" ${wudaoVal === 0.5 ? 'selected' : ''}>+0.5 (6强)</option>
+        <option value="1" ${wudaoVal === 1 ? 'selected' : ''}>+1 (3强)</option>
+      </select>
     </td>`;
     bodyHtml += `<td>
       <div class="kill-ctrl">
@@ -429,6 +468,10 @@ function onFieldChange(el) {
     player.heroes[currentGame] = newHero;
     saveState();
     render();
+  } else if (field === 'wudao') {
+    player.wudaoScore = parseFloat(el.value) || 0;
+    saveState();
+    render();
   }
 }
 function onRemovePlayer(idx) {
@@ -447,7 +490,8 @@ function saveState() {
       players: state.players,
       currentGame,
       threshold: state.threshold,
-      maxGames: state.maxGames
+      maxGames: state.maxGames,
+      wudaoEnabled: state.wudaoEnabled
     };
     await fetch(API + '/api/update', {
       method: 'POST',
@@ -465,6 +509,7 @@ function exportData() {
     currentGame,
     threshold: state.threshold,
     maxGames: state.maxGames,
+    wudaoEnabled: state.wudaoEnabled,
     visible: state.visible,
     scoreboardCollapsed: state.scoreboardCollapsed,
     champion: state.champion,
@@ -499,6 +544,7 @@ function normalizeImportedPlayer(p, maxGames) {
     avatar: p.avatar || '',
     tier: p.tier || '',
     damage: p.damage || '',
+    wudaoScore: typeof p.wudaoScore === 'number' ? p.wudaoScore : 0,
     votes: typeof p.votes === 'number' ? p.votes : 0,
     heroes,
     kills,
@@ -522,16 +568,17 @@ async function importDataFromFile(file) {
     if (!confirm(`确定导入这份数据？\n选手数量：${raw.players.length}\n将覆盖当前比赛数据。`)) return;
 
     const maxGames = typeof raw.maxGames === 'number' ? raw.maxGames : 5;
-    const threshold = typeof raw.threshold === 'number' ? raw.threshold : 12;
+    const threshold = typeof raw.threshold === 'number' ? raw.threshold : 12.5;
     const players = raw.players.map(p => normalizeImportedPlayer(p, maxGames));
     const nextGame = typeof raw.currentGame === 'number' ? raw.currentGame : 0;
+    const wudaoEnabled = typeof raw.wudaoEnabled === 'boolean' ? raw.wudaoEnabled : false;
 
     state.players = players;
     state.maxGames = maxGames;
     state.threshold = threshold;
+    state.wudaoEnabled = wudaoEnabled;
     currentGame = nextGame;
 
-    // 写入主数据
     await fetch(API + '/api/update', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -539,11 +586,11 @@ async function importDataFromFile(file) {
         players,
         currentGame: nextGame,
         threshold,
-        maxGames
+        maxGames,
+        wudaoEnabled
       })
     });
 
-    // 如果有导播状态也同步
     const displayPatch = {};
     if (raw.displayMode) displayPatch.mode = raw.displayMode;
     if (typeof raw.liveBoardVisible === 'boolean') displayPatch.liveBoardVisible = raw.liveBoardVisible;
@@ -614,6 +661,7 @@ evtSource.onmessage = e => {
     state.players = data.players || state.players;
     state.threshold = data.threshold;
     state.maxGames = data.maxGames;
+    state.wudaoEnabled = !!data.wudaoEnabled;
     state.standings = data.standings;
 
     if (typeof data.currentGame === 'number' && data.currentGame !== currentGame) {

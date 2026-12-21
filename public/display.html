@@ -71,7 +71,7 @@
   .progress-track { width: 160px; height: 8px; background: rgba(20,24,32,.12); border-radius: 4px; overflow: hidden; }
   .progress-fill { height: 100%; background: linear-gradient(90deg, #ff5a60, var(--red)); transition: width .4s; }
 
-  /* 英雄墙 4x3 */
+  /* 英雄墙 */
   .hero-wall {
     flex: 1; display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -112,7 +112,7 @@
     z-index: 2;
   }
   .hw-top { display: flex; flex-direction: column; gap: 5px; }
-  .hw-rank-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hw-rank-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .hw-place { font-family: 'RussoOne', sans-serif; font-size: 24px; color: var(--red); line-height: 1; flex-shrink: 0; }
   .hw-place.p1 { color: #d99a00; }
   .hw-place.p2 { color: #6e7787; }
@@ -135,6 +135,11 @@
     background: linear-gradient(135deg, #ffe9a8, #e6c377);
     color: #151820;
     box-shadow: 0 2px 6px rgba(217,154,0,.3);
+  }
+  .hw-mp-tag.wudao {
+    background: #5a6270;
+    color: #fff;
+    box-shadow: none;
   }
   .hw-tier { display: inline-block; align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--sub); background: rgba(20,24,32,.06); padding: 2px 8px; border-radius: 4px; }
 
@@ -212,13 +217,17 @@
     grid-template-columns: 84px 74px 1fr repeat(5, 128px) 170px;
     align-items: center; text-align: center;
   }
+  .scoreboard.has-wudao .sb-head,
+  .scoreboard.has-wudao .sb-row {
+    grid-template-columns: 76px 84px 72px 1fr repeat(5, 120px) 160px;
+  }
   .sb-head {
     padding: 14px 12px;
     background: linear-gradient(90deg, #1a1e26, #2a303c);
     color: #fff; font-size: 15px; font-weight: 800; letter-spacing: .08em;
     flex-shrink: 0;
   }
-  .sb-head > *:nth-child(3) { text-align: left; padding-left: 18px; }
+  .sb-head .name-head { text-align: left; padding-left: 16px; }
   .sb-head > *:last-child { color: #ff7b80; font-family: 'RussoOne', sans-serif; font-size: 18px; }
   .sb-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   .sb-row { padding: 6px 12px; border-bottom: 1px solid rgba(20,24,32,.08); flex: 1; min-height: 0; }
@@ -228,6 +237,11 @@
   .sb-row .place.p1 { color: #d99a00; }
   .sb-row .place.p2 { color: #6e7787; }
   .sb-row .place.p3 { color: #b86b35; }
+  .sb-wudao {
+    font-family: 'RussoOne', sans-serif;
+    font-size: 18px; color: var(--sub); text-align: center;
+  }
+  .sb-wudao.has { color: #d99a00; font-weight: 700; }
   .sb-avatar {
     width: 44px; height: 44px; border-radius: 50%; margin: 0 auto;
     overflow: hidden; border: 1.5px solid rgba(20,24,32,.15); background: #e9edf2;
@@ -235,15 +249,16 @@
   }
   .sb-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .sb-row .name-cell {
-    text-align: left; padding-left: 18px;
+    text-align: left; padding-left: 16px;
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
     font-size: 21px; font-weight: 700; color: var(--ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 8px;
     letter-spacing: .01em;
   }
   .champ-tag { font-size: 12px; color: #151820; background: linear-gradient(135deg, #ffe9a8, #e6c377); padding: 3px 10px; border-radius: 4px; font-weight: 900; font-family: "Microsoft YaHei", sans-serif; }
   .mp-name-tag { font-size: 12px; color: #fff; background: var(--red); padding: 3px 10px; border-radius: 4px; font-weight: 800; font-family: "Microsoft YaHei", sans-serif; }
+  .wudao-name-tag { font-size: 12px; color: #fff; background: #5a6270; padding: 3px 8px; border-radius: 4px; font-weight: 800; font-family: "Microsoft YaHei", sans-serif; }
   .sb-row .game-score {
     font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
     font-size: 20px; font-weight: 700; color: #9aa1ae;
@@ -290,7 +305,6 @@ function heroUrl(name) {
   return `/heroes/${encodeURIComponent(s.includes('.') ? s : s + '.webp')}`;
 }
 
-// 新排名分：1=2.5, 2=1.5, 3=1, 4~6=0.5, 7=0.4, 8=0.3, 9=0.2, 10=0.1
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
@@ -307,7 +321,6 @@ function calcRankPoints(rank) {
     default: return 0;
   }
 }
-// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
   return (kills || 0) * 1 + calcRankPoints(rank);
 }
@@ -360,7 +373,8 @@ function renderHeroWall(data) {
   const standings = data.standings || [];
   const g = data.currentGame;
   const maxGames = data.maxGames || 5;
-  const threshold = data.threshold || 12;
+  const threshold = data.threshold || 12.5;
+  const showWudao = !!data.showWudaoCol;
 
   let maxVotes = 0;
   standings.forEach(p => { if (p.votes > maxVotes) maxVotes = p.votes; });
@@ -390,7 +404,7 @@ function renderHeroWall(data) {
         const kills = p.kills?.[g] || 0;
         const rank = p.ranks?.[g];
         const gameScore = calcGameScore(kills, rank);
-        let total = 0;
+        let total = p.wudaoScore || 0;
         for (let i = 0; i < maxGames; i++) total += calcGameScore(p.kills?.[i] || 0, p.ranks?.[i]);
         return { ...p, hero, kills, rank, gameScore, total, place: '' };
       });
@@ -405,6 +419,7 @@ function renderHeroWall(data) {
     const rank = p.rank;
     const gameScore = p.gameScore || 0;
     const total = Number(p.total) || 0;
+    const wudao = Number(p.wudaoScore) || 0;
     const place = p.place || '';
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
     const isTopVoted = maxVotes > 0 && p.votes === maxVotes;
@@ -422,6 +437,7 @@ function renderHeroWall(data) {
             <div class="hw-rank-row">
               ${place ? `<span class="hw-place ${placeCls}">#${place}</span>` : ''}
               <div class="hw-name">${safeId}</div>
+              ${showWudao && wudao > 0 ? `<span class="hw-mp-tag wudao">武道+${wudao}</span>` : ''}
               ${isChamp ? `<span class="hw-mp-tag champ">冠军</span>` : (isMP ? `<span class="hw-mp-tag">赛点</span>` : '')}
             </div>
             ${tier ? `<div class="hw-tier">${tier}</div>` : ''}
@@ -452,9 +468,10 @@ function renderHeroWall(data) {
 function renderScoreboard(data) {
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
-  const threshold = data.threshold || 12;
+  const threshold = data.threshold || 12.5;
+  const showWudao = !!data.showWudaoCol;
 
-  let headHtml = '<div class="sb-head"><div>名次</div><div>头像</div><div>选手</div>';
+  let headHtml = `<div class="sb-head"><div>名次</div>${showWudao ? '<div>武道</div>' : ''}<div>头像</div><div class="name-head">选手</div>`;
   for (let g = 0; g < maxGames; g++) headHtml += `<div>第${g + 1}局</div>`;
   headHtml += '<div>总积分</div></div>';
 
@@ -472,11 +489,15 @@ function renderScoreboard(data) {
       : initial;
     const isChamp = !!p.isChampion;
     const isMP = (p.total || 0) >= threshold && !isChamp;
+    const wudao = Number(p.wudaoScore) || 0;
 
     bodyHtml += `<div class="sb-row ${isChamp ? 'champion' : ''}">`;
     bodyHtml += `<div class="place ${placeCls}">${place}</div>`;
+    if (showWudao) {
+      bodyHtml += `<div class="sb-wudao ${wudao > 0 ? 'has' : ''}">${wudao > 0 ? '+' + wudao : '—'}</div>`;
+    }
     bodyHtml += `<div><div class="sb-avatar">${avatarHtml}</div></div>`;
-    bodyHtml += `<div class="name-cell">${safeId}${isChamp ? '<span class="champ-tag">冠军</span>' : (isMP ? '<span class="mp-name-tag">赛点</span>' : '')}</div>`;
+    bodyHtml += `<div class="name-cell">${safeId}${showWudao && wudao > 0 ? `<span class="wudao-name-tag">武道+${wudao}</span>` : ''}${isChamp ? '<span class="champ-tag">冠军</span>' : (isMP ? '<span class="mp-name-tag">赛点</span>' : '')}</div>`;
 
     for (let g = 0; g < maxGames; g++) {
       const game = p.games?.[g];
@@ -500,7 +521,7 @@ function renderScoreboard(data) {
   });
 
   if (!standings.length) bodyHtml = '<div class="empty-state">等待数据…</div>';
-  stage.innerHTML = `${buildHeader(data, '永劫无间 · 总积分榜')}<div class="scoreboard-wrap">${champHtml}<div class="scoreboard">${headHtml}<div class="sb-body">${bodyHtml}</div></div></div>`;
+  stage.innerHTML = `${buildHeader(data, '永劫无间 · 总积分榜')}<div class="scoreboard-wrap">${champHtml}<div class="scoreboard ${showWudao ? 'has-wudao' : ''}">${headHtml}<div class="sb-body">${bodyHtml}</div></div></div>`;
 }
 
 stage.innerHTML = '<div class="empty-state">连接中…</div>';

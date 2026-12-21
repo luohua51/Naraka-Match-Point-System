@@ -87,9 +87,7 @@
     color: #151820;
     box-shadow: 0 8px 20px rgba(217,154,0,.35);
   }
-  .mode-btn.champ-btn.has-champ {
-    animation: champPulse 1.4s infinite alternate;
-  }
+  .mode-btn.champ-btn.has-champ { animation: champPulse 1.4s infinite alternate; }
   @keyframes champPulse {
     from { box-shadow: 0 0 6px rgba(217,154,0,.25); }
     to { box-shadow: 0 0 20px rgba(217,154,0,.65); }
@@ -110,6 +108,38 @@
   .switch-pill::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.2); transition: all .2s; }
   .switch-card.on .switch-pill { background: var(--red); }
   .switch-card.on .switch-pill::after { left: 27px; }
+
+  .wudao-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .wudao-select-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .wudao-select-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--sub);
+    margin-bottom: 6px;
+  }
+  .wudao-select-box select {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(20,24,32,.14);
+    font-size: 14px;
+    font-weight: 700;
+    outline: none;
+    background: #fff;
+    color: var(--ink);
+  }
+  .wudao-select-box select:focus { border-color: var(--red); }
 
   .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .player-btn {
@@ -135,6 +165,7 @@
   }
   .player-btn .p-tag.mp { background: var(--red); color: #fff; }
   .player-btn .p-tag.champ { background: linear-gradient(135deg, #ffe9a8, #e6c377); color: #151820; }
+  .player-btn .p-tag.wudao { background: #5a6270; color: #fff; }
   .player-btn .p-score { font-family: 'RussoOne', sans-serif; font-size: 17px; color: var(--red); flex-shrink: 0; }
 
   .summary-tip {
@@ -162,6 +193,7 @@
     .btn-grid { grid-template-columns: 1fr; }
     .summary-grid { grid-template-columns: repeat(2, 1fr); }
     .switch-row { grid-template-columns: 1fr; }
+    .wudao-controls { grid-template-columns: 1fr; }
     .card-grid { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
@@ -171,7 +203,7 @@
   <div class="header-bar">
     <div class="header-title">
       <h1>永劫无间 · 导播控制台</h1>
-      <div class="sub">击杀 1 / 排名 2.5~0.1 · 赛点 12 分 · 主舞台 + 叠加层 + 战报/冠军结算</div>
+      <div class="sub">击杀 1 / 排名 2.5~0.1 / 武道可选 / 赛点 12.5 分</div>
     </div>
     <div class="stat-cards">
       <div class="stat-card"><div class="label">当前局</div><div class="value" id="curGameLabel">-</div></div>
@@ -181,6 +213,39 @@
     </div>
   </div>
 
+  <!-- 武道对决控制 -->
+  <div class="panel">
+    <div class="panel-title">武道对决 / 前置积分控制</div>
+    <div class="switch-row">
+      <div class="switch-card" id="showWudaoSwitch" onclick="toggleShowWudaoCol()">
+        <div>
+          <div class="sc-label">大屏 / 榜单显示武道分</div>
+          <div class="sc-desc">总积分榜最前增加“武道”列，英雄墙显示武道标签</div>
+        </div>
+        <div class="switch-pill"></div>
+      </div>
+      <div class="switch-card" id="wudaoMatchSwitch" onclick="toggleWudaoMatch()">
+        <div>
+          <div class="sc-label">叠加层显示武道对决</div>
+          <div class="sc-desc">开启后自动隐藏左上榜与右下卡，改为左右对战卡片</div>
+        </div>
+        <div class="switch-pill"></div>
+      </div>
+    </div>
+
+    <div class="wudao-controls">
+      <div class="wudao-select-box">
+        <label>左边选手（wudaoPlayerA）</label>
+        <select id="wudaoSelA" onchange="setWudaoPlayer('A', this.value)"></select>
+      </div>
+      <div class="wudao-select-box">
+        <label>右边选手（wudaoPlayerB）</label>
+        <select id="wudaoSelB" onchange="setWudaoPlayer('B', this.value)"></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主舞台 -->
   <div class="panel">
     <div class="panel-title">主舞台场景（display.html）</div>
     <div class="btn-grid">
@@ -190,8 +255,9 @@
     </div>
   </div>
 
+  <!-- 叠加层 -->
   <div class="panel">
-    <div class="panel-title">叠加层开关（overlay.html）</div>
+    <div class="panel-title">常规叠加层开关（overlay.html）</div>
     <div class="switch-row">
       <div class="switch-card" id="liveSwitch" onclick="toggleLiveBoard()">
         <div>
@@ -210,11 +276,13 @@
     </div>
   </div>
 
+  <!-- 导播卡选人 -->
   <div class="panel">
     <div class="panel-title">右下导播卡 · 选择选手</div>
     <div class="card-grid" id="cardGrid"></div>
   </div>
 
+  <!-- 本局战报 -->
   <div class="panel">
     <div class="panel-title">本局战报 / 本局战神 / 冠军结算（summary.html 独立场景）</div>
     <div class="summary-grid">
@@ -253,7 +321,6 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 
-// 新排名分：1=2.5, 2=1.5, 3=1, 4~6=0.5, 7=0.4, 8=0.3, 9=0.2, 10=0.1
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
@@ -270,12 +337,11 @@ function calcRankPoints(rank) {
     default: return 0;
   }
 }
-// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
   return (kills || 0) * 1 + calcRankPoints(rank);
 }
 function calcTotal(p) {
-  let total = 0;
+  let total = state?.wudaoEnabled ? (p.wudaoScore || 0) : 0;
   for (let g = 0; g < (state?.maxGames || 5); g++) total += calcGameScore(p.kills?.[g], p.ranks?.[g]);
   return total;
 }
@@ -288,6 +354,10 @@ async function loadState() {
     if (state.cardVisible === undefined) state.cardVisible = true;
     if (!state.displayMode) state.displayMode = 'hero-wall';
     if (state.summaryGame === undefined) state.summaryGame = 'auto';
+    if (state.showWudaoCol === undefined) state.showWudaoCol = false;
+    if (state.wudaoMatchVisible === undefined) state.wudaoMatchVisible = false;
+    if (state.wudaoPlayerA === undefined) state.wudaoPlayerA = '';
+    if (state.wudaoPlayerB === undefined) state.wudaoPlayerB = '';
     renderAll();
   } catch (e) {
     showToast('读取状态失败');
@@ -330,9 +400,22 @@ function setSummaryGame(val) {
   pushDisplayPatch({ summaryGame: target });
 }
 
+function toggleShowWudaoCol() {
+  const next = !state.showWudaoCol;
+  pushDisplayPatch({ showWudaoCol: next });
+}
+function toggleWudaoMatch() {
+  const next = !state.wudaoMatchVisible;
+  pushDisplayPatch({ wudaoMatchVisible: next });
+}
+function setWudaoPlayer(side, playerId) {
+  if (side === 'A') pushDisplayPatch({ wudaoPlayerA: playerId });
+  else pushDisplayPatch({ wudaoPlayerB: playerId });
+}
+
 function renderAll() {
   if (!state) return;
-  const threshold = state.threshold || 12;
+  const threshold = state.threshold || 12.5;
   const curGame = state.currentGame || 0;
   const players = state.standings?.length
     ? state.standings
@@ -362,6 +445,23 @@ function renderAll() {
 
   document.getElementById('liveSwitch').classList.toggle('on', state.liveBoardVisible !== false);
   document.getElementById('cardSwitch').classList.toggle('on', state.cardVisible !== false);
+  document.getElementById('showWudaoSwitch').classList.toggle('on', !!state.showWudaoCol);
+  document.getElementById('wudaoMatchSwitch').classList.toggle('on', !!state.wudaoMatchVisible);
+
+  // 武道对决下拉
+  const selA = document.getElementById('wudaoSelA');
+  const selB = document.getElementById('wudaoSelB');
+  let optsA = '<option value="">— 不选择 —</option>';
+  let optsB = '<option value="">— 不选择 —</option>';
+  players.forEach(p => {
+    const safeId = escapeHtml(p.id);
+    const selectedA = state.wudaoPlayerA === p.id ? 'selected' : '';
+    const selectedB = state.wudaoPlayerB === p.id ? 'selected' : '';
+    optsA += `<option value="${safeId}" ${selectedA}>${safeId}</option>`;
+    optsB += `<option value="${safeId}" ${selectedB}>${safeId}</option>`;
+  });
+  selA.innerHTML = optsA;
+  selB.innerHTML = optsB;
 
   const grid = document.getElementById('cardGrid');
   let html = '';
@@ -371,10 +471,12 @@ function renderAll() {
     const safeId = escapeHtml(p.id);
     const isChamp = !!p.isChampion;
     const isMP = total >= threshold && !isChamp;
+    const wudao = Number(p.wudaoScore) || 0;
     html += `
       <div class="player-btn ${isSelected ? 'selected' : ''} ${isMP ? 'match-point' : ''}" onclick="selectCardPlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}')">
         <span class="p-left">
           <span class="p-name" title="${safeId}">${safeId}</span>
+          ${state.showWudaoCol && wudao > 0 ? `<span class="p-tag wudao">武道+${wudao}</span>` : ''}
           ${isChamp ? '<span class="p-tag champ">冠</span>' : (isMP ? '<span class="p-tag mp">赛点</span>' : '')}
         </span>
         <span class="p-score">${total.toFixed(1)}</span>
@@ -399,6 +501,11 @@ evtSource.onmessage = e => {
     if (data.cardVisible !== undefined) state.cardVisible = data.cardVisible;
     if (data.cardPlayerId !== undefined) state.cardPlayerId = data.cardPlayerId;
     if (data.summaryGame !== undefined) state.summaryGame = data.summaryGame;
+    if (data.wudaoEnabled !== undefined) state.wudaoEnabled = data.wudaoEnabled;
+    if (data.showWudaoCol !== undefined) state.showWudaoCol = data.showWudaoCol;
+    if (data.wudaoMatchVisible !== undefined) state.wudaoMatchVisible = data.wudaoMatchVisible;
+    if (data.wudaoPlayerA !== undefined) state.wudaoPlayerA = data.wudaoPlayerA;
+    if (data.wudaoPlayerB !== undefined) state.wudaoPlayerB = data.wudaoPlayerB;
     renderAll();
   } catch (err) {}
 };

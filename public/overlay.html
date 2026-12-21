@@ -97,6 +97,10 @@
     background: linear-gradient(135deg, #ffe9a8, #e6c377);
     color: #151820;
   }
+  .lb-mp-tag.wudao {
+    background: #5a6270;
+    color: #fff;
+  }
   .lb-hero {
     width: 34px; height: 34px; border-radius: 7px; overflow: hidden;
     border: 1.5px solid rgba(20,24,32,.18); background: #e9edf2; margin: 0 auto;
@@ -218,6 +222,63 @@
     font-family: 'RussoOne', serif; font-size: 110px;
     color: rgba(20,24,32,.12);
   }
+
+  /* 武道对决：左右中间小卡片 */
+  .wudao-duel-card {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%) translateX(var(--tx, 0));
+    width: 236px;
+    padding: 10px 16px 10px 12px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(244,247,251,.92));
+    border: 1px solid rgba(225,25,32,.30);
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(18,22,30,.18);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    z-index: 30;
+    overflow: hidden;
+  }
+  .wudao-duel-card.show { display: flex; animation: duelIn .35s ease-out; }
+  @keyframes duelIn {
+    from { opacity: 0; transform: translateY(-50%) translateX(calc(var(--tx, 0) - 16px)); }
+    to { opacity: 1; transform: translateY(-50%) translateX(var(--tx, 0)); }
+  }
+  .wudao-duel-card.left {
+    left: 24px;
+    --tx: 0px;
+    border-left: 5px solid var(--red);
+  }
+  .wudao-duel-card.right {
+    right: 24px;
+    border-right: 5px solid var(--red);
+    flex-direction: row-reverse;
+    padding: 10px 12px 10px 16px;
+    text-align: right;
+  }
+  .duel-avatar {
+    width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid rgba(225,25,32,.5);
+    background: #e9edf2; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'RussoOne', sans-serif; font-size: 20px; color: var(--red); font-weight: 900;
+    box-shadow: 0 4px 10px rgba(225,25,32,.16);
+  }
+  .duel-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .duel-info { min-width: 0; flex: 1; }
+  .duel-label {
+    font-size: 10px; font-weight: 900; color: #fff; background: var(--red);
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    letter-spacing: .08em; margin-bottom: 3px;
+  }
+  .duel-name {
+    font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 20px; font-weight: 700; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .duel-idle { font-size: 13px; color: var(--sub); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -264,6 +325,24 @@
   </div>
 </div>
 
+<!-- 武道对决左卡 -->
+<div class="wudao-duel-card left" id="wudaoLeftCard">
+  <div class="duel-avatar" id="wudaoLeftAvatar">?</div>
+  <div class="duel-info">
+    <div class="duel-label">武道对决</div>
+    <div class="duel-name" id="wudaoLeftName">待选择</div>
+  </div>
+</div>
+
+<!-- 武道对决右卡 -->
+<div class="wudao-duel-card right" id="wudaoRightCard">
+  <div class="duel-avatar" id="wudaoRightAvatar">?</div>
+  <div class="duel-info">
+    <div class="duel-label">武道对决</div>
+    <div class="duel-name" id="wudaoRightName">待选择</div>
+  </div>
+</div>
+
 <script>
 const API = 'https://match-production-529746ca.up.railway.app';
 
@@ -282,8 +361,6 @@ function heroUrl(name) {
   const s = String(name);
   return `/heroes/${encodeURIComponent(s.includes('.') ? s : s + '.webp')}`;
 }
-
-// 新排名分：1=2.5, 2=1.5, 3=1, 4~6=0.5, 7=0.4, 8=0.3, 9=0.2, 10=0.1
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
@@ -300,7 +377,6 @@ function calcRankPoints(rank) {
     default: return 0;
   }
 }
-// 击杀 1 分 / 个
 function calcGameScore(kills, rank) {
   return (kills || 0) * 1 + calcRankPoints(rank);
 }
@@ -311,21 +387,69 @@ evtSource.onmessage = e => {
 };
 evtSource.onerror = () => console.warn('SSE 断开，自动重连…');
 
+function renderDuelSide(elCard, elAvatar, elName, playerId, playersList) {
+  const p = playersList.find(x => x.id === playerId);
+  const avatarEl = elAvatar;
+  if (!p) {
+    avatarEl.textContent = '?';
+    elName.innerHTML = '<span class="duel-idle">待选择</span>';
+    return;
+  }
+  const initial = escapeHtml(String(p.id || '?').charAt(0));
+  if (p.avatar) {
+    avatarEl.innerHTML = `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`;
+  } else {
+    avatarEl.textContent = initial;
+  }
+  elName.textContent = p.id;
+}
+
 function render(data) {
   const g = data.currentGame || 0;
   const players = data.players || [];
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
-  const threshold = data.threshold || 12;
+  const threshold = data.threshold || 12.5;
+  const showWudao = !!data.showWudaoCol;
 
-  const liveVisible = data.liveBoardVisible !== false;
+  const duelVisible = !!data.wudaoMatchVisible;
+  const liveVisible = !duelVisible && data.liveBoardVisible !== false;
+  const cardVisible = !duelVisible && data.cardVisible !== false && !!data.cardPlayerId;
+
   document.getElementById('liveBoard').classList.toggle('show', liveVisible);
+  document.getElementById('directorCard').classList.toggle('show', cardVisible);
+
+  // 武道对决卡片显隐与内容
+  const leftCard = document.getElementById('wudaoLeftCard');
+  const rightCard = document.getElementById('wudaoRightCard');
+  leftCard.classList.toggle('show', duelVisible);
+  rightCard.classList.toggle('show', duelVisible);
+
+  if (duelVisible) {
+    renderDuelSide(
+      leftCard,
+      document.getElementById('wudaoLeftAvatar'),
+      document.getElementById('wudaoLeftName'),
+      data.wudaoPlayerA,
+      players.length ? players : standings
+    );
+    renderDuelSide(
+      rightCard,
+      document.getElementById('wudaoRightAvatar'),
+      document.getElementById('wudaoRightName'),
+      data.wudaoPlayerB,
+      players.length ? players : standings
+    );
+    // 武道对决显示时，不走下面常规叠加层渲染
+    return;
+  }
+
   document.getElementById('lbGame').textContent = `第${g + 1}局`;
 
   const sorted = standings.length
     ? standings
     : players.map(p => {
-        let total = 0;
+        let total = data.wudaoEnabled ? (p.wudaoScore || 0) : 0;
         for (let i = 0; i < maxGames; i++) total += calcGameScore(p.kills?.[i], p.ranks?.[i]);
         return { ...p, total };
       });
@@ -336,6 +460,7 @@ function render(data) {
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
     const safeId = escapeHtml(p.id);
     const total = Number(p.total) || 0;
+    const wudao = Number(p.wudaoScore) || 0;
     const isChamp = !!p.isChampion;
     const isMP = total >= threshold && !isChamp;
 
@@ -355,6 +480,7 @@ function render(data) {
         <div class="lb-rank ${placeCls}">${place}</div>
         <div class="lb-name" title="${safeId}">
           <span class="lb-name-text">${safeId}</span>
+          ${showWudao && wudao > 0 ? `<span class="lb-mp-tag wudao">武${wudao}</span>` : ''}
           ${isChamp ? '<span class="lb-mp-tag champ">冠</span>' : (isMP ? '<span class="lb-mp-tag">赛</span>' : '')}
         </div>
         <div class="lb-hero ${isDead ? 'dead' : 'alive'}">${iconHtml}</div>
@@ -366,10 +492,6 @@ function render(data) {
   document.getElementById('lbList').innerHTML =
     listHtml || '<div style="padding:12px;text-align:center;color:#888;font-size:13px;">等待数据…</div>';
 
-  const cardVisible = data.cardVisible !== false && !!data.cardPlayerId;
-  const cardEl = document.getElementById('directorCard');
-  cardEl.classList.toggle('show', cardVisible);
-
   if (cardVisible) {
     const p = sorted.find(x => x.id === data.cardPlayerId) || players.find(x => x.id === data.cardPlayerId);
     if (p) {
@@ -378,6 +500,7 @@ function render(data) {
       const kills = gameObj.kills ?? (p.kills?.[g] || 0);
       const place = p.place || '';
       const total = Number(p.total) || 0;
+      const wudao = Number(p.wudaoScore) || 0;
       const isChamp = !!p.isChampion;
       const isMP = total >= threshold && !isChamp;
 
@@ -401,6 +524,7 @@ function render(data) {
 
       const metaParts = [];
       if (place) metaParts.push(`排名 #${place}`);
+      if (showWudao && wudao > 0) metaParts.push(`武道 +${wudao}`);
       if (p.tier) metaParts.push(p.tier);
       if (p.damage) metaParts.push(`场伤 ${p.damage}`);
       document.getElementById('dcMeta').textContent = metaParts.join(' · ');
