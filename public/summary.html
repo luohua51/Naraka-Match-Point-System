@@ -967,7 +967,7 @@ function render(data) {
 
   const top5Html = top5.map((r, i) => {
     const icon = r.gameHero
-      ? `<img class="top5-hero ${r.gameDead ? 'dead' : ''}" src="${heroIconUrl(r.gameHero)}" onerror="this.style.visibility='hidden'">`
+      ? `<img class="top5-hero" src="${heroIconUrl(r.gameHero)}" onerror="this.style.visibility='hidden'">`
       : `<div class="top5-hero" style="display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;">?</div>`;
     return `
       <div class="top5-row">
