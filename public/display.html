@@ -468,7 +468,8 @@ function renderScoreboard(data) {
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
   const threshold = data.threshold || 12.5;
-  const showWudao = !!(data.wudaoEnabled && data.showWudaoCol);
+  // 只要开启了武道对决，总积分榜就必须展示武道分（不再依赖导播端二次开关）
+  const showWudao = !!data.wudaoEnabled;
 
   let headHtml = `<div class="sb-head"><div>名次</div><div>头像</div><div class="name-head">选手</div>`;
   if (showWudao) headHtml += `<div>武道对决</div>`;

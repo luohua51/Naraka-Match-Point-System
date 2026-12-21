@@ -378,6 +378,7 @@ async function toggleWudaoEnabled() {
     state.wudaoMatchVisible = false;
   } else {
     refereeView = 'wudao';
+    state.showWudaoCol = true;
   }
   await saveStateImmediate();
   updateTabs();

@@ -326,7 +326,7 @@
   .award-item.chick .v { color: #d99a00; }
   .award-item.kill .v { color: var(--red); }
 
-  /* ===== 冠军结算：左右各一半的积分榜 ===== */
+  /* ===== 冠军结算：单列总榜 ===== */
   .champ-stage {
     position: relative;
     flex: 1; min-height: 0;
@@ -343,166 +343,154 @@
     object-fit: cover;
     object-position: center center;
     z-index: 0;
-    opacity: .42;
+    opacity: .32;
     filter: saturate(1.08);
   }
   .champ-bg-mask {
     position: absolute; inset: 0;
     background:
-      linear-gradient(180deg, rgba(250,249,245,.35) 0%, rgba(246,248,251,.58) 55%, rgba(246,248,251,.78) 100%),
-      radial-gradient(circle at 50% 42%, transparent 20%, rgba(246,248,251,.45) 100%);
+      linear-gradient(180deg, rgba(250,249,245,.44) 0%, rgba(246,248,251,.68) 58%, rgba(246,248,251,.86) 100%),
+      radial-gradient(circle at 50% 40%, transparent 18%, rgba(246,248,251,.50) 100%);
     z-index: 1;
     pointer-events: none;
   }
-  .champ-split {
+  .champ-board {
     position: relative; z-index: 2;
     width: 100%; height: 100%;
-    padding: 16px 18px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-  }
-  .champ-half {
-    display: flex;
-    flex-direction: column;
+    padding: 14px 16px 16px;
+    display: flex; flex-direction: column;
     min-height: 0;
-    border-radius: 12px;
-    background: rgba(255,255,255,.78);
-    border: 1px solid rgba(217,154,0,.35);
-    box-shadow: 0 10px 26px rgba(18,22,30,.10);
-    overflow: hidden;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    --cols: 86px 80px minmax(200px, 2.2fr) repeat(5, minmax(62px, 1fr)) 160px;
   }
-  .champ-half.left-half { border-top: 4px solid var(--gold); }
-  .champ-half.right-half { border-top: 4px solid var(--red); }
+  .champ-board.with-wudao { --cols: 78px 74px minmax(200px, 2.2fr) 100px repeat(5, minmax(62px, 1fr)) 150px; }
 
-  .half-head {
+  .champ-head {
     display: grid;
+    grid-template-columns: var(--cols);
     align-items: center; text-align: center;
-    padding: 9px 10px;
-    background: linear-gradient(90deg, #1a1e26, #2a303c);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 900;
-    letter-spacing: .04em;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #171b23, #262c38 55%, #3a4150);
+    color: #fff; font-size: clamp(11px, 1.6vh, 16px); font-weight: 900; letter-spacing: .06em;
     flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(18,22,30,.20);
   }
-  .half-body {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-rows: repeat(7, minmax(0, 1fr));
-    padding: 6px;
-    gap: 5px;
-  }
+  .champ-head .hd-id { text-align: left; padding-left: 12px; }
+  .champ-head .hd-total { color: #ff7b80; font-family: 'RussoOne', sans-serif; font-size: clamp(12px, 1.8vh, 18px); }
 
-  /* 列宽：名次 / ID / 武道(可选) / G1~G5 / 总分 */
-  .champ-half.no-wudao .half-head,
-  .champ-half.no-wudao .champ-row {
-    grid-template-columns: 56px 1fr repeat(5, 84px) 94px;
-  }
-  .champ-half.with-wudao .half-head,
-  .champ-half.with-wudao .champ-row {
-    grid-template-columns: 50px 1fr 64px repeat(5, 78px) 88px;
+  .champ-grid {
+    flex: 1; min-height: 0;
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
   }
 
   .champ-row {
     display: grid;
+    grid-template-columns: var(--cols);
     align-items: center; text-align: center;
-    border-radius: 9px;
-    background: rgba(255,255,255,.78);
+    border-radius: 10px;
+    background: rgba(255,255,255,.88);
     border: 1px solid rgba(20,24,32,.08);
-    padding: 0 6px;
+    padding: 0 12px;
     min-height: 0;
     color: var(--ink);
+    box-shadow: 0 4px 12px rgba(18,22,30,.05);
   }
   .champ-row.champion-big {
-    grid-row: span 3;
-    background: linear-gradient(135deg, rgba(255,244,212,.88), rgba(255,255,255,.82));
-    border: 2px solid rgba(217,154,0,.65);
-    box-shadow: 0 8px 22px rgba(217,154,0,.18);
-    padding: 0 10px;
+    grid-row: span 2;
+    background: linear-gradient(100deg, rgba(255,240,199,.96) 0%, rgba(255,251,240,.96) 46%, rgba(255,255,255,.93) 100%);
+    border: 2px solid rgba(217,154,0,.72);
+    padding: 0 12px 0 14px;
+    box-shadow: 0 12px 30px rgba(217,154,0,.24), inset 0 0 0 1px rgba(255,255,255,.65);
   }
 
   .cr-place {
     font-family: 'RussoOne', sans-serif;
-    font-size: 20px; font-weight: 900;
+    font-size: clamp(15px, 2.6vh, 25px); font-weight: 900;
     color: var(--sub);
   }
-  .champ-row.champion-big .cr-place { font-size: 34px; color: var(--gold); }
   .cr-place.p1 { color: var(--gold); }
   .cr-place.p2 { color: #6e7787; }
   .cr-place.p3 { color: #b86b35; }
+  .champ-row.champion-big .cr-place { font-size: clamp(28px, 5.2vh, 50px); color: var(--gold); }
 
+  .cr-avatar-cell { display: flex; align-items: center; justify-content: center; }
+  .cr-avatar {
+    width: clamp(30px, 4.8vh, 50px); height: clamp(30px, 4.8vh, 50px); border-radius: 50%;
+    overflow: hidden; background: #e9edf2;
+    border: 2px solid rgba(20,24,32,.12);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'RussoOne', sans-serif; font-size: 18px; color: var(--red);
+  }
+  .cr-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .champ-row.champion-big .cr-avatar {
+    width: clamp(46px, 8.6vh, 92px); height: clamp(46px, 8.6vh, 92px);
+    font-size: clamp(18px, 3.3vh, 32px);
+    border: 3px solid rgba(217,154,0,.85);
+    box-shadow: 0 8px 20px rgba(217,154,0,.35);
+  }
+
+  .cr-id-box { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; overflow: hidden; text-align: left; }
   .cr-id {
-    text-align: left;
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
-    font-size: 19px; font-weight: 700;
+    font-size: clamp(15px, 2.5vh, 25px); font-weight: 700;
     color: var(--ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    padding-left: 4px;
+    text-align: left;
   }
-  .champ-row.champion-big .cr-id {
-    font-size: 38px; font-weight: 700;
-    color: var(--ink);
-    padding-left: 8px;
-  }
-  .cr-id-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .champ-row.champion-big .cr-id { font-size: clamp(22px, 4.6vh, 48px); letter-spacing: .01em; }
   .cr-champ-tag {
     flex-shrink: 0;
     font-size: 11px; font-weight: 900; color: #151820;
     background: linear-gradient(135deg, #ffe9a8, #d99a00);
-    padding: 2px 6px; border-radius: 3px;
+    padding: 2px 8px; border-radius: 4px;
+    font-family: "Microsoft YaHei", sans-serif;
+    box-shadow: 0 3px 8px rgba(217,154,0,.35);
+  }
+  .champ-row.champion-big .cr-champ-tag { font-size: clamp(11px, 1.5vh, 14px); padding: 4px 12px; }
+  .cr-id-sub {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    font-size: clamp(11px, 1.5vh, 15px); font-weight: 800; color: #8a6200;
     font-family: "Microsoft YaHei", sans-serif;
   }
-  .champ-row.champion-big .cr-champ-tag {
-    font-size: 14px; padding: 3px 10px;
+  .cr-id-sub-text {
+    min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   .cr-wudao {
     font-family: 'RussoOne', sans-serif;
-    font-size: 18px; font-weight: 800;
+    font-size: clamp(15px, 2.5vh, 25px); font-weight: 800;
     color: #9aa1ae; text-align: center;
   }
   .cr-wudao.has { color: #b57a00; }
-  .champ-row.champion-big .cr-wudao { font-size: 28px; }
+  .champ-row.champion-big .cr-wudao { font-size: clamp(18px, 3.5vh, 34px); color: #b57a00; }
 
   .cr-game {
     font-family: 'RussoOne', sans-serif;
-    font-size: 18px; font-weight: 800;
+    font-size: clamp(14px, 2.4vh, 24px); font-weight: 800;
     color: var(--ink);
     text-align: center;
     white-space: nowrap;
   }
   .cr-game.empty { color: #9aa1ae; font-weight: 600; }
   .champ-row.champion-big .cr-game {
-    font-size: 27px;
+    font-size: clamp(15px, 3.2vh, 32px);
     color: var(--red-dark);
   }
-  .champ-row.champion-big .cr-game.empty { color: #9aa1ae; }
+  .champ-row.champion-big .cr-game.empty { color: #bdb6a5; }
 
   .cr-total {
     font-family: 'RussoOne', sans-serif;
-    font-size: 24px; font-weight: 900;
+    font-size: clamp(19px, 3.2vh, 32px); font-weight: 900;
     color: var(--red);
     text-align: right;
-    padding-right: 4px;
+    padding-right: 6px;
   }
   .champ-row.champion-big .cr-total {
-    font-size: 42px;
+    font-size: clamp(28px, 5.6vh, 56px);
     color: var(--red);
-  }
-
-  /* 冠军大行的副信息 */
-  .champ-big-inner {
-    display: flex; flex-direction: column; justify-content: center;
-    gap: 6px; min-width: 0;
-  }
-  .champ-big-sub {
-    font-size: 13px; font-weight: 800; color: var(--sub);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-family: "Microsoft YaHei", sans-serif;
   }
 
   .empty-state {
@@ -706,13 +694,14 @@ function buildAdHtml() {
   `;
 }
 
-/* ====== 冠军结算：左右各一半 ====== */
+/* ====== 冠军结算：单列总榜 ====== */
 function renderChampion(data) {
   const app = document.getElementById('app');
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
   const threshold = data.threshold || 12.5;
-  const showWudao = !!(data.wudaoEnabled && data.showWudaoCol);
+  // 只要裁判端开启武道对决，就展示武道分列
+  const showWudao = !!data.wudaoEnabled;
 
   const champ = standings.find(p => p.isChampion);
   if (!champ) {
@@ -780,127 +769,100 @@ function renderChampion(data) {
     return (b.total || 0) - (a.total || 0);
   });
 
-  const leftPlayers = sorted.slice(0, 5);   // 冠军 + 2~5名
-  const rightPlayers = sorted.slice(5, 12); // 6~12名
+  // 单列榜单：冠军行占两行，其余每人一行
+  const rowUnits = sorted.length + 1;
 
-  const wudaoClass = showWudao ? 'with-wudao' : 'no-wudao';
-  const wudaoHead = showWudao ? '<div>武道</div>' : '';
   let gameHeads = '';
-  for (let g = 0; g < maxGames; g++) gameHeads += `<div>G${g + 1}</div>`;
+  for (let g = 0; g < maxGames; g++) gameHeads += `<div>GAME${g + 1}</div>`;
 
-  function buildRowHtml(p, idx, isBig) {
-    const place = p.place || idx + 1;
-    const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
-    const safeId = escapeHtml(p.id);
-    const wudao = Number(p.wudaoScore) || 0;
+  function avatarCellHtml(p) {
+    const initial = escapeHtml(String(p.id || '?').charAt(0));
+    const inner = p.avatar
+      ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
+      : initial;
+    return `<div class="cr-avatar-cell"><div class="cr-avatar">${inner}</div></div>`;
+  }
 
-    let gamesHtml = '';
+  function gamesCellHtml(p) {
+    let html = '';
     for (let g = 0; g < maxGames; g++) {
       const gm = p.games?.[g] || {};
       const hasData = gm.hero || gm.kills > 0 || (gm.rank !== null && gm.rank !== undefined);
       const score = gm.gameTotal ?? calcGameScore(gm.kills || 0, gm.rank);
-      gamesHtml += `<div class="cr-game ${hasData ? '' : 'empty'}">${hasData ? '+' + fmtScore(score) : '—'}</div>`;
+      html += `<div class="cr-game ${hasData ? '' : 'empty'}">${hasData ? '+' + fmtScore(score) : '—'}</div>`;
     }
+    return html;
+  }
 
-    if (isBig) {
-      return `
+  function wudaoCellHtml(p) {
+    if (!showWudao) return '';
+    const wudao = Number(p.wudaoScore) || 0;
+    return `<div class="cr-wudao ${wudao > 0 ? 'has' : ''}">${wudao > 0 ? '+' + wudao : '0'}</div>`;
+  }
+
+  let rowsHtml = '';
+  sorted.forEach((p, idx) => {
+    const place = p.place || idx + 1;
+    const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
+    const safeId = escapeHtml(p.id);
+
+    if (idx === 0 && p.isChampion) {
+      rowsHtml += `
         <div class="champ-row champion-big">
-          <div class="cr-place ${placeCls}">#${place}</div>
-          <div class="champ-big-inner">
-            <div class="cr-id-wrap">
-              <div class="cr-id" title="${safeId}">${safeId}</div>
+          <div class="cr-place p1">#${place}</div>
+          ${avatarCellHtml(p)}
+          <div class="cr-id-box">
+            <div class="cr-id" title="${safeId}">${safeId}</div>
+            <div class="cr-id-sub">
               <span class="cr-champ-tag">🏆 冠军</span>
-            </div>
-            <div class="champ-big-sub">
-              夺冠局：第 ${cg >= 0 ? cg + 1 : '-'} 局 · 夺冠英雄：${escapeHtml(champHeroName)} · 总击败 ${totalKills} · 吃鸡 ${totalWins}
+              <span class="cr-id-sub-text">夺冠局：第 ${cg >= 0 ? cg + 1 : '-'} 局 · 夺冠英雄：${escapeHtml(champHeroName)}</span>
             </div>
           </div>
-          ${showWudao ? `<div class="cr-wudao ${wudao > 0 ? 'has' : ''}">${wudao > 0 ? '+' + wudao : '0'}</div>` : ''}
-          ${gamesHtml}
+          ${wudaoCellHtml(p)}
+          ${gamesCellHtml(p)}
           <div class="cr-total">${fmtScore(p.total)}</div>
         </div>
       `;
+      return;
     }
 
-    return `
+    rowsHtml += `
       <div class="champ-row">
         <div class="cr-place ${placeCls}">#${place}</div>
+        ${avatarCellHtml(p)}
         <div class="cr-id" title="${safeId}">${safeId}</div>
-        ${showWudao ? `<div class="cr-wudao ${wudao > 0 ? 'has' : ''}">${wudao > 0 ? '+' + wudao : '0'}</div>` : ''}
-        ${gamesHtml}
+        ${wudaoCellHtml(p)}
+        ${gamesCellHtml(p)}
         <div class="cr-total">${fmtScore(p.total)}</div>
       </div>
     `;
-  }
-
-  let leftRowsHtml = '';
-  leftPlayers.forEach((p, idx) => {
-    if (idx === 0) {
-      leftRowsHtml += buildRowHtml(p, idx, true);
-    } else {
-      leftRowsHtml += buildRowHtml(p, idx, false);
-    }
   });
-
-  let rightRowsHtml = '';
-  rightPlayers.forEach((p, idx) => {
-    rightRowsHtml += buildRowHtml(p, idx + 5, false);
-  });
-
-  // 如果不足 12 人，右侧补空行保证高度一致
-  const emptyRightCount = Math.max(0, 7 - rightPlayers.length);
-  for (let i = 0; i < emptyRightCount; i++) {
-    rightRowsHtml += `
-      <div class="champ-row" style="opacity:.45;">
-        <div class="cr-place">-</div>
-        <div class="cr-id">—</div>
-        ${showWudao ? '<div class="cr-wudao">—</div>' : ''}
-        ${Array.from({ length: maxGames }).map(() => '<div class="cr-game empty">—</div>').join('')}
-        <div class="cr-total">—</div>
-      </div>
-    `;
-  }
 
   app.innerHTML = `
     <div class="top-bar">
       <div class="top-title gold">永劫无间 · 冠军结算</div>
       <div class="round-badge gold"><span>🏆 总冠军 CHAMPION</span></div>
       <div class="top-right">
-        <span>最终总击败 <b>${totalKills}</b></span>
+        <span>冠军最终击败 <b>${totalKills}</b></span>
         <span>吃鸡次数 <b>${totalWins}</b></span>
+        <span>赛点 <b>${fmtScore(threshold)}</b> 分</span>
       </div>
     </div>
 
     <div class="champ-stage">
       ${bgWallHtml}
       <div class="champ-bg-mask"></div>
-      <div class="champ-split">
-        <!-- 左半边：冠军(3行) + 2~5名 -->
-        <div class="champ-half left-half ${wudaoClass}">
-          <div class="half-head">
-            <div>名次</div>
-            <div style="text-align:left;padding-left:6px;">ID</div>
-            ${wudaoHead}
-            ${gameHeads}
-            <div>总分</div>
-          </div>
-          <div class="half-body">
-            ${leftRowsHtml}
-          </div>
+      <div class="champ-board ${showWudao ? 'with-wudao' : ''}">
+        <div class="champ-head">
+          <div>名次</div>
+          <div>头像</div>
+          <div class="hd-id">选手 ID</div>
+          ${showWudao ? '<div>武道</div>' : ''}
+          ${gameHeads}
+          <div class="hd-total">总积分</div>
         </div>
-
-        <!-- 右半边：6~12名 -->
-        <div class="champ-half right-half ${wudaoClass}">
-          <div class="half-head">
-            <div>名次</div>
-            <div style="text-align:left;padding-left:6px;">ID</div>
-            ${wudaoHead}
-            ${gameHeads}
-            <div>总分</div>
-          </div>
-          <div class="half-body">
-            ${rightRowsHtml}
-          </div>
+        <div class="champ-grid" style="grid-template-rows: repeat(${rowUnits}, minmax(0, 1fr));">
+          ${rowsHtml}
         </div>
       </div>
     </div>
@@ -924,7 +886,7 @@ function render(data) {
 
   const standings = data.standings || [];
   const threshold = data.threshold || 12.5;
-  const showWudao = !!(data.wudaoEnabled && data.showWudaoCol);
+  const showWudao = !!data.wudaoEnabled;
 
   const g = pickRound(data);
   if (g < 0) {
