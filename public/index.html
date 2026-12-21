@@ -387,8 +387,20 @@
 const API = 'https://match-production-529746ca.up.railway.app';
 let expandedPlayers = new Set();
 let state = null;
-let myVotes = localStorage.getItem('naraka_votes_remaining');
-myVotes = myVotes !== null ? parseInt(myVotes) : 100;
+let myVotes = 100;
+let myResetAt = null;
+
+async function refreshVoteQuota() {
+  try {
+    const res = await fetch(API + '/api/player/vote/quota');
+    const d = await res.json();
+    if (typeof d.remaining === 'number') {
+      myVotes = d.remaining;
+      myResetAt = d.resetAt || null;
+      if (state) render(state);
+    }
+  } catch (e) {}
+}
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -424,11 +436,14 @@ async function loadData() {
     const data = await res.json();
     state = data;
     render(data);
+    refreshVoteQuota();
   } catch (e) {
     document.getElementById('leaderboard').innerHTML =
       '<div style="text-align:center; color:#e11920; padding: 40px 0;">无法连接到服务器，请稍后刷新重试</div>';
   }
 }
+
+setInterval(refreshVoteQuota, 60000);
 
 function render(data) {
   document.getElementById('currentGameText').textContent = `第 ${data.currentGame + 1} 局`;
@@ -509,11 +524,11 @@ function render(data) {
           <div class="content-inner">
             <div class="game-grid">${renderGameCards(p, maxGames, threshold, champWinGame)}</div>
             <div class="vote-section">
-              <div class="vote-info">你的剩余打榜额度：<span>${myVotes}</span> 点</div>
+              <div class="vote-info">你的剩余打榜额度：<span>${myVotes}</span> 点 · <span style="color:var(--red); font-weight:800;">${myVotes >= 100 ? '每 24 小时重置 100 点' : resetText()}</span></div>
               <div class="vote-actions">
-                <button class="vote-btn" onclick="votePlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}', 10)" ${myVotes <= 0 ? 'disabled' : ''}>+10</button>
-                <button class="vote-btn" onclick="votePlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}', 50)" ${myVotes <= 0 ? 'disabled' : ''}>+50</button>
-                <button class="vote-btn" onclick="votePlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}', 100)" ${myVotes <= 0 ? 'disabled' : ''}>梭哈</button>
+                <button class="vote-btn" onclick="votePlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}', 10)" ${myVotes < 10 ? 'disabled' : ''}>+10</button>
+                <button class="vote-btn" onclick="votePlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}', 50)" ${myVotes < 50 ? 'disabled' : ''}>+50</button>
+                <button class="vote-btn" onclick="votePlayer('${escapeHtml(p.id).replace(/'/g, '&#39;')}', Math.min(myVotes, 100))" ${myVotes <= 0 ? 'disabled' : ''}>梭哈</button>
               </div>
             </div>
           </div>
@@ -593,7 +608,17 @@ function toggleExpand(headerEl) {
   }
 }
 
+function resetText() {
+  if (!myResetAt) return '每 24 小时重置 100 点';
+  const ms = myResetAt - Date.now();
+  if (ms <= 0) return '额度已重置';
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return h > 0 ? `${h} 小时 ${m} 分后重置` : `${m} 分钟后重置`;
+}
+
 async function votePlayer(id, amount) {
+  if (amount <= 0) { alert('您的额度不足！'); return; }
   if (myVotes < amount) { alert('您的额度不足！'); return; }
   try {
     const res = await fetch(API + '/api/player/vote', {
@@ -602,9 +627,14 @@ async function votePlayer(id, amount) {
       body: JSON.stringify({ id, amount })
     });
     const data = await res.json();
-    if (!res.ok) { alert(data.error || '投票失败'); return; }
+    if (!res.ok) {
+      if (typeof data.remainingVotes === 'number') { myVotes = data.remainingVotes; myResetAt = data.resetAt || myResetAt; }
+      alert(data.error || '投票失败');
+      if (state) render(state);
+      return;
+    }
     myVotes = data.remainingVotes;
-    localStorage.setItem('naraka_votes_remaining', myVotes);
+    myResetAt = data.resetAt || myResetAt;
     render(state);
   } catch (e) {
     alert('网络错误，请稍后再试');

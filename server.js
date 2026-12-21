@@ -15,7 +15,41 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+const VOTE_QUOTA = 100;
+const VOTE_WINDOW_MS = 24 * 60 * 60 * 1000;
+const VOTE_FILE = path.join(DATA_DIR, 'vote_quota.json');
+
+// IP -> { used: 已用点数, since: 本轮窗口开始时间戳 }
 let ipVotes = {};
+try {
+  if (fs.existsSync(VOTE_FILE)) ipVotes = JSON.parse(fs.readFileSync(VOTE_FILE, 'utf8')) || {};
+} catch (e) { ipVotes = {}; }
+
+function saveVotes() {
+  try { fs.writeFileSync(VOTE_FILE, JSON.stringify(ipVotes)); } catch (e) {}
+}
+
+// 取某 IP 当前窗口额度，窗口过期则自动重置
+function getQuota(ip) {
+  const rec = ipVotes[ip];
+  if (!rec) return { used: 0, remaining: VOTE_QUOTA, resetAt: null };
+  if (Date.now() - rec.since >= VOTE_WINDOW_MS) {
+    delete ipVotes[ip];
+    saveVotes();
+    return { used: 0, remaining: VOTE_QUOTA, resetAt: null };
+  }
+  return {
+    used: rec.used,
+    remaining: Math.max(0, VOTE_QUOTA - rec.used),
+    resetAt: rec.since + VOTE_WINDOW_MS
+  };
+}
+
+function clientIpOf(req) {
+  let ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
+  if (String(ip).includes(',')) ip = String(ip).split(',')[0].trim();
+  return String(ip);
+}
 
 function getAssetFiles(dir) {
   const fullPath = path.join(__dirname, 'public', dir);
@@ -28,7 +62,7 @@ function getAssetFiles(dir) {
 }
 
 const MAX_PLAYERS = 16;
-const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'hidden'];
+const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'hero-wall-board', 'hidden'];
 const DEFAULT_THRESHOLD = 12.5;
 
 function defaultPlayer(i) {
@@ -319,6 +353,7 @@ app.post('/api/display/mode', (req, res) => {
 app.post('/api/reset', (req, res) => {
   state = defaultData();
   ipVotes = {};
+  saveVotes();
   saveData();
   broadcast();
   res.json({ ok: true });
@@ -341,21 +376,39 @@ app.post('/api/game/current', (req, res) => {
   res.json({ ok: true });
 });
 
+app.get('/api/player/vote/quota', (req, res) => {
+  const q = getQuota(clientIpOf(req));
+  res.json({ quota: VOTE_QUOTA, remaining: q.remaining, resetAt: q.resetAt, windowHours: 24 });
+});
+
 app.post('/api/player/vote', (req, res) => {
   const { id, amount } = req.body || {};
   if (!id || !amount || amount <= 0) return res.status(400).json({ error: '无效的投票' });
-  if (amount > 100) return res.status(400).json({ error: '单次最多投 100' });
-  let clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
-  if (clientIp.includes(',')) clientIp = clientIp.split(',')[0].trim();
-  const currentIpVotes = ipVotes[clientIp] || 0;
-  if (currentIpVotes + amount > 100) return res.status(403).json({ error: '您的 100 点额度已用完' });
+  if (amount > VOTE_QUOTA) return res.status(400).json({ error: `单次最多投 ${VOTE_QUOTA}` });
+  const clientIp = clientIpOf(req);
+  const quota = getQuota(clientIp);
+  if (quota.remaining < amount) {
+    return res.status(403).json({
+      error: `额度不足，24 小时内剩余 ${quota.remaining} 点`,
+      remainingVotes: quota.remaining,
+      resetAt: quota.resetAt
+    });
+  }
   const idx = state.players.findIndex(p => p.id === id);
   if (idx < 0) return res.status(404).json({ error: '未找到该选手' });
-  ipVotes[clientIp] = currentIpVotes + amount;
+
+  const rec = ipVotes[clientIp] || (ipVotes[clientIp] = { used: 0, since: Date.now() });
+  rec.used += amount;
+  saveVotes();
+
   state.players[idx].votes = (state.players[idx].votes || 0) + amount;
   saveData();
   broadcast();
-  res.json({ ok: true, remainingVotes: 100 - ipVotes[clientIp] });
+  res.json({
+    ok: true,
+    remainingVotes: Math.max(0, VOTE_QUOTA - rec.used),
+    resetAt: rec.since + VOTE_WINDOW_MS
+  });
 });
 
 app.listen(PORT, () => { console.log(`✅ 服务已启动: http://localhost:${PORT}`); });
