@@ -28,7 +28,7 @@ function getAssetFiles(dir) {
 }
 
 const MAX_PLAYERS = 16;
-const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'champion', 'hidden'];
+const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'hidden'];
 const DEFAULT_THRESHOLD = 12.5;
 
 function defaultPlayer(i) {
@@ -68,7 +68,7 @@ function defaultData() {
 }
 
 function normalizeSummaryGame(val) {
-  if (val === 'hidden' || val === 'auto' || val === 'champion') return val;
+  if (val === 'hidden' || val === 'auto' || val === 'champion' || val === 'standings') return val;
   const n = parseInt(val, 10);
   if (!isNaN(n) && n >= 0 && n < 5) return n;
   return 'auto';

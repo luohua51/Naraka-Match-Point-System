@@ -212,87 +212,6 @@
     display: flex; align-items: center; gap: 8px;
   }
   .mini-total { text-align: right; font-family: 'RussoOne', sans-serif; font-size: 30px; color: var(--red); }
-
-  /* ===== 冠军展示页 ===== */
-  .champ-view { height: 100%; display: flex; flex-direction: column; gap: 18px; }
-  .champ-hero-card {
-    position: relative; flex: 1; min-height: 0;
-    border-radius: 16px; overflow: hidden;
-    border: 2px solid rgba(217,154,0,.55);
-    box-shadow: 0 18px 40px rgba(18,22,30,.18);
-    background: #0d1016;
-  }
-  .champ-poster {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; object-position: center top; opacity: .97;
-  }
-  .champ-mask {
-    position: absolute; inset: 0;
-    background:
-      linear-gradient(90deg, rgba(8,10,14,.92) 0%, rgba(8,10,14,.64) 36%, rgba(8,10,14,.16) 66%, transparent 100%),
-      linear-gradient(0deg, rgba(8,10,14,.88) 0%, transparent 44%);
-  }
-  .champ-info {
-    position: relative; z-index: 2; height: 100%;
-    padding: 28px 34px; color: #fff;
-    display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .champ-badge {
-    align-self: flex-start;
-    font-size: 15px; font-weight: 900; letter-spacing: .12em; color: #151820;
-    background: linear-gradient(135deg, #ffe9a8, #d99a00);
-    padding: 8px 16px; border-radius: 999px;
-    box-shadow: 0 8px 20px rgba(217,154,0,.35);
-  }
-  .champ-name {
-    font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
-    font-size: 72px; line-height: 1; font-weight: 900;
-    text-shadow: 0 8px 28px rgba(0,0,0,.45);
-  }
-  .champ-sub { margin-top: 14px; font-size: 17px; font-weight: 800; color: #f2e4c4; }
-  .champ-nums { display: flex; align-items: flex-end; gap: 48px; }
-  .champ-nums .cn-item { display: flex; flex-direction: column; gap: 4px; }
-  .champ-nums span { font-size: 14px; font-weight: 800; color: rgba(255,255,255,.72); letter-spacing: .04em; }
-  .champ-nums strong { font-family: 'RussoOne', sans-serif; font-size: 46px; line-height: 1; color: #ffd76b; }
-  .champ-nums b { font-family: 'RussoOne', sans-serif; font-size: 46px; line-height: 1; color: #fff; }
-
-  .champ-games { flex: 0 0 166px; display: flex; flex-direction: column; gap: 10px; }
-  .cg-title { font-size: 15px; font-weight: 900; color: var(--sub); letter-spacing: .1em; }
-  .cg-list { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 14px; min-height: 0; }
-  .cg-chip {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-    border-radius: 12px; background: var(--glass); border: 1px solid var(--line);
-    box-shadow: 0 8px 20px rgba(18,22,30,.08); padding: 8px;
-  }
-  .cg-chip.win {
-    border-color: rgba(217,154,0,.75);
-    background: linear-gradient(160deg, #fffbe9, #ffffff);
-    box-shadow: 0 10px 24px rgba(217,154,0,.18);
-  }
-  .cg-chip.empty { opacity: .55; border-style: dashed; }
-  .cg-round { font-size: 13px; font-weight: 800; color: var(--sub); }
-  .cg-hero {
-    width: 58px; height: 58px; border-radius: 8px; overflow: hidden;
-    background: #e9edf2; display: flex; align-items: center; justify-content: center;
-    font-weight: 900; color: var(--red);
-  }
-  .cg-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-  .cg-result { font-size: 15px; font-weight: 900; color: var(--ink); }
-  .cg-chip.win .cg-result { color: #b57a00; }
-  .cg-score { font-family: 'RussoOne', sans-serif; font-size: 17px; color: var(--red); }
-
-  .champ-highlights { flex: 0 0 126px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
-  .hi-tile {
-    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px;
-    padding: 0 22px; border-radius: 12px;
-    background: var(--glass); border: 1px solid var(--line);
-    box-shadow: 0 8px 20px rgba(18,22,30,.08);
-  }
-  .hi-tile span { font-size: 14px; font-weight: 800; color: var(--sub); letter-spacing: .04em; }
-  .hi-tile b { font-family: 'RussoOne', sans-serif; font-size: 40px; line-height: 1; color: var(--ink); }
-  .hi-tile b.gold { color: #b57a00; }
-  .stage-right { display: flex; align-items: center; gap: 24px; font-size: 15px; font-weight: 800; color: var(--sub); }
-  .stage-right b { font-family: 'RussoOne', sans-serif; font-size: 19px; color: var(--red); }
   .hw-card {
     position: relative; border-radius: 12px;
     background: linear-gradient(145deg, var(--glass), var(--glass-2));
@@ -514,11 +433,6 @@ function heroUrl(name) {
   const s = String(name);
   return `/heroes/${encodeURIComponent(s.includes('.') ? s : s + '.webp')}`;
 }
-function posterUrl(name) {
-  if (!name) return '';
-  const s = String(name);
-  return `/posters/${encodeURIComponent(s.includes('.') ? s : s + '.webp')}`;
-}
 
 function calcRankPoints(rank) {
   if (!rank) return 0;
@@ -556,7 +470,11 @@ function ensureShell() {
     <div class="stage-header">
       <div class="stage-title" id="stageTitle">永劫无间 · 英雄墙</div>
       <div class="stage-game"><span id="stageGame">第 1 局</span></div>
-      <div class="stage-right" id="stageRight"></div>
+      <div class="stage-progress">
+        <span>已选英雄</span>
+        <span class="progress-num" id="progressNum">0/0</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
     </div>
     <div class="stage-body" id="stageBody">
       <div class="wall-pane" id="wallPane"></div>
@@ -586,33 +504,15 @@ function handleData(data) {
   const selectedCount = players.filter(p => p.heroes && p.heroes[data.currentGame]).length;
   const total = players.length;
   const isBoard = mode === 'scoreboard';
-  const isChamp = mode === 'champion';
 
-  document.getElementById('stageTitle').textContent = isBoard
-    ? '永劫无间 · 总积分榜'
-    : (isChamp ? '永劫无间 · 冠军结算' : '永劫无间 · 英雄墙');
+  document.getElementById('stageTitle').textContent = isBoard ? '永劫无间 · 总积分榜' : '永劫无间 · 英雄墙';
   document.getElementById('stageGame').textContent = `第 ${(data.currentGame || 0) + 1} 局`;
+  document.getElementById('progressNum').textContent = `${selectedCount}/${total}`;
+  document.getElementById('progressFill').style.width = (total ? (selectedCount / total * 100) : 0) + '%';
   document.getElementById('stageBody').classList.toggle('board-open', isBoard);
 
-  const right = document.getElementById('stageRight');
-  if (isChamp) {
-    const ch = (data.standings || []).find(p => p.isChampion) || (data.standings || [])[0];
-    const gs = (ch && ch.games) || [];
-    const tk = gs.reduce((s, g) => s + (Number(g.kills) || 0), 0);
-    const wins = gs.filter(g => Number(g.rank) === 1).length;
-    right.innerHTML = `<span>冠军最终击败 <b>${tk}</b></span><span>吃鸡次数 <b>${wins}</b></span><span>赛点 <b>${fmtScore(data.threshold)}</b> 分</span>`;
-  } else {
-    right.innerHTML = `
-      <div class="stage-progress">
-        <span>已选英雄</span>
-        <span class="progress-num">${selectedCount}/${total}</span>
-        <div class="progress-track"><div class="progress-fill" style="width:${total ? (selectedCount / total * 100) : 0}%"></div></div>
-      </div>`;
-  }
-
-  if (isChamp) renderChampion(data);
-  else renderHeroWall(data);
-  renderMiniBoard(data, isChamp ? '最终总积分榜' : '总积分榜', isChamp);
+  renderHeroWall(data);
+  renderMiniBoard(data);
   renderScoreboard(data);
 }
 
@@ -624,7 +524,7 @@ function avatarHtmlOf(p) {
 }
 
 /* 右侧积分榜缩略：名次 / 头像 / ID / 总积分 */
-function renderMiniBoard(data, titleText = '总积分榜', finalMode = false) {
+function renderMiniBoard(data) {
   const box = document.getElementById('miniBoard');
   if (!box) return;
   const standings = data.standings || [];
@@ -646,85 +546,10 @@ function renderMiniBoard(data, titleText = '总积分榜', finalMode = false) {
   box.innerHTML = `
     <div class="mini-board">
       <div class="mini-head">
-        <div class="mini-title">${escapeHtml(titleText)}</div>
-        <div class="mini-sub">${finalMode ? 'FINAL STANDINGS' : 'STANDINGS'}</div>
+        <div class="mini-title">总积分榜</div>
+        <div class="mini-sub">STANDINGS</div>
       </div>
       <div class="mini-body">${rows}</div>
-    </div>
-  `;
-}
-
-/* 冠军展示页（左区） */
-function renderChampion(data) {
-  const wall = document.getElementById('wallPane');
-  if (!wall) return;
-  const standings = data.standings || [];
-  const champ = standings.find(p => p.isChampion) || standings[0];
-  if (!champ) {
-    wall.innerHTML = '<div class="empty-state">等待冠军产生…</div>';
-    return;
-  }
-  const maxGames = data.maxGames || 5;
-  const games = champ.games || [];
-  const played = games.filter(g => g && (g.hero || g.rank));
-  const lastGame = played[played.length - 1] || {};
-  const champHero = lastGame.hero || champ.hero || '';
-
-  const totalKills = games.reduce((s, g) => s + (Number(g.kills) || 0), 0);
-  const wins = games.filter(g => Number(g.rank) === 1).length;
-  const bestKills = Math.max(0, ...games.map(g => Number(g.kills) || 0));
-  const bestScore = Math.max(0, ...games.map(g => Number(g.gameTotal) || 0));
-  let mvp = 0;
-  for (let g = 0; g < maxGames; g++) {
-    const mine = Number(games[g] && games[g].gameTotal) || 0;
-    if (mine <= 0) continue;
-    const max = Math.max(...standings.map(s => Number(s.games && s.games[g] && s.games[g].gameTotal) || 0));
-    if (mine >= max) mvp++;
-  }
-  const champGameIdx = games.reduce((acc, g, i) => (g && (g.hero || g.rank) ? i : acc), -1);
-
-  let chips = '';
-  for (let g = 0; g < maxGames; g++) {
-    const gm = games[g] || {};
-    const has = gm.hero || gm.rank;
-    const won = Number(gm.rank) === 1;
-    chips += `
-      <div class="cg-chip ${has ? '' : 'empty'} ${won ? 'win' : ''}">
-        <div class="cg-round">第${g + 1}局</div>
-        <div class="cg-hero">${gm.hero ? `<img src="${heroUrl(gm.hero)}" onerror="this.style.visibility='hidden'">` : '<span>—</span>'}</div>
-        <div class="cg-result">${has ? (won ? '吃鸡' : (gm.rank ? '#' + gm.rank : '—')) : '未进行'}</div>
-        <div class="cg-score">${has ? '+' + fmtScore(gm.gameTotal) : '—'}</div>
-      </div>`;
-  }
-
-  wall.innerHTML = `
-    <div class="champ-view">
-      <div class="champ-hero-card">
-        ${champHero ? `<img class="champ-poster" src="${posterUrl(champHero)}" onerror="this.style.display='none'">` : ''}
-        <div class="champ-mask"></div>
-        <div class="champ-info">
-          <div class="champ-badge">🏆 总冠军 CHAMPION</div>
-          <div>
-            <div class="champ-name">${escapeHtml(champ.id)}</div>
-            <div class="champ-sub">夺冠局：第 ${champGameIdx >= 0 ? champGameIdx + 1 : '-'} 局 · 夺冠英雄：${champHero ? escapeHtml(stripExt(champHero)) : '-'}</div>
-          </div>
-          <div class="champ-nums">
-            <div class="cn-item"><span>最终总积分</span><strong>${fmtScore(champ.total)}</strong></div>
-            <div class="cn-item"><span>总击败</span><b>${totalKills}</b></div>
-            <div class="cn-item"><span>吃鸡次数</span><b>${wins}</b></div>
-          </div>
-        </div>
-      </div>
-      <div class="champ-games">
-        <div class="cg-title">冠军全程英雄战绩</div>
-        <div class="cg-list">${chips}</div>
-      </div>
-      <div class="champ-highlights">
-        <div class="hi-tile"><span>单局最高击杀</span><b>${bestKills}</b></div>
-        <div class="hi-tile"><span>单局最高分</span><b class="gold">+${fmtScore(bestScore)}</b></div>
-        <div class="hi-tile"><span>总击杀数</span><b>${totalKills}</b></div>
-        <div class="hi-tile"><span>MVP 次数</span><b class="gold">${mvp}</b></div>
-      </div>
     </div>
   `;
 }
