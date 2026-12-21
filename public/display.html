@@ -81,12 +81,12 @@
   /* ===== 主区域：左英雄墙 + 右侧积分榜（可向左展开） ===== */
   .stage-body { position: relative; flex: 1; min-height: 0; }
   .wall-pane {
-    position: absolute; left: 0; top: 0; bottom: 0; right: 456px;
+    position: absolute; left: 8px; top: 0; bottom: 0; width: 1254px;
     transition: opacity .35s ease;
   }
   .stage-body.board-open .wall-pane { opacity: 0; pointer-events: none; }
   .board-pane {
-    position: absolute; right: 0; top: 0; bottom: 0; width: 440px;
+    position: absolute; right: 0; top: 0; bottom: 0; width: 540px;
     transition: width .55s cubic-bezier(.4,0,.2,1);
   }
   .stage-body.board-open .board-pane { width: 100%; }
@@ -114,11 +114,11 @@
   .hw-wide-left {
     flex: 1; min-width: 0;
     padding: 0 10px 0 6px;
-    display: flex; align-items: center; gap: 14px;
+    display: flex; align-items: center; gap: 12px;
   }
   .hw-wide-rank {
-    flex: 0 0 60px; text-align: center;
-    font-family: 'RussoOne', sans-serif; font-size: 32px; font-weight: 900;
+    flex: 0 0 56px; text-align: center;
+    font-family: 'RussoOne', sans-serif; font-size: 30px; font-weight: 900;
     color: var(--sub); line-height: 1;
   }
   .hw-wide-rank.p1 { color: #d99a00; }
@@ -137,20 +137,20 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .hw-wide-meta .votes { color: #e06a00; }
-  .hw-wide-stats { display: flex; align-items: baseline; gap: 16px; font-size: 14px; font-weight: 700; color: var(--sub); }
+  .hw-wide-stats { display: flex; align-items: baseline; gap: 18px; font-size: 13px; font-weight: 700; color: var(--sub); }
   .hw-wide-stats span { white-space: nowrap; }
   .hw-wide-stats b {
     font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
-    font-size: 18px; color: var(--ink); margin-left: 5px;
+    font-size: 17px; color: var(--ink); margin-left: 4px;
   }
   .hw-wide-stats b.score-now { color: var(--red); }
   .hw-wide-total {
-    flex: 0 0 122px;
+    flex: 0 0 118px;
     display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px;
     padding-right: 4px;
   }
   .hw-wide-total span { font-size: 14px; font-weight: 800; color: var(--sub); }
-  .hw-wide-total strong { font-family: 'RussoOne', sans-serif; font-size: 38px; color: var(--red); line-height: 1; }
+  .hw-wide-total strong { font-family: 'RussoOne', sans-serif; font-size: 36px; color: var(--red); line-height: 1; }
   .hw-wide-portrait {
     position: absolute; right: 0; top: -58px; bottom: 0;
     width: 176px; overflow: hidden;
