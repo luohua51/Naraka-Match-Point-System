@@ -834,7 +834,6 @@ function setHiddenMode(on) {
   document.body.classList.toggle('hidden-mode', !!on);
 }
 
-/* ====== 广告轮播 ====== */
 function applyAdList(list) {
   const normalized = (list || []).filter(Boolean);
   const same = normalized.length === adImages.length &&
@@ -932,13 +931,12 @@ function buildAdHtml() {
   `;
 }
 
-/* ====== 冠军结算页 ====== */
 function renderChampion(data) {
   const app = document.getElementById('app');
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
   const threshold = data.threshold || 12.5;
-  const showWudao = !!data.showWudaoCol;
+  const showWudao = !!(data.wudaoEnabled && data.showWudaoCol);
 
   const champ = standings.find(p => p.isChampion);
   if (!champ) {
@@ -1151,7 +1149,7 @@ function render(data) {
 
   const standings = data.standings || [];
   const threshold = data.threshold || 12.5;
-  const showWudao = !!data.showWudaoCol;
+  const showWudao = !!(data.wudaoEnabled && data.showWudaoCol);
 
   const g = pickRound(data);
   if (g < 0) {

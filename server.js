@@ -272,7 +272,13 @@ app.post('/api/update', (req, res) => {
   if (ns.displayMode !== undefined && DISPLAY_MODES.includes(ns.displayMode)) state.displayMode = ns.displayMode;
   if (typeof ns.liveBoardVisible === 'boolean') state.liveBoardVisible = ns.liveBoardVisible;
   if (typeof ns.cardVisible === 'boolean') state.cardVisible = ns.cardVisible;
-  if (typeof ns.wudaoEnabled === 'boolean') state.wudaoEnabled = ns.wudaoEnabled;
+  if (typeof ns.wudaoEnabled === 'boolean') {
+    state.wudaoEnabled = ns.wudaoEnabled;
+    if (!state.wudaoEnabled) {
+      state.showWudaoCol = false;
+      state.wudaoMatchVisible = false;
+    }
+  }
   if (typeof ns.showWudaoCol === 'boolean') state.showWudaoCol = ns.showWudaoCol;
   if (typeof ns.wudaoMatchVisible === 'boolean') state.wudaoMatchVisible = ns.wudaoMatchVisible;
   if (typeof ns.wudaoPlayerA === 'string') state.wudaoPlayerA = ns.wudaoPlayerA;
@@ -296,9 +302,15 @@ app.post('/api/display/mode', (req, res) => {
   if (typeof cardVisible === 'boolean') state.cardVisible = cardVisible;
   if (cardPlayerId !== undefined) state.cardPlayerId = cardPlayerId;
   if (summaryGame !== undefined) state.summaryGame = normalizeSummaryGame(summaryGame);
-  if (typeof wudaoEnabled === 'boolean') state.wudaoEnabled = wudaoEnabled;
-  if (typeof showWudaoCol === 'boolean') state.showWudaoCol = showWudaoCol;
-  if (typeof wudaoMatchVisible === 'boolean') state.wudaoMatchVisible = wudaoMatchVisible;
+  if (typeof wudaoEnabled === 'boolean') {
+    state.wudaoEnabled = wudaoEnabled;
+    if (!wudaoEnabled) {
+      state.showWudaoCol = false;
+      state.wudaoMatchVisible = false;
+    }
+  }
+  if (typeof showWudaoCol === 'boolean') state.showWudaoCol = state.wudaoEnabled ? showWudaoCol : false;
+  if (typeof wudaoMatchVisible === 'boolean') state.wudaoMatchVisible = state.wudaoEnabled ? wudaoMatchVisible : false;
   if (typeof wudaoPlayerA === 'string') state.wudaoPlayerA = wudaoPlayerA;
   if (typeof wudaoPlayerB === 'string') state.wudaoPlayerB = wudaoPlayerB;
 

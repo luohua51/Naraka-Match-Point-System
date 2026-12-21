@@ -227,8 +227,8 @@
   .wudao-duel-card {
     position: fixed;
     top: 50%;
-    transform: translateY(-50%) translateX(var(--tx, 0));
-    width: 236px;
+    transform: translateY(-50%);
+    width: 240px;
     padding: 10px 16px 10px 12px;
     display: none;
     align-items: center;
@@ -243,12 +243,11 @@
   }
   .wudao-duel-card.show { display: flex; animation: duelIn .35s ease-out; }
   @keyframes duelIn {
-    from { opacity: 0; transform: translateY(-50%) translateX(calc(var(--tx, 0) - 16px)); }
-    to { opacity: 1; transform: translateY(-50%) translateX(var(--tx, 0)); }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   .wudao-duel-card.left {
     left: 24px;
-    --tx: 0px;
     border-left: 5px solid var(--red);
   }
   .wudao-duel-card.right {
@@ -325,7 +324,6 @@
   </div>
 </div>
 
-<!-- 武道对决左卡 -->
 <div class="wudao-duel-card left" id="wudaoLeftCard">
   <div class="duel-avatar" id="wudaoLeftAvatar">?</div>
   <div class="duel-info">
@@ -334,7 +332,6 @@
   </div>
 </div>
 
-<!-- 武道对决右卡 -->
 <div class="wudao-duel-card right" id="wudaoRightCard">
   <div class="duel-avatar" id="wudaoRightAvatar">?</div>
   <div class="duel-info">
@@ -387,19 +384,18 @@ evtSource.onmessage = e => {
 };
 evtSource.onerror = () => console.warn('SSE 断开，自动重连…');
 
-function renderDuelSide(elCard, elAvatar, elName, playerId, playersList) {
+function renderDuelSide(elAvatar, elName, playerId, playersList) {
   const p = playersList.find(x => x.id === playerId);
-  const avatarEl = elAvatar;
   if (!p) {
-    avatarEl.textContent = '?';
+    elAvatar.textContent = '?';
     elName.innerHTML = '<span class="duel-idle">待选择</span>';
     return;
   }
   const initial = escapeHtml(String(p.id || '?').charAt(0));
   if (p.avatar) {
-    avatarEl.innerHTML = `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`;
+    elAvatar.innerHTML = `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`;
   } else {
-    avatarEl.textContent = initial;
+    elAvatar.textContent = initial;
   }
   elName.textContent = p.id;
 }
@@ -410,16 +406,16 @@ function render(data) {
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
   const threshold = data.threshold || 12.5;
-  const showWudao = !!data.showWudaoCol;
+  const wudaoOn = !!data.wudaoEnabled;
+  const showWudao = wudaoOn && !!data.showWudaoCol;
 
-  const duelVisible = !!data.wudaoMatchVisible;
+  const duelVisible = wudaoOn && !!data.wudaoMatchVisible;
   const liveVisible = !duelVisible && data.liveBoardVisible !== false;
   const cardVisible = !duelVisible && data.cardVisible !== false && !!data.cardPlayerId;
 
   document.getElementById('liveBoard').classList.toggle('show', liveVisible);
   document.getElementById('directorCard').classList.toggle('show', cardVisible);
 
-  // 武道对决卡片显隐与内容
   const leftCard = document.getElementById('wudaoLeftCard');
   const rightCard = document.getElementById('wudaoRightCard');
   leftCard.classList.toggle('show', duelVisible);
@@ -427,20 +423,17 @@ function render(data) {
 
   if (duelVisible) {
     renderDuelSide(
-      leftCard,
       document.getElementById('wudaoLeftAvatar'),
       document.getElementById('wudaoLeftName'),
       data.wudaoPlayerA,
       players.length ? players : standings
     );
     renderDuelSide(
-      rightCard,
       document.getElementById('wudaoRightAvatar'),
       document.getElementById('wudaoRightName'),
       data.wudaoPlayerB,
       players.length ? players : standings
     );
-    // 武道对决显示时，不走下面常规叠加层渲染
     return;
   }
 
@@ -480,7 +473,7 @@ function render(data) {
         <div class="lb-rank ${placeCls}">${place}</div>
         <div class="lb-name" title="${safeId}">
           <span class="lb-name-text">${safeId}</span>
-          ${showWudao && wudao > 0 ? `<span class="lb-mp-tag wudao">武${wudao}</span>` : ''}
+          ${showWudao && wudao > 0 ? `<span class="lb-mp-tag wudao">武+${wudao}</span>` : ''}
           ${isChamp ? '<span class="lb-mp-tag champ">冠</span>' : (isMP ? '<span class="lb-mp-tag">赛</span>' : '')}
         </div>
         <div class="lb-hero ${isDead ? 'dead' : 'alive'}">${iconHtml}</div>

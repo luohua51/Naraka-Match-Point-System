@@ -219,7 +219,7 @@
   }
   .scoreboard.has-wudao .sb-head,
   .scoreboard.has-wudao .sb-row {
-    grid-template-columns: 76px 84px 72px 1fr repeat(5, 120px) 160px;
+    grid-template-columns: 76px 84px 72px 1fr repeat(5, 116px) 156px;
   }
   .sb-head {
     padding: 14px 12px;
@@ -239,9 +239,9 @@
   .sb-row .place.p3 { color: #b86b35; }
   .sb-wudao {
     font-family: 'RussoOne', sans-serif;
-    font-size: 18px; color: var(--sub); text-align: center;
+    font-size: 19px; color: var(--sub); text-align: center;
   }
-  .sb-wudao.has { color: #d99a00; font-weight: 700; }
+  .sb-wudao.has { color: #9a6b00; font-weight: 800; }
   .sb-avatar {
     width: 44px; height: 44px; border-radius: 50%; margin: 0 auto;
     overflow: hidden; border: 1.5px solid rgba(20,24,32,.15); background: #e9edf2;
@@ -374,7 +374,7 @@ function renderHeroWall(data) {
   const g = data.currentGame;
   const maxGames = data.maxGames || 5;
   const threshold = data.threshold || 12.5;
-  const showWudao = !!data.showWudaoCol;
+  const showWudao = !!(data.wudaoEnabled && data.showWudaoCol);
 
   let maxVotes = 0;
   standings.forEach(p => { if (p.votes > maxVotes) maxVotes = p.votes; });
@@ -404,7 +404,7 @@ function renderHeroWall(data) {
         const kills = p.kills?.[g] || 0;
         const rank = p.ranks?.[g];
         const gameScore = calcGameScore(kills, rank);
-        let total = p.wudaoScore || 0;
+        let total = data.wudaoEnabled ? (p.wudaoScore || 0) : 0;
         for (let i = 0; i < maxGames; i++) total += calcGameScore(p.kills?.[i] || 0, p.ranks?.[i]);
         return { ...p, hero, kills, rank, gameScore, total, place: '' };
       });
@@ -437,7 +437,7 @@ function renderHeroWall(data) {
             <div class="hw-rank-row">
               ${place ? `<span class="hw-place ${placeCls}">#${place}</span>` : ''}
               <div class="hw-name">${safeId}</div>
-              ${showWudao && wudao > 0 ? `<span class="hw-mp-tag wudao">武道+${wudao}</span>` : ''}
+              ${showWudao && wudao > 0 ? `<span class="hw-mp-tag wudao">武+${wudao}</span>` : ''}
               ${isChamp ? `<span class="hw-mp-tag champ">冠军</span>` : (isMP ? `<span class="hw-mp-tag">赛点</span>` : '')}
             </div>
             ${tier ? `<div class="hw-tier">${tier}</div>` : ''}
@@ -469,9 +469,9 @@ function renderScoreboard(data) {
   const standings = data.standings || [];
   const maxGames = data.maxGames || 5;
   const threshold = data.threshold || 12.5;
-  const showWudao = !!data.showWudaoCol;
+  const showWudao = !!(data.wudaoEnabled && data.showWudaoCol);
 
-  let headHtml = `<div class="sb-head"><div>名次</div>${showWudao ? '<div>武道</div>' : ''}<div>头像</div><div class="name-head">选手</div>`;
+  let headHtml = `<div class="sb-head"><div>名次</div>${showWudao ? '<div>武道对决</div>' : ''}<div>头像</div><div class="name-head">选手</div>`;
   for (let g = 0; g < maxGames; g++) headHtml += `<div>第${g + 1}局</div>`;
   headHtml += '<div>总积分</div></div>';
 
@@ -494,7 +494,7 @@ function renderScoreboard(data) {
     bodyHtml += `<div class="sb-row ${isChamp ? 'champion' : ''}">`;
     bodyHtml += `<div class="place ${placeCls}">${place}</div>`;
     if (showWudao) {
-      bodyHtml += `<div class="sb-wudao ${wudao > 0 ? 'has' : ''}">${wudao > 0 ? '+' + wudao : '—'}</div>`;
+      bodyHtml += `<div class="sb-wudao ${wudao > 0 ? 'has' : ''}">${wudao > 0 ? '+' + wudao : '0'}</div>`;
     }
     bodyHtml += `<div><div class="sb-avatar">${avatarHtml}</div></div>`;
     bodyHtml += `<div class="name-cell">${safeId}${showWudao && wudao > 0 ? `<span class="wudao-name-tag">武道+${wudao}</span>` : ''}${isChamp ? '<span class="champ-tag">冠军</span>' : (isMP ? '<span class="mp-name-tag">赛点</span>' : '')}</div>`;
