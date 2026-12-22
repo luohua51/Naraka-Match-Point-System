@@ -392,13 +392,13 @@
     padding: 3px 10px; border-radius: 5px;
   }
   .radar-body { flex: 1; min-height: 0; display: flex; align-items: center; gap: 20px; }
-  .radar-svg { width: 250px; height: 250px; flex: none; }
+  .radar-svg { width: 250px; height: 250px; flex: none; overflow: visible; }
   .radar-ring { fill: none; stroke: rgba(20,24,32,.10); stroke-width: 1; }
   .radar-axis { stroke: rgba(20,24,32,.10); stroke-width: 1; }
   .radar-shape { fill: rgba(225,25,32,.20); stroke: var(--red); stroke-width: 2.5; stroke-linejoin: round; }
   .radar-dot { fill: var(--red); }
   .radar-label {
-    font-size: 13px; font-weight: 800; fill: var(--sub);
+    font-size: 12px; font-weight: 800; fill: var(--sub);
     font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
   }
   .radar-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
@@ -1361,14 +1361,15 @@ function render(data) {
   /* 五维能力图（本局战神） */
   const maxKillsAll = Math.max(1, ...rows.map(r => r.gameKills));
   const maxVotesAll = Math.max(1, ...rows.map(r => r.votes || 0));
+  const maxTotalAll = Math.max(0.1, ...rows.map(r => r.totalAfter));
   const playerCount = Math.max(2, rows.length);
-  const rankRatio = mvp.gameRank ? (playerCount - mvp.gameRank) / (playerCount - 1) : 0;
+  const rankNow = mvp.gameRank || playerCount;
   const dims = [
     { k: '击杀', ratio: Math.min(1, mvp.gameKills / maxKillsAll), text: mvp.gameKills + ' 杀' },
     { k: '得分', ratio: Math.min(1, mvp.gameTotal / Math.max(0.1, maxGameScore)), text: '+' + fmtScore(mvp.gameTotal) },
-    { k: '排名', ratio: Math.max(0, rankRatio), text: mvp.gameRank ? '#' + mvp.gameRank : '—' },
+    { k: '当前名次', ratio: (playerCount - rankNow + 1) / playerCount, text: rankNow + '/' + playerCount },
     { k: '人气', ratio: Math.min(1, (mvp.votes || 0) / maxVotesAll), text: (mvp.votes || 0) + ' 点' },
-    { k: '生存', ratio: mvp.gameDead ? 0.25 : 1, text: mvp.gameDead ? '已阵亡' : '存活' }
+    { k: '总积分', ratio: Math.min(1, mvp.totalAfter / maxTotalAll), text: fmtScore(mvp.totalAfter) }
   ];
 
   const RC = 160, RR = 112;
@@ -1389,7 +1390,7 @@ function render(data) {
     return `<circle class="radar-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/>`;
   }).join('');
   const radarLabels = dims.map((d, i) => {
-    const [x, y] = rPoint(i, 1, RR + 24);
+    const [x, y] = rPoint(i, 1, RR + 14);
     const anchor = Math.abs(x - RC) < 8 ? 'middle' : (x > RC ? 'start' : 'end');
     return `<text class="radar-label" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${anchor}">${d.k}</text>`;
   }).join('');
