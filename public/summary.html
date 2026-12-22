@@ -79,20 +79,28 @@
   .top-right b { color: var(--red); font-family: 'RussoOne', sans-serif; font-size: 20px; }
 
   /* ===== 常规本局战报（保持原样） ===== */
-  /* ===== 常规本局战报：左（MVP+前五）/ 右（广告+高光） ===== */
+  /* ===== 常规本局战报：上排 MVP(1280:808) + 前五 + 广告，下排高光长条 ===== */
   .report-body {
     flex: 1; min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
-    gap: 18px;
+    grid-template-rows: 600px minmax(0, 1fr);
+    gap: 16px;
     padding: 16px 0 14px;
   }
-  .report-left {
-    display: flex; flex-direction: column; gap: 16px;
-    min-width: 0; min-height: 0;
+  .report-row1 {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 338px;
+    gap: 18px;
+    min-height: 0;
   }
-  .report-right {
-    display: flex; flex-direction: column; gap: 16px;
+  .report-row1 .ad-slot { width: 100%; height: 100%; aspect-ratio: auto; }
+  .report-row1 .top5-panel {
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .report-row2 {
+    display: grid;
+    grid-template-columns: 950px minmax(0, 1fr);
+    gap: 18px;
     min-height: 0;
   }
   .mvp-card {
@@ -101,7 +109,9 @@
     border: 1px solid rgba(225,25,32,.26);
     background: #e8ecf2;
     box-shadow: 0 18px 42px rgba(18,22,30,.14);
-    display: flex; min-height: 0; flex: 1;
+    display: flex; min-height: 0;
+    height: 100%; width: auto;
+    aspect-ratio: 1280 / 808;
   }
   .mvp-bg {
     position: absolute; inset: 0;
@@ -302,51 +312,107 @@
   }
   .mini-title::before { content: ''; width: 4px; height: 14px; background: var(--red); }
   .top5-panel { flex-shrink: 0; }
-  .top5-list { display: flex; flex-direction: column; gap: 8px; }
+  .top5-list { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; }
   .top5-row {
     display: grid;
-    grid-template-columns: 48px 44px minmax(0, 1fr) 96px 88px 120px;
-    align-items: center; gap: 12px;
-    padding: 9px 14px; border-radius: 8px;
+    grid-template-columns: 42px 40px minmax(0, 1fr) 64px 56px 88px;
+    align-items: center; gap: 10px;
+    padding: 6px 12px; border-radius: 8px;
     background: rgba(20,24,32,.03);
-    font-size: 16px; font-weight: 800;
+    font-size: 15px; font-weight: 800;
+    flex: 1; min-height: 0;
   }
   .top5-row:nth-child(1) {
     background: rgba(225,25,32,.08);
     box-shadow: inset 0 0 0 1px rgba(225,25,32,.22);
   }
-  .top5-rank { font-family: 'RussoOne', sans-serif; font-size: 19px; color: var(--sub); text-align: center; }
+  .top5-rank { font-family: 'RussoOne', sans-serif; font-size: 20px; color: var(--sub); text-align: center; }
   .top5-row:nth-child(1) .top5-rank { color: var(--red); }
-  .top5-hero { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1.5px solid rgba(20,24,32,.15); }
+  .top5-hero { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1.5px solid rgba(20,24,32,.15); }
   .top5-hero.dead { filter: grayscale(1) brightness(.75); opacity: .55; }
   .top5-name {
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
     font-size: 18px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink);
   }
-  .top5-kills, .top5-ranknum { text-align: center; font-family: 'RussoOne', "Microsoft YaHei", sans-serif; color: var(--ink); font-size: 17px; }
+  .top5-kills, .top5-ranknum { text-align: center; font-family: 'RussoOne', "Microsoft YaHei", sans-serif; color: var(--ink); font-size: 16px; }
   .top5-score { text-align: right; font-family: 'RussoOne', sans-serif; color: var(--red); font-size: 23px; }
-  .award-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  .award-list { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-  .award-row {
+  /* 高光长条：大卡里套小卡 */
+  .award-strip {
+    min-height: 0;
+    background: var(--glass); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 10px 24px rgba(18,22,30,.08);
+    padding: 12px 16px 14px; backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .award-cards {
     flex: 1; min-height: 0;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 14px; border-radius: 8px;
-    background: rgba(20,24,32,.035);
-    border: 1px solid rgba(20,24,32,.06);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
-  .award-row .k {
-    font-size: 13px; font-weight: 800; color: var(--sub);
-    white-space: nowrap; flex-shrink: 0;
+  .award-card {
+    min-width: 0; min-height: 0;
+    border-radius: 10px; padding: 12px 16px;
+    background: rgba(20,24,32,.03); border: 1px solid rgba(20,24,32,.07);
+    display: flex; flex-direction: column; justify-content: center; gap: 6px;
   }
-  .award-row .v {
+  .award-card .k { font-size: 13px; font-weight: 900; color: var(--sub); letter-spacing: .04em; }
+  .award-card .v {
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
-    font-size: 16px; font-weight: 700; color: var(--ink);
+    font-size: clamp(22px, 3.2vh, 34px); color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    line-height: 1.1;
+  }
+  .award-card .s {
+    font-size: 13px; font-weight: 800; color: var(--sub);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .award-row.chick { background: rgba(217,154,0,.10); border-color: rgba(217,154,0,.28); }
-  .award-row.chick .v { color: #d99a00; }
-  .award-row.kill .v { color: var(--red); }
+  .award-card.chick {
+    background: linear-gradient(145deg, rgba(255,241,205,.92), rgba(255,255,255,.88));
+    border-color: rgba(217,154,0,.42);
+  }
+  .award-card.chick .v { color: #d99a00; }
+  .award-card.kill .v { color: var(--red); }
+
+  /* 五维能力图 */
+  .radar-card {
+    background: var(--glass); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 10px 24px rgba(18,22,30,.08);
+    padding: 12px 18px 14px; backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  }
+  .radar-title-row { display: flex; align-items: center; gap: 12px; }
+  .radar-who {
+    font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 15px; font-weight: 700; color: var(--red);
+    background: rgba(225,25,32,.08);
+    border: 1px solid rgba(225,25,32,.22);
+    padding: 3px 10px; border-radius: 5px;
+  }
+  .radar-body { flex: 1; min-height: 0; display: flex; align-items: center; gap: 20px; }
+  .radar-svg { width: 250px; height: 250px; flex: none; }
+  .radar-ring { fill: none; stroke: rgba(20,24,32,.10); stroke-width: 1; }
+  .radar-axis { stroke: rgba(20,24,32,.10); stroke-width: 1; }
+  .radar-shape { fill: rgba(225,25,32,.20); stroke: var(--red); stroke-width: 2.5; stroke-linejoin: round; }
+  .radar-dot { fill: var(--red); }
+  .radar-label {
+    font-size: 13px; font-weight: 800; fill: var(--sub);
+    font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  .radar-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+  .radar-item {
+    display: grid; grid-template-columns: 56px minmax(0, 1fr) 120px;
+    align-items: center; gap: 12px;
+  }
+  .radar-item .k { font-size: 13px; font-weight: 900; color: var(--sub); }
+  .radar-item .bar { height: 8px; border-radius: 999px; background: rgba(20,24,32,.08); overflow: hidden; }
+  .radar-item .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff7076, var(--red)); }
+  .radar-item .v {
+    text-align: right; font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
+    font-size: 17px; color: var(--ink); white-space: nowrap;
+  }
 
   /* ===== 冠军结算：单列总榜 ===== */
   .champ-stage {
@@ -1266,7 +1332,7 @@ function render(data) {
 
   const totalKills = rows.reduce((s, r) => s + r.gameKills, 0);
   const maxGameScore = topScorePlayer.gameTotal;
-  const top5 = byScore.slice(0, 5);
+  const gameRanking = byScore.slice(0, 8);
 
   const extraTags = [];
   if (mvp.gameRank === 1) extraTags.push('天选吃鸡');
@@ -1276,7 +1342,7 @@ function render(data) {
   const mvpHero = mvp.gameHero || '';
   const mvpHeroName = mvpHero ? stripExt(mvpHero) : '未选择英雄';
 
-  const top5Html = top5.map((r, i) => {
+  const rankingHtml = gameRanking.map((r, i) => {
     const icon = r.gameHero
       ? `<img class="top5-hero" src="${heroIconUrl(r.gameHero)}" onerror="this.style.visibility='hidden'">`
       : `<div class="top5-hero" style="display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;">?</div>`;
@@ -1291,6 +1357,67 @@ function render(data) {
       </div>
     `;
   }).join('');
+
+  /* 五维能力图（本局战神） */
+  const maxKillsAll = Math.max(1, ...rows.map(r => r.gameKills));
+  const maxVotesAll = Math.max(1, ...rows.map(r => r.votes || 0));
+  const playerCount = Math.max(2, rows.length);
+  const rankRatio = mvp.gameRank ? (playerCount - mvp.gameRank) / (playerCount - 1) : 0;
+  const dims = [
+    { k: '击杀', ratio: Math.min(1, mvp.gameKills / maxKillsAll), text: mvp.gameKills + ' 杀' },
+    { k: '得分', ratio: Math.min(1, mvp.gameTotal / Math.max(0.1, maxGameScore)), text: '+' + fmtScore(mvp.gameTotal) },
+    { k: '排名', ratio: Math.max(0, rankRatio), text: mvp.gameRank ? '#' + mvp.gameRank : '—' },
+    { k: '人气', ratio: Math.min(1, (mvp.votes || 0) / maxVotesAll), text: (mvp.votes || 0) + ' 点' },
+    { k: '生存', ratio: mvp.gameDead ? 0.25 : 1, text: mvp.gameDead ? '已阵亡' : '存活' }
+  ];
+
+  const RC = 160, RR = 112;
+  const rPoint = (i, ratio, rad) => {
+    const a = (-90 + i * 72) * Math.PI / 180;
+    return [RC + Math.cos(a) * rad * ratio, RC + Math.sin(a) * rad * ratio];
+  };
+  const ptsStr = arr => arr.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const radarRings = [0.25, 0.5, 0.75, 1].map(k =>
+    `<polygon class="radar-ring" points="${ptsStr(dims.map((_, i) => rPoint(i, 1, RR * k)))}"/>`).join('');
+  const radarAxes = dims.map((_, i) => {
+    const [x, y] = rPoint(i, 1, RR);
+    return `<line class="radar-axis" x1="${RC}" y1="${RC}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+  }).join('');
+  const radarShape = ptsStr(dims.map((d, i) => rPoint(i, Math.max(0.06, d.ratio), RR)));
+  const radarDots = dims.map((d, i) => {
+    const [x, y] = rPoint(i, Math.max(0.06, d.ratio), RR);
+    return `<circle class="radar-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/>`;
+  }).join('');
+  const radarLabels = dims.map((d, i) => {
+    const [x, y] = rPoint(i, 1, RR + 24);
+    const anchor = Math.abs(x - RC) < 8 ? 'middle' : (x > RC ? 'start' : 'end');
+    return `<text class="radar-label" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${anchor}">${d.k}</text>`;
+  }).join('');
+
+  const radarHtml = `
+    <div class="radar-card">
+      <div class="radar-title-row">
+        <div class="mini-title" style="margin-bottom:0;">本局五维能力</div>
+        <span class="radar-who">${escapeHtml(mvp.id)}</span>
+      </div>
+      <div class="radar-body">
+        <svg class="radar-svg" viewBox="0 0 320 320">
+          ${radarRings}${radarAxes}
+          <polygon class="radar-shape" points="${radarShape}"/>
+          ${radarDots}${radarLabels}
+        </svg>
+        <div class="radar-list">
+          ${dims.map(d => `
+            <div class="radar-item">
+              <span class="k">${d.k}</span>
+              <span class="bar"><i style="width:${Math.round(Math.max(0.06, d.ratio) * 100)}%"></i></span>
+              <span class="v">${d.text}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
 
   const bgHtml = mvpHero
     ? `<img class="mvp-bg" src="${posterUrl(mvpHero)}"
@@ -1314,7 +1441,7 @@ function render(data) {
     </div>
 
     <div class="report-body">
-      <div class="report-left">
+      <div class="report-row1">
         <div class="mvp-card">
         ${bgHtml}
         <div class="mvp-shade"></div>
@@ -1361,40 +1488,42 @@ function render(data) {
       </div>
 
         <div class="mini-panel top5-panel">
-          <div class="mini-title">本局得分前五</div>
-          <div class="top5-list">${top5Html}</div>
+          <div class="mini-title">本局积分榜</div>
+          <div class="top5-list">${rankingHtml}</div>
         </div>
+
+        ${buildAdHtml()}
       </div>
 
-      <aside class="report-right">
-        ${buildAdHtml()}
+      <div class="report-row2">
+        ${radarHtml}
 
-        <div class="mini-panel award-panel">
+        <div class="award-strip">
           <div class="mini-title">本局高光</div>
-          <div class="award-list">
-            <div class="award-row chick">
-              <span class="k">天选吃鸡</span>
-              <span class="v">${chicken ? escapeHtml(chicken.id) : '暂无'}</span>
+          <div class="award-cards">
+            <div class="award-card chick">
+              <div class="k">天选吃鸡</div>
+              <div class="v">${chicken ? escapeHtml(chicken.id) : '暂无'}</div>
+              <div class="s">本局第 1 名</div>
             </div>
-            <div class="award-row kill">
-              <span class="k">本局战神</span>
-              <span class="v">${escapeHtml(mvp.id)} · ${mvp.gameKills}杀</span>
+            <div class="award-card kill">
+              <div class="k">本局战神</div>
+              <div class="v">${escapeHtml(mvp.id)}</div>
+              <div class="s">${mvp.gameKills} 杀${mvp.gameRank ? ' · #' + mvp.gameRank : ''}</div>
             </div>
-            <div class="award-row kill">
-              <span class="k">本局最高击杀</span>
-              <span class="v">${escapeHtml(byKills[0].id)} · ${byKills[0].gameKills}杀</span>
+            <div class="award-card kill">
+              <div class="k">本局最高击杀</div>
+              <div class="v">${byKills[0].gameKills} 杀</div>
+              <div class="s">${escapeHtml(byKills[0].id)}</div>
             </div>
-            <div class="award-row">
-              <span class="k">本局最高分</span>
-              <span class="v">${escapeHtml(topScorePlayer.id)} · +${fmtScore(topScorePlayer.gameTotal)}</span>
-            </div>
-            <div class="award-row">
-              <span class="k">本局总击败</span>
-              <span class="v">${totalKills} 杀</span>
+            <div class="award-card">
+              <div class="k">本局最高分</div>
+              <div class="v">+${fmtScore(topScorePlayer.gameTotal)}</div>
+              <div class="s">${escapeHtml(topScorePlayer.id)}</div>
             </div>
           </div>
         </div>
-      </aside>
+      </div>
     </div>
   `;
 
