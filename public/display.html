@@ -352,12 +352,12 @@
   }
   .sb-head, .sb-row {
     display: grid;
-    grid-template-columns: 100px 96px 1fr repeat(5, 158px) 210px;
+    grid-template-columns: var(--sb-cols, 100px 96px 1fr repeat(5, 158px) 210px);
     align-items: center; text-align: center;
   }
   .scoreboard.has-wudao .sb-head,
   .scoreboard.has-wudao .sb-row {
-    grid-template-columns: 92px 92px 1fr 136px repeat(5, 148px) 200px;
+    grid-template-columns: var(--sb-cols, 92px 92px 1fr 136px repeat(5, 148px) 200px);
   }
   .sb-head {
     height: 56px; box-sizing: border-box;
@@ -744,9 +744,17 @@ function renderScoreboard(data) {
   });
 
   if (!standings.length) bodyHtml = '<div class="empty-state">等待数据…</div>';
+  // 对局数可变：按局数动态计算每局列宽，避免列头与数据错位
+  const fixedW = showWudao ? (92 + 92 + 136 + 200) : (100 + 96 + 210);
+  const capW = showWudao ? 148 : 158;
+  const nameMin = showWudao ? 180 : 200;
+  const gameW = Math.max(62, Math.min(capW, Math.floor((1844 - fixedW - nameMin) / Math.max(1, maxGames))));
+  const cols = showWudao
+    ? `92px 92px minmax(${nameMin}px, 1fr) 136px repeat(${maxGames}, ${gameW}px) 200px`
+    : `100px 96px minmax(${nameMin}px, 1fr) repeat(${maxGames}, ${gameW}px) 210px`;
   const full = document.getElementById('fullBoard');
   if (full) {
-    full.innerHTML = `<div class="scoreboard-wrap" style="height:100%">${champHtml}<div class="scoreboard ${showWudao ? 'has-wudao' : ''}">${headHtml}<div class="sb-body">${bodyHtml}</div></div></div>`;
+    full.innerHTML = `<div class="scoreboard-wrap" style="height:100%">${champHtml}<div class="scoreboard ${showWudao ? 'has-wudao' : ''}" style="--sb-cols: ${cols}">${headHtml}<div class="sb-body">${bodyHtml}</div></div></div>`;
   }
 }
 

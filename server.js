@@ -104,12 +104,13 @@ function defaultData() {
 function normalizeSummaryGame(val) {
   if (val === 'hidden' || val === 'auto' || val === 'champion' || val === 'standings') return val;
   const n = parseInt(val, 10);
-  if (!isNaN(n) && n >= 0 && n < 5) return n;
+  if (!isNaN(n) && n >= 0 && n < 16) return n;
   return 'auto';
 }
 
 function normalizeState(s) {
-  if (typeof s.maxGames !== 'number') s.maxGames = 5;
+  if (typeof s.maxGames !== 'number' || !isFinite(s.maxGames)) s.maxGames = 5;
+  s.maxGames = Math.max(1, Math.min(12, Math.round(s.maxGames)));
   if (!Array.isArray(s.players)) s.players = [];
 
   s.players.forEach(p => {
@@ -135,10 +136,10 @@ function normalizeState(s) {
     p.dead   = p.dead.slice(0, s.maxGames).map(Boolean);
   });
 
-  if (typeof s.currentGame !== 'number') s.currentGame = 0;
-  if (typeof s.threshold !== 'number' || [39, 19, 28, 12].includes(s.threshold)) {
-    s.threshold = DEFAULT_THRESHOLD;
-  }
+  if (typeof s.currentGame !== 'number' || !isFinite(s.currentGame)) s.currentGame = 0;
+  s.currentGame = Math.max(0, Math.min(s.maxGames - 1, Math.round(s.currentGame)));
+  const th = Number(s.threshold);
+  s.threshold = (!isFinite(th) || th <= 0) ? DEFAULT_THRESHOLD : Math.round(Math.min(9999, th) * 100) / 100;
   if (typeof s.visible !== 'boolean') s.visible = true;
   if (typeof s.scoreboardCollapsed !== 'boolean') s.scoreboardCollapsed = false;
   if (s.cardPlayerId === undefined) s.cardPlayerId = null;

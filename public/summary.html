@@ -1170,7 +1170,7 @@ function renderChampion(data) {
         </div>
       </div>
     </div>
-    <div class="cs-games">${gamesHtml}</div>
+    <div class="cs-games" style="grid-template-columns: repeat(${maxGames}, minmax(0, 1fr));">${gamesHtml}</div>
     <div class="cs-highlights">
       <div class="cs-hl red"><span>单局最高击杀</span><b>${maxKills}</b></div>
       <div class="cs-hl red"><span>单局最高得分</span><b>+${fmtScore(maxScore)}</b></div>
@@ -1207,11 +1207,15 @@ function renderChampion(data) {
     </div>
   `;
 
+  const champCols = showWudao
+    ? `78px 74px minmax(200px, 2.2fr) 100px repeat(${maxGames}, minmax(62px, 1fr)) 150px`
+    : `86px 80px minmax(200px, 2.2fr) repeat(${maxGames}, minmax(62px, 1fr)) 160px`;
+
   const fullHtml = `
     <div class="champ-stage">
       ${bgWallHtml}
       <div class="champ-bg-mask"></div>
-      <div class="champ-board ${showWudao ? 'with-wudao' : ''}">
+      <div class="champ-board ${showWudao ? 'with-wudao' : ''}" style="--cols: ${champCols};">
         <div class="champ-head">
           <div>名次</div>
           <div>头像</div>

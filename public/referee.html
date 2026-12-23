@@ -54,6 +54,28 @@
 
   .game-selector { display: flex; gap: 6px; align-items: center; margin-right: 8px; flex-wrap: wrap; }
   .game-selector span { color: var(--sub); font-size: 14px; margin-right: 4px; font-weight: 700; }
+  .game-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .setting-group {
+    display: flex; align-items: center; gap: 6px;
+    background: #fff; border: 1.5px solid rgba(20,24,32,.15);
+    border-radius: 7px; padding: 4px 8px;
+  }
+  .setting-group .setting-label { color: var(--sub); font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .setting-group .setting-val {
+    min-width: 24px; text-align: center;
+    font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
+    font-size: 16px; font-weight: 700; color: var(--red);
+  }
+  button.main-btn.step-btn { padding: 3px 10px; font-size: 16px; line-height: 1.1; }
+  .setting-input {
+    width: 78px; padding: 5px 8px; text-align: center;
+    font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
+    font-size: 15px; font-weight: 700; color: var(--red);
+    background: #fff; border: 1.5px solid rgba(20,24,32,.15);
+    border-radius: 6px; outline: none;
+  }
+  .setting-input:focus { border-color: rgba(225,25,32,.5); }
 
   .table-wrap {
     overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;
@@ -189,7 +211,7 @@
 </div>
 
 <h1>永劫无间 · 副裁判端</h1>
-<div class="sub">极速录入 · 击杀 1 / 个 · 排名 1.2/0.9/0.5/0.4/0.3/0.2/0.1 · 赛点 12.5 分 · 武道对决 0/0.5/1/1.5</div>
+<div class="sub">极速录入 · 击杀 1 / 个 · 排名 1.2/0.9/0.5/0.4/0.3/0.2/0.1 · 赛点分与对局数可在上方自定义 · 武道对决 0/0.5/1/1.5</div>
 
 <div class="warn-banner" id="warnBanner"></div>
 <div class="wudao-info-banner" id="wudaoInfoBanner"></div>
@@ -198,13 +220,19 @@
   <div class="game-selector">
     <span>视图：</span>
     <button id="wudaoTabBtn" class="main-btn" onclick="switchView('wudao')">⚔️ 武道对决</button>
-    <button id="gameBtn0" class="main-btn active" onclick="switchView(0)">第1局</button>
-    <button id="gameBtn1" class="main-btn" onclick="switchView(1)">第2局</button>
-    <button id="gameBtn2" class="main-btn" onclick="switchView(2)">第3局</button>
-    <button id="gameBtn3" class="main-btn" onclick="switchView(3)">第4局</button>
-    <button id="gameBtn4" class="main-btn" onclick="switchView(4)">第5局</button>
+    <div class="game-btns" id="gameBtns"></div>
   </div>
   <button id="wudaoToggleBtn" class="main-btn" onclick="toggleWudaoEnabled()">武道对决：关</button>
+  <div class="setting-group">
+    <span class="setting-label">对局数</span>
+    <button class="main-btn step-btn" onclick="changeMaxGames(-1)">−</button>
+    <span class="setting-val" id="maxGamesVal">5</span>
+    <button class="main-btn step-btn" onclick="changeMaxGames(1)">＋</button>
+  </div>
+  <div class="setting-group">
+    <span class="setting-label">赛点分</span>
+    <input type="number" id="thresholdInput" class="setting-input" step="0.5" min="0.5" max="999" value="12.5" onchange="onThresholdChange(this)">
+  </div>
   <button id="addPlayerBtn" class="main-btn">＋ 添加选手</button>
   <button id="reloadAssetsBtn" class="main-btn">🔄 刷新资源</button>
   <button id="exportDataBtn" class="main-btn">⬇ 导出数据</button>
@@ -248,7 +276,7 @@
 </div>
 
 <div class="footer">
-  💡 提示：先在「武道对决」视图中设置前置武道分（可选 0 / 0.5 / 1 / 1.5），再切回第1~5局正常录分 · 开启武道对决后导播端才能展示武道列与武道对决叠加层
+  💡 提示：先在「武道对决」视图中设置前置武道分（可选 0 / 0.5 / 1 / 1.5），再切回各局正常录分 · 开启武道对决后导播端才能展示武道列与武道对决叠加层
 </div>
 
 <script>
@@ -329,15 +357,65 @@ function updateTabs() {
     wudaoTab.disabled = !state.wudaoEnabled && !isW;
     wudaoTab.title = !state.wudaoEnabled ? '请先开启武道对决开关' : '进入武道对决填分';
   }
-  document.querySelectorAll('.game-selector button[id^="gameBtn"]').forEach((btn, i) => {
-    btn.classList.toggle('active', !isW && i === currentGame);
-  });
+
+  const gameBtns = document.getElementById('gameBtns');
+  if (gameBtns) {
+    let html = '';
+    for (let g = 0; g < state.maxGames; g++) {
+      const active = (!isW && g === currentGame) ? ' active' : '';
+      html += `<button class="main-btn${active}" onclick="switchView(${g})">第${g + 1}局</button>`;
+    }
+    gameBtns.innerHTML = html;
+  }
+
+  const mgVal = document.getElementById('maxGamesVal');
+  if (mgVal) mgVal.textContent = state.maxGames;
+  const thInput = document.getElementById('thresholdInput');
+  if (thInput && document.activeElement !== thInput) thInput.value = state.threshold;
 
   const toggleBtn = document.getElementById('wudaoToggleBtn');
   if (toggleBtn) {
     toggleBtn.textContent = state.wudaoEnabled ? '武道对决：开' : '武道对决：关';
     toggleBtn.classList.toggle('wudao-active', !!state.wudaoEnabled);
   }
+}
+
+function changeMaxGames(delta) {
+  if (!state) return;
+  const next = Math.max(1, Math.min(12, (state.maxGames || 5) + delta));
+  if (next === state.maxGames) return;
+  state.maxGames = next;
+
+  state.players.forEach(p => {
+    ['heroes', 'kills', 'ranks', 'dead'].forEach(k => { if (!Array.isArray(p[k])) p[k] = []; });
+    while (p.heroes.length < next) p.heroes.push('');
+    while (p.kills.length < next) p.kills.push(0);
+    while (p.ranks.length < next) p.ranks.push(null);
+    while (p.dead.length < next) p.dead.push(false);
+    p.heroes = p.heroes.slice(0, next);
+    p.kills = p.kills.slice(0, next);
+    p.ranks = p.ranks.slice(0, next);
+    p.dead = p.dead.slice(0, next);
+  });
+
+  if (currentGame > next - 1) currentGame = next - 1;
+  if (refereeView !== 'wudao' && refereeView > next - 1) refereeView = next - 1;
+
+  saveState();
+  updateTabs();
+  render();
+}
+
+function onThresholdChange(el) {
+  if (!state) return;
+  let v = parseFloat(el.value);
+  if (!isFinite(v) || v <= 0) v = 12.5;
+  v = Math.round(Math.min(9999, v) * 100) / 100;
+  state.threshold = v;
+  el.value = v;
+  saveState();
+  updateTabs();
+  render();
 }
 
 async function switchView(view) {
@@ -351,6 +429,7 @@ async function switchView(view) {
     render();
     return;
   }
+  if (typeof view === 'number' && (view < 0 || view >= state.maxGames)) return;
   refereeView = view;
   currentGame = view;
   updateTabs();
@@ -402,7 +481,7 @@ function render() {
   const champ = (state.standings || []).find(p => p.isChampion);
   if (champ) {
     warnEl.classList.add('show');
-    warnEl.textContent = `🏆 冠军已产生：${champ.id}（${currentGame === state.maxGames - 1 ? '5 局总分结算' : '赛点后吃鸡夺冠'}）`;
+    warnEl.textContent = `🏆 冠军已产生：${champ.id}（${currentGame === state.maxGames - 1 ? `${state.maxGames} 局总分结算` : '赛点后吃鸡夺冠'}）`;
   } else if (mpCount > 0) {
     warnEl.classList.add('show');
     warnEl.textContent = `🔥 已有 ${mpCount} 名选手进入赛点（≥ ${state.threshold} 分），本局起吃鸡即夺冠`;

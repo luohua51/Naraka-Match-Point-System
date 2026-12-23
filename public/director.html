@@ -305,11 +305,7 @@
     <div class="panel-title">本局战报 / 本局战神 / 冠军结算（summary.html 独立场景）</div>
     <div class="summary-grid">
       <button type="button" class="mode-btn" data-summary="auto" onclick="setSummaryGame('auto')">🔄 自动最新局</button>
-      <button type="button" class="mode-btn" data-summary="0" onclick="setSummaryGame(0)">第1局</button>
-      <button type="button" class="mode-btn" data-summary="1" onclick="setSummaryGame(1)">第2局</button>
-      <button type="button" class="mode-btn" data-summary="2" onclick="setSummaryGame(2)">第3局</button>
-      <button type="button" class="mode-btn" data-summary="3" onclick="setSummaryGame(3)">第4局</button>
-      <button type="button" class="mode-btn" data-summary="4" onclick="setSummaryGame(4)">第5局</button>
+      <span id="summaryGameBtns" style="display:contents"></span>
       <button type="button" class="mode-btn champ-btn" id="champBtn" data-summary="champion" onclick="setSummaryGame('champion')">🏆 冠军展示页</button>
       <button type="button" class="mode-btn champ-btn" id="standingsBtn" data-summary="standings" onclick="setSummaryGame('standings')">📊 总积分结算页</button>
       <button type="button" class="mode-btn danger" data-summary="hidden" onclick="setSummaryGame('hidden')">🚫 隐藏战报</button>
@@ -459,6 +455,16 @@ function renderAll() {
   });
 
   const curSummary = String(state.summaryGame ?? 'auto');
+  const sgBtns = document.getElementById('summaryGameBtns');
+  if (sgBtns) {
+    const mg = state.maxGames || 5;
+    let html = '';
+    for (let g = 0; g < mg; g++) {
+      const active = curSummary === String(g) ? ' active' : '';
+      html += `<button type="button" class="mode-btn${active}" data-summary="${g}" onclick="setSummaryGame(${g})">第${g + 1}局</button>`;
+    }
+    sgBtns.innerHTML = html;
+  }
   document.querySelectorAll('.mode-btn[data-summary]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.summary === curSummary);
   });

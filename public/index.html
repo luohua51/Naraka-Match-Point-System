@@ -522,7 +522,7 @@ function render(data) {
         </div>
         <div class="row-content">
           <div class="content-inner">
-            <div class="game-grid">${renderGameCards(p, maxGames, threshold, champWinGame)}</div>
+            <div class="game-grid" style="grid-template-columns: repeat(${maxGames}, minmax(0, 1fr));">${renderGameCards(p, maxGames, threshold, champWinGame)}</div>
             <div class="vote-section">
               <div class="vote-info">你的剩余打榜额度：<span>${myVotes}</span> 点 · <span style="color:var(--red); font-weight:800;">${myVotes >= 100 ? '每 24 小时重置 100 点' : resetText()}</span></div>
               <div class="vote-actions">
