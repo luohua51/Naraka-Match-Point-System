@@ -102,14 +102,46 @@
     color: #2c1a08;
   }
   .lb-hero {
-    width: 34px; height: 34px; border-radius: 7px; overflow: hidden;
+    position: relative;
+    width: 34px; height: 34px; border-radius: 7px;
     border: 1.5px solid rgba(240,195,127,.28); background: rgba(255,255,255,.07); margin: 0 auto;
     display: flex; align-items: center; justify-content: center;
     font-size: 13px; font-weight: 800; color: var(--sub); transition: all .25s;
   }
-  .lb-hero img { width: 100%; height: 100%; object-fit: cover; }
-  .lb-hero.dead { filter: grayscale(1) brightness(.72); opacity: .45; border-color: rgba(255,255,255,.12); }
+  .lb-hero img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+  .lb-hero.dead { border-color: rgba(255,255,255,.12); color: rgba(194,179,221,.35); }
+  .lb-hero.dead img { filter: grayscale(1) brightness(.72); opacity: .45; }
   .lb-hero.alive { border-color: rgba(255,111,94,.6); box-shadow: 0 0 8px rgba(255,111,94,.28); }
+  .lb-hero.dead::before, .lb-hero.dead::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 130%; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, #ff8a76, #e03a2a);
+    box-shadow: 0 0 8px rgba(255,70,50,.7);
+    z-index: 2;
+  }
+  .lb-hero.dead::before { transform: translate(-50%,-50%) rotate(45deg); }
+  .lb-hero.dead::after { transform: translate(-50%,-50%) rotate(-45deg); }
+  /* 刚阵亡这一条：闪一下红光 + 叉弹出 */
+  .lb-row.just-dead { animation: deadFlash 1s ease-out; }
+  @keyframes deadFlash {
+    0% { background: rgba(255,70,50,.40); }
+    60% { background: rgba(255,70,50,.16); }
+    100% { background: transparent; }
+  }
+  .lb-row.just-dead .lb-hero::before {
+    animation: xInA .5s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  .lb-row.just-dead .lb-hero::after {
+    animation: xInB .5s cubic-bezier(.2,1.5,.4,1) both;
+  }
+  @keyframes xInA {
+    from { transform: translate(-50%,-50%) rotate(45deg) scale(0.2); opacity: 0; }
+    to { transform: translate(-50%,-50%) rotate(45deg) scale(1); opacity: 1; }
+  }
+  @keyframes xInB {
+    from { transform: translate(-50%,-50%) rotate(-45deg) scale(0.2); opacity: 0; }
+    to { transform: translate(-50%,-50%) rotate(-45deg) scale(1); opacity: 1; }
+  }
   .lb-kills { text-align: center; font-family: 'RussoOne', sans-serif; font-size: 17px; color: var(--ink); font-weight: 700; }
   .lb-total { text-align: right; font-family: 'RussoOne', sans-serif; font-size: 19px; color: var(--red); padding-right: 2px; }
 
@@ -508,7 +540,7 @@ function render(data) {
       : '?';
 
     listHtml += `
-      <div class="lb-row ${isMP ? 'mp-row' : ''}" data-id="${safeId}">
+      <div class="lb-row ${isMP ? 'mp-row' : ''}" data-id="${safeId}" data-dead="${isDead ? '1' : '0'}">
         <div class="lb-rank ${placeCls}">${place}</div>
         <div class="lb-name" title="${safeId}">
           <span class="lb-name-text">${safeId}</span>
@@ -522,21 +554,34 @@ function render(data) {
   });
   const lbList = document.getElementById('lbList');
   const prevTops = new Map();
+  const prevDead = JSON.parse(lbList.dataset.prevDead || '{}');
   lbList.querySelectorAll('.lb-row[data-id]').forEach(el => {
     prevTops.set(el.dataset.id, el.getBoundingClientRect().top);
   });
   lbList.innerHTML = listHtml || '<div style="padding:12px;text-align:center;color:#b8a9cc;font-size:13px;">等待数据…</div>';
   // 分数变动导致名次变化时，让原本的行从旧位置滑到新位置
+  const nextDead = {};
   lbList.querySelectorAll('.lb-row[data-id]').forEach(el => {
-    const before = prevTops.get(el.dataset.id);
-    if (before === undefined) return;
-    const delta = before - el.getBoundingClientRect().top;
-    if (Math.abs(delta) < 1) return;
-    el.animate(
-      [{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }],
-      { duration: 480, easing: 'cubic-bezier(.22,.8,.24,1)' }
-    );
+    const id = el.dataset.id;
+    const nowDead = el.dataset.dead === '1';
+    nextDead[id] = nowDead;
+    const before = prevTops.get(id);
+    if (before !== undefined) {
+      const delta = before - el.getBoundingClientRect().top;
+      if (Math.abs(delta) >= 1) {
+        el.animate(
+          [{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }],
+          { duration: 480, easing: 'cubic-bezier(.22,.8,.24,1)' }
+        );
+      }
+    }
+    // 存活 → 阵亡：这一条闪一下并在头像上弹出叉
+    if (prevDead[id] === false && nowDead) {
+      el.classList.add('just-dead');
+      setTimeout(() => el.classList.remove('just-dead'), 1100);
+    }
   });
+  lbList.dataset.prevDead = JSON.stringify(nextDead);
 
   if (cardVisible) {
     const p = sorted.find(x => x.id === data.cardPlayerId) || players.find(x => x.id === data.cardPlayerId);
