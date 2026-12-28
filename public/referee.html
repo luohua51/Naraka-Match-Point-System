@@ -103,8 +103,6 @@
     border: 1.5px solid rgba(20,24,32,.15);
   }
   .hero-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .hero-icon { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; border: 1.5px solid rgba(20,24,32,.15); background: #e9edf2; transition: .2s; }
-  .hero-icon.dead { filter: grayscale(1) brightness(.75); opacity: .5; }
 
   .kill-ctrl { display: flex; align-items: center; justify-content: center; gap: 4px; }
   .kill-btn {
@@ -233,6 +231,12 @@
     <span class="setting-label">赛点分</span>
     <input type="number" id="thresholdInput" class="setting-input" step="0.5" min="0.5" max="999" value="12.5" onchange="onThresholdChange(this)">
   </div>
+  <div class="setting-group">
+    <span class="setting-label" title="同一名选手同一个英雄最多可选几局">英雄限用</span>
+    <button class="main-btn step-btn" onclick="changeHeroLimit(-1)">−</button>
+    <span class="setting-val" id="heroLimitVal">1</span>
+    <button class="main-btn step-btn" onclick="changeHeroLimit(1)">＋</button>
+  </div>
   <button id="addPlayerBtn" class="main-btn">＋ 添加选手</button>
   <button id="reloadAssetsBtn" class="main-btn">🔄 刷新资源</button>
   <button id="exportDataBtn" class="main-btn">⬇ 导出数据</button>
@@ -315,6 +319,7 @@ async function loadState() {
     currentGame = state.currentGame;
     refereeView = currentGame;
   }
+  if (!state.heroLimit) state.heroLimit = 1;
   render();
   updateTabs();
 }
@@ -323,12 +328,6 @@ const stripExt = name => String(name).replace(/\.[^/.]+$/, '');
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
-function heroIconUrl(hero) {
-  if (!hero) return '';
-  const s = String(hero);
-  return `/hero_icons/${encodeURIComponent(s.includes('.') ? s : s + '.webp')}`;
-}
-
 function calcRankPoints(rank) {
   if (!rank) return 0;
   switch (rank) {
@@ -370,6 +369,8 @@ function updateTabs() {
 
   const mgVal = document.getElementById('maxGamesVal');
   if (mgVal) mgVal.textContent = state.maxGames;
+  const hlVal = document.getElementById('heroLimitVal');
+  if (hlVal) hlVal.textContent = state.heroLimit || 1;
   const thInput = document.getElementById('thresholdInput');
   if (thInput && document.activeElement !== thInput) thInput.value = state.threshold;
 
@@ -400,7 +401,19 @@ function changeMaxGames(delta) {
 
   if (currentGame > next - 1) currentGame = next - 1;
   if (refereeView !== 'wudao' && refereeView > next - 1) refereeView = next - 1;
+  if ((state.heroLimit || 1) > next) state.heroLimit = next;
 
+  saveState();
+  updateTabs();
+  render();
+}
+
+function changeHeroLimit(delta) {
+  if (!state) return;
+  const max = state.maxGames || 5;
+  const next = Math.max(1, Math.min(max, (state.heroLimit || 1) + delta));
+  if (next === state.heroLimit) return;
+  state.heroLimit = next;
   saveState();
   updateTabs();
   render();
@@ -513,13 +526,18 @@ function render() {
     });
 
     let heroOpts = '<option value="">— 未登记 —</option>';
+    const heroLimit = Math.max(1, state.heroLimit || 1);
     heroOptions.forEach(h => {
-      let usedIn = -1;
+      let usedCount = 0;
+      const usedGames = [];
       for (let g = 0; g < state.maxGames; g++) {
-        if (g !== currentGame && p.heroes[g] === h) { usedIn = g; break; }
+        if (g !== currentGame && p.heroes[g] === h) { usedCount++; usedGames.push(g + 1); }
       }
-      const label = escapeHtml(stripExt(h)) + (usedIn >= 0 ? ` (第${usedIn + 1}局已用)` : '');
-      heroOpts += `<option value="${escapeHtml(h)}" ${hero === h ? 'selected' : ''}>${label}</option>`;
+      const isCurrent = hero === h;
+      const full = usedCount >= heroLimit && !isCurrent;
+      let label = escapeHtml(stripExt(h));
+      if (usedCount > 0) label += ` (已用${usedCount}/${heroLimit}局)`;
+      heroOpts += `<option value="${escapeHtml(h)}" ${isCurrent ? 'selected' : ''} ${full ? 'disabled' : ''}>${label}</option>`;
     });
 
     let rankBtnsHtml = '';
@@ -542,7 +560,6 @@ function render() {
     </td>`;
     bodyHtml += `<td>
       <div class="hero-cell">
-        ${hero ? `<img class="hero-icon ${dead ? 'dead' : ''}" src="${heroIconUrl(hero)}" onerror="this.style.display='none'">` : ''}
         <select data-field="hero" onchange="onFieldChange(this)">${heroOpts}</select>
       </div>
     </td>`;
@@ -642,13 +659,15 @@ function onFieldChange(el) {
     render();
   } else if (field === 'hero') {
     const newHero = el.value || '';
+    const heroLimit = Math.max(1, state.heroLimit || 1);
     if (newHero) {
-      let usedIn = -1;
+      let usedCount = 0;
+      const usedGames = [];
       for (let g = 0; g < state.maxGames; g++) {
-        if (g !== currentGame && player.heroes[g] === newHero) { usedIn = g; break; }
+        if (g !== currentGame && player.heroes[g] === newHero) { usedCount++; usedGames.push(g + 1); }
       }
-      if (usedIn >= 0) {
-        const ok = confirm(`${player.id} 在第 ${usedIn + 1} 局已使用过【${stripExt(newHero)}】\n\n是否仍强制登记？`);
+      if (usedCount >= heroLimit) {
+        const ok = confirm(`${player.id} 已在第 ${usedGames.join('、')} 局使用过【${stripExt(newHero)}】\n本场英雄限用 ${heroLimit} 局\n\n是否仍强制登记？`);
         if (!ok) { render(); return; }
       }
     }
@@ -679,6 +698,7 @@ async function saveStateImmediate() {
     currentGame,
     threshold: state.threshold,
     maxGames: state.maxGames,
+    heroLimit: state.heroLimit || 1,
     wudaoEnabled: state.wudaoEnabled,
     showWudaoCol: state.showWudaoCol,
     wudaoMatchVisible: state.wudaoMatchVisible

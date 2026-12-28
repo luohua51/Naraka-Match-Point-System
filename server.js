@@ -85,6 +85,7 @@ function defaultData() {
     currentGame: 0,
     threshold: DEFAULT_THRESHOLD,
     maxGames: 5,
+    heroLimit: 1,
     visible: true,
     scoreboardCollapsed: false,
     champion: null,
@@ -112,6 +113,8 @@ function normalizeSummaryGame(val) {
 function normalizeState(s) {
   if (typeof s.maxGames !== 'number' || !isFinite(s.maxGames)) s.maxGames = 5;
   s.maxGames = Math.max(1, Math.min(12, Math.round(s.maxGames)));
+  if (typeof s.heroLimit !== 'number' || !isFinite(s.heroLimit)) s.heroLimit = 1;
+  s.heroLimit = Math.max(1, Math.min(s.maxGames, Math.round(s.heroLimit)));
   if (!Array.isArray(s.players)) s.players = [];
 
   s.players.forEach(p => {
@@ -300,6 +303,7 @@ app.post('/api/update', (req, res) => {
   if (ns.currentGame !== undefined) state.currentGame = ns.currentGame;
   if (ns.threshold !== undefined) state.threshold = ns.threshold;
   if (ns.maxGames !== undefined) state.maxGames = ns.maxGames;
+  if (ns.heroLimit !== undefined) state.heroLimit = ns.heroLimit;
   if (ns.visible !== undefined) state.visible = ns.visible;
   if (ns.scoreboardCollapsed !== undefined) state.scoreboardCollapsed = ns.scoreboardCollapsed;
   if (ns.cardPlayerId !== undefined) state.cardPlayerId = ns.cardPlayerId;
