@@ -1,12 +1,12 @@
 {
   "players": [
     {
-      "id": "选手1",
-      "avatar": "",
-      "tier": "",
-      "damage": "",
+      "id": "Timon",
+      "avatar": "八级大狂风.webp",
+      "tier": "无间泰斗",
+      "damage": "12500",
       "heroes": [
-        "",
+        "妖刀姬.webp",
         "",
         "",
         "",
@@ -34,10 +34,19 @@
         false
       ],
       "wudaoScore": 0,
-      "votes": 0
+      "votes": 0,
+      "profile": {
+        "gameId": "Timon丶",
+        "modes": "单/三排",
+        "bestRank": "无间修罗",
+        "tianrenScore": "4500",
+        "hero": "妖刀姬.webp",
+        "damage": "12500",
+        "honors": "天人 500 强\n国服前 100 妖刀姬"
+      }
     },
     {
-      "id": "选手2",
+      "id": "??2",
       "avatar": "",
       "tier": "",
       "damage": "",
@@ -70,10 +79,21 @@
         false
       ],
       "wudaoScore": 0,
-      "votes": 0
+      "votes": 0,
+      "profile": {
+        "gameId": "",
+        "modes": "",
+        "bestRank": "",
+        "tianrenScore": "",
+        "hero": "",
+        "damage": "",
+        "honors": "",
+        "rankSolo": "",
+        "rankTrio": ""
+      }
     },
     {
-      "id": "选手3",
+      "id": "??3",
       "avatar": "",
       "tier": "",
       "damage": "",
@@ -106,10 +126,21 @@
         false
       ],
       "wudaoScore": 0,
-      "votes": 0
+      "votes": 0,
+      "profile": {
+        "gameId": "",
+        "modes": "",
+        "bestRank": "",
+        "tianrenScore": "",
+        "hero": "",
+        "damage": "",
+        "honors": "",
+        "rankSolo": "",
+        "rankTrio": ""
+      }
     },
     {
-      "id": "选手4",
+      "id": "??4",
       "avatar": "",
       "tier": "",
       "damage": "",
@@ -142,10 +173,21 @@
         false
       ],
       "wudaoScore": 0,
-      "votes": 0
+      "votes": 0,
+      "profile": {
+        "gameId": "",
+        "modes": "",
+        "bestRank": "",
+        "tianrenScore": "",
+        "hero": "",
+        "damage": "",
+        "honors": "",
+        "rankSolo": "",
+        "rankTrio": ""
+      }
     },
     {
-      "id": "选手5",
+      "id": "??5",
       "avatar": "",
       "tier": "",
       "damage": "",
@@ -178,10 +220,21 @@
         false
       ],
       "wudaoScore": 0,
-      "votes": 0
+      "votes": 0,
+      "profile": {
+        "gameId": "",
+        "modes": "",
+        "bestRank": "",
+        "tianrenScore": "",
+        "hero": "",
+        "damage": "",
+        "honors": "",
+        "rankSolo": "",
+        "rankTrio": ""
+      }
     },
     {
-      "id": "选手6",
+      "id": "??6",
       "avatar": "",
       "tier": "",
       "damage": "",
@@ -214,10 +267,21 @@
         false
       ],
       "wudaoScore": 0,
-      "votes": 0
+      "votes": 0,
+      "profile": {
+        "gameId": "",
+        "modes": "",
+        "bestRank": "",
+        "tianrenScore": "",
+        "hero": "",
+        "damage": "",
+        "honors": "",
+        "rankSolo": "",
+        "rankTrio": ""
+      }
     },
     {
-      "id": "选手7",
+      "id": "??7",
       "avatar": "",
       "tier": "",
       "damage": "",
@@ -250,10 +314,21 @@
         false
       ],
       "wudaoScore": 0,
-      "votes": 0
+      "votes": 0,
+      "profile": {
+        "gameId": "",
+        "modes": "",
+        "bestRank": "",
+        "tianrenScore": "",
+        "hero": "",
+        "damage": "",
+        "honors": "",
+        "rankSolo": "",
+        "rankTrio": ""
+      }
     },
     {
-      "id": "选手8",
+      "id": "??8",
       "avatar": "",
       "tier": "",
       "damage": "",
@@ -286,12 +361,24 @@
         false
       ],
       "wudaoScore": 0,
-      "votes": 0
+      "votes": 0,
+      "profile": {
+        "gameId": "",
+        "modes": "",
+        "bestRank": "",
+        "tianrenScore": "",
+        "hero": "",
+        "damage": "",
+        "honors": "",
+        "rankSolo": "",
+        "rankTrio": ""
+      }
     }
   ],
   "currentGame": 0,
   "threshold": 12.5,
   "maxGames": 5,
+  "heroLimit": 1,
   "visible": true,
   "scoreboardCollapsed": false,
   "champion": null,
@@ -301,6 +388,11 @@
   "cardVisible": true,
   "highlightVisible": false,
   "summaryGame": "auto",
+  "parade": {
+    "visible": true,
+    "playerId": "Timon",
+    "auto": false
+  },
   "wudaoEnabled": false,
   "showWudaoCol": false,
   "wudaoMatchVisible": false,

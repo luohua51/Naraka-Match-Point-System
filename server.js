@@ -65,9 +65,17 @@ const MAX_PLAYERS = 16;
 const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'hero-wall-board', 'hidden'];
 const DEFAULT_THRESHOLD = 12.5;
 
+function defaultProfile() {
+  return {
+    gameId: '', modes: '', bestRank: '', tianrenScore: '',
+    hero: '', damage: '', honors: ''
+  };
+}
+
 function defaultPlayer(i) {
   return {
     id: `选手${i}`, avatar: '', tier: '', damage: '',
+    profile: defaultProfile(),
     heroes: new Array(5).fill(''),
     kills: new Array(5).fill(0),
     ranks: new Array(5).fill(null),
@@ -95,6 +103,7 @@ function defaultData() {
     cardVisible: true,
     highlightVisible: false,
     summaryGame: 'auto',
+    parade: { visible: false, playerId: null, auto: false },
     wudaoEnabled: false,
     showWudaoCol: false,
     wudaoMatchVisible: false,
@@ -128,6 +137,10 @@ function normalizeState(s) {
     p.dead   = Array.isArray(p.dead)   ? p.dead   : [];
     p.wudaoScore = typeof p.wudaoScore === 'number' ? p.wudaoScore : 0;
     p.votes  = typeof p.votes === 'number' ? p.votes : 0;
+    p.profile = Object.assign(defaultProfile(), (p.profile && typeof p.profile === 'object') ? p.profile : {});
+    Object.keys(p.profile).forEach(k => {
+      if (typeof p.profile[k] !== 'string') p.profile[k] = String(p.profile[k] == null ? '' : p.profile[k]);
+    });
 
     while (p.heroes.length < s.maxGames) p.heroes.push('');
     while (p.kills.length  < s.maxGames) p.kills.push(0);
@@ -156,6 +169,10 @@ function normalizeState(s) {
   if (typeof s.wudaoMatchVisible !== 'boolean') s.wudaoMatchVisible = false;
   if (typeof s.wudaoPlayerA !== 'string') s.wudaoPlayerA = '';
   if (typeof s.wudaoPlayerB !== 'string') s.wudaoPlayerB = '';
+  if (!s.parade || typeof s.parade !== 'object') s.parade = { visible: false, playerId: null, auto: false };
+  if (typeof s.parade.visible !== 'boolean') s.parade.visible = false;
+  if (typeof s.parade.auto !== 'boolean') s.parade.auto = false;
+  if (s.parade.playerId === undefined) s.parade.playerId = null;
   s.summaryGame = normalizeSummaryGame(s.summaryGame);
   return s;
 }
@@ -296,7 +313,8 @@ app.post('/api/update', (req, res) => {
       kills: Array.isArray(p.kills) ? p.kills : (old.kills || []),
       ranks: Array.isArray(p.ranks) ? p.ranks : (old.ranks || []),
       dead: Array.isArray(p.dead) ? p.dead.map(Boolean) : (old.dead || []),
-      wudaoScore: typeof p.wudaoScore === 'number' ? p.wudaoScore : (old.wudaoScore || 0)
+      wudaoScore: typeof p.wudaoScore === 'number' ? p.wudaoScore : (old.wudaoScore || 0),
+      profile: (p.profile && typeof p.profile === 'object') ? p.profile : (old.profile || defaultProfile())
     };
   });
 
@@ -358,6 +376,48 @@ app.post('/api/display/mode', (req, res) => {
   broadcast();
   res.json({ ok: true });
 });
+
+app.post('/api/parade', (req, res) => {
+  const { visible, playerId, auto } = req.body || {};
+  if (typeof visible === 'boolean') state.parade.visible = visible;
+  if (typeof auto === 'boolean') state.parade.auto = auto;
+  if (playerId !== undefined) state.parade.playerId = playerId || null;
+  if (state.parade.playerId && !state.players.some(p => p.id === state.parade.playerId)) {
+    state.parade.playerId = state.players[0] ? state.players[0].id : null;
+  }
+  saveData();
+  broadcast();
+  res.json({ ok: true, parade: state.parade });
+});
+
+// 上传选手头像：base64 写入 public/avatars，返回文件名
+app.post('/api/avatar', (req, res) => {
+  const { data } = req.body || {};
+  if (typeof data !== 'string' || !data.startsWith('data:image/')) {
+    return res.status(400).json({ error: '无效图片' });
+  }
+  const m = data.match(/^data:image\/(png|jpe?g|webp|gif);base64,(.+)$/);
+  if (!m) return res.status(400).json({ error: '仅支持 png/jpg/webp/gif' });
+  const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+  const buf = Buffer.from(m[2], 'base64');
+  if (buf.length > 4 * 1024 * 1024) return res.status(400).json({ error: '图片不能超过 4MB' });
+  const dir = path.join(__dirname, 'public', 'avatars');
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  const file = `upload_${Date.now()}.${ext}`;
+  fs.writeFileSync(path.join(dir, file), buf);
+  res.json({ ok: true, file });
+});
+
+// 选手巡礼：自动轮播
+setInterval(() => {
+  if (!state.parade.auto || !state.parade.visible) return;
+  const ids = state.players.map(p => p.id).filter(Boolean);
+  if (!ids.length) return;
+  const cur = ids.indexOf(state.parade.playerId);
+  state.parade.playerId = ids[(cur + 1) % ids.length];
+  saveData();
+  broadcast();
+}, 10000);
 
 app.post('/api/reset', (req, res) => {
   state = defaultData();

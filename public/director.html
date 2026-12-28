@@ -322,6 +322,20 @@
       <a href="/summary.html" target="_blank" style="color:var(--red); font-weight:800; text-decoration:none;">新窗口打开预览 ↗</a>
     </div>
   </div>
+
+  <!-- 选手巡礼 -->
+  <div class="panel">
+    <div class="panel-title">赛前预热 · 选手巡礼（parade.html 独立场景）</div>
+    <div class="summary-grid">
+      <button type="button" class="mode-btn" onclick="openParadeControl()">🎬 打开巡礼控制台</button>
+      <button type="button" class="mode-btn" onclick="setParadeVisible(true)">👁 显示巡礼</button>
+      <button type="button" class="mode-btn danger" onclick="setParadeVisible(false)">🚫 隐藏巡礼</button>
+    </div>
+    <div class="summary-tip">
+      <span>OBS 独立浏览器源地址：<code>/parade.html</code>；控制台里可选人或自动轮播</span>
+      <a href="/parade.html" target="_blank" style="color:var(--red); font-weight:800; text-decoration:none;">新窗口打开预览 ↗</a>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -423,6 +437,21 @@ function setSummaryGame(val) {
   if (val === 'auto' || val === 'hidden' || val === 'champion' || val === 'standings') target = val;
   else target = parseInt(val, 10);
   pushDisplayPatch({ summaryGame: target });
+}
+
+function openParadeControl() {
+  window.open('/parade-control.html', '_blank');
+}
+
+async function setParadeVisible(visible) {
+  try {
+    const r = await fetch(API + '/api/parade', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visible })
+    });
+    const j = await r.json();
+    if (j.ok) showToast(visible ? '已显示选手巡礼' : '已隐藏选手巡礼');
+  } catch (e) { showToast('操作失败：' + e.message); }
 }
 
 function toggleShowWudaoCol() {

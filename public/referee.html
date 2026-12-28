@@ -103,6 +103,51 @@
     border: 1.5px solid rgba(20,24,32,.15);
   }
   .hero-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .pid-cell { display: flex; align-items: center; gap: 5px; }
+  .pid-cell input { flex: 1; min-width: 0; }
+  .prof-btn {
+    flex: none; width: 26px; height: 26px; border-radius: 7px; cursor: pointer;
+    border: 1px solid rgba(240,195,127,.45); background: rgba(240,195,127,.14);
+    color: #8a6d2f; font-size: 12px; font-weight: 700; line-height: 1;
+  }
+  .prof-btn:hover { background: rgba(240,195,127,.3); }
+
+  /* 选手档案弹窗 */
+  .prof-mask { position: fixed; inset: 0; z-index: 99; display: none; align-items: center; justify-content: center; background: rgba(12,8,24,.55); backdrop-filter: blur(3px); }
+  .prof-mask.show { display: flex; }
+  .prof-card {
+    width: 620px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow: auto;
+    background: #fff; border-radius: 16px; padding: 20px 22px 18px;
+    box-shadow: 0 24px 60px rgba(10,6,24,.35); border: 1px solid rgba(240,195,127,.5);
+  }
+  .prof-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .prof-title { font-size: 17px; font-weight: 800; color: #2a1f3c; }
+  .prof-title small { font-weight: 500; color: #8b7fa3; font-size: 12px; margin-left: 8px; }
+  .prof-close { border: 0; background: #f2eef7; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 15px; color: #6b5f80; }
+  .prof-body { display: grid; grid-template-columns: 132px 1fr; gap: 16px; }
+  .prof-avatar-col { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .prof-avatar {
+    width: 112px; height: 112px; border-radius: 14px; object-fit: cover;
+    background: #f2eef7; border: 2px solid rgba(240,195,127,.7); display: flex; align-items: center; justify-content: center;
+    color: #b3a8c6; font-size: 12px;
+  }
+  .prof-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .prof-field { display: flex; flex-direction: column; gap: 4px; }
+  .prof-field.full { grid-column: 1 / -1; }
+  .prof-field label { font-size: 11px; color: #7a6f91; font-weight: 600; }
+  .prof-field input, .prof-field select, .prof-field textarea {
+    border: 1px solid #ded6ea; border-radius: 8px; padding: 7px 9px; font-size: 12.5px;
+    font-family: inherit; color: #2a1f3c; background: #fbf9fe; outline: none;
+  }
+  .prof-field input:focus, .prof-field select:focus, .prof-field textarea:focus { border-color: #c9a86a; background: #fff; }
+  .prof-field textarea { resize: vertical; min-height: 58px; }
+  .prof-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .prof-foot button { border-radius: 9px; padding: 8px 16px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .prof-cancel { border: 1px solid #ded6ea; background: #fff; color: #6b5f80; }
+  .prof-save { border: 0; background: linear-gradient(135deg,#e8c07a,#c9a86a); color: #3a2a12; font-weight: 700; }
+  .rank-row { display: flex; align-items: center; gap: 8px; }
+  .rank-row select { flex: 1; min-width: 0; }
+  .rank-mini { height: 34px; width: auto; flex: none; filter: drop-shadow(0 2px 6px rgba(60,40,10,.25)); }
 
   .kill-ctrl { display: flex; align-items: center; justify-content: center; gap: 4px; }
   .kill-btn {
@@ -249,8 +294,7 @@
   <table>
     <thead>
       <tr>
-        <th style="width:130px;">选手ID</th>
-        <th style="width:78px;">头像</th>
+        <th style="width:160px;">选手ID</th>
         <th style="width:140px;">本局英雄</th>
         <th style="width:80px;">存活状态</th>
         <th style="width:130px;">击杀数</th>
@@ -283,6 +327,71 @@
   💡 提示：先在「武道对决」视图中设置前置武道分（可选 0 / 0.5 / 1 / 1.5），再切回各局正常录分 · 开启武道对决后导播端才能展示武道列与武道对决叠加层
 </div>
 
+<div class="prof-mask" id="profMask" onclick="if(event.target===this)closeProfile()">
+  <div class="prof-card">
+    <div class="prof-head">
+      <div class="prof-title">选手档案<small id="profSub">用于选手巡礼展示</small></div>
+      <button class="prof-close" onclick="closeProfile()">✕</button>
+    </div>
+    <div class="prof-body">
+      <div class="prof-avatar-col">
+        <img class="prof-avatar" id="profAvatar" alt="头像" style="display:none;">
+        <div class="prof-avatar" id="profAvatarEmpty">暂无头像</div>
+        <input type="file" id="profFile" accept="image/*" style="display:none;" onchange="onAvatarFile(this)">
+        <button class="main-btn" style="font-size:11px;padding:5px 10px;" onclick="document.getElementById('profFile').click()">上传头像</button>
+        <select id="profAvatarPick" style="width:112px;font-size:11px;" onchange="onPickAvatar(this)"></select>
+      </div>
+      <div class="prof-fields">
+        <div class="prof-field">
+          <label>参赛 ID（系统内）</label>
+          <input type="text" id="profId" readonly style="background:#f2eef7;color:#8b7fa3;">
+        </div>
+        <div class="prof-field">
+          <label>游戏 ID</label>
+          <input type="text" id="profGameId" placeholder="游戏内昵称">
+        </div>
+        <div class="prof-field">
+          <label>擅长模式</label>
+          <select id="profModes">
+            <option value="">未填写</option>
+            <option value="单排">单排</option>
+            <option value="三排">三排</option>
+            <option value="单/三排">单/三排</option>
+          </select>
+        </div>
+        <div class="prof-field">
+          <label>最拿手英雄（巡礼背景）</label>
+          <select id="profHero"></select>
+        </div>
+        <div class="prof-field">
+          <label>单/三排最高段位</label>
+          <div class="rank-row">
+            <select id="profBestRank"></select>
+            <img class="rank-mini" id="profRankIco" alt="" style="display:none;">
+          </div>
+        </div>
+        <div class="prof-field">
+          <label>天人最高分数</label>
+          <input type="text" id="profTianren" placeholder="如：4500">
+        </div>
+        <div class="prof-field full">
+          <label>游戏场伤</label>
+          <input type="text" id="profDamage" placeholder="如：12500">
+        </div>
+        <div class="prof-field full">
+          <label>其他荣誉（每行一条）</label>
+          <textarea id="profHonors" placeholder="天人 500 强&#10;国服前 100 妖刀姬&#10;2024 城市赛冠军"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="prof-foot">
+      <button class="prof-cancel" onclick="closeProfile()">取消</button>
+      <button class="prof-save" onclick="saveProfile()">保存档案</button>
+    </div>
+  </div>
+</div>
+
+<script src="/ranks.js"></script>
 <script>
 const REFEREE_PWD = 'caipan2024';
 const authOverlay = document.getElementById('authOverlay');
@@ -551,11 +660,10 @@ function render() {
     }
 
     bodyHtml += `<tr data-index="${idx}">`;
-    bodyHtml += `<td><input type="text" value="${escapeHtml(p.id)}" data-field="id" onchange="onFieldChange(this)"></td>`;
     bodyHtml += `<td>
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
-        ${p.avatar ? `<img class="avatar-preview" src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.style.visibility='hidden'">` : '<div class="avatar-preview"></div>'}
-        <select data-field="avatar" onchange="onFieldChange(this)" style="font-size:11px;">${avatarOpts}</select>
+      <div class="pid-cell">
+        <input type="text" value="${escapeHtml(p.id)}" data-field="id" onchange="onFieldChange(this)">
+        <button class="prof-btn" onclick="openProfile(${idx})" title="选手档案（巡礼信息）">档</button>
       </div>
     </td>`;
     bodyHtml += `<td>
@@ -708,6 +816,121 @@ async function saveStateImmediate() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   });
+}
+
+/* ====== 选手档案（选手巡礼信息） ====== */
+let profileIdx = -1;
+let profAvatarValue = '';
+
+function openProfile(idx) {
+  const p = state.players[idx];
+  if (!p) return;
+  profileIdx = idx;
+  const pf = p.profile || {};
+  profAvatarValue = p.avatar || '';
+  document.getElementById('profSub').textContent = `第 ${idx + 1} 位 · 用于选手巡礼展示`;
+  document.getElementById('profId').value = p.id;
+  document.getElementById('profGameId').value = pf.gameId || '';
+  document.getElementById('profModes').value = pf.modes || '';
+  document.getElementById('profTianren').value = pf.tianrenScore || '';
+  document.getElementById('profDamage').value = pf.damage || p.damage || '';
+
+  const rankSel = document.getElementById('profBestRank');
+  const ranks = window.RANK_TIERS || [];
+  const curRank = pf.bestRank || p.tier || '';
+  rankSel.innerHTML = '<option value="">未选择</option>' + ranks.map(r =>
+    `<option value="${escapeHtml(r)}" ${curRank === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('') +
+    (curRank && !ranks.includes(curRank) ? `<option value="${escapeHtml(curRank)}" selected>${escapeHtml(curRank)}</option>` : '');
+  updateRankIcon(curRank);
+  document.getElementById('profBestRank').onchange = () => updateRankIcon(document.getElementById('profBestRank').value);
+  document.getElementById('profHonors').value = pf.honors || '';
+
+  const heroSel = document.getElementById('profHero');
+  heroSel.innerHTML = '<option value="">未选择</option>' + heroOptions.map(h =>
+    `<option value="${escapeHtml(h)}" ${pf.hero === h ? 'selected' : ''}>${escapeHtml(stripExt(h))}</option>`).join('');
+
+  const pick = document.getElementById('profAvatarPick');
+  const opts = avatarOptions.map(a =>
+    `<option value="${escapeHtml(a)}" ${p.avatar === a ? 'selected' : ''}>${escapeHtml(stripExt(a))}</option>`).join('');
+  pick.innerHTML = '<option value="">— 选已有头像 —</option>' + opts;
+  setProfAvatar(profAvatarValue);
+  document.getElementById('profMask').classList.add('show');
+}
+
+function setProfAvatar(file) {
+  const img = document.getElementById('profAvatar');
+  const empty = document.getElementById('profAvatarEmpty');
+  profAvatarValue = file || '';
+  if (file) {
+    img.src = '/avatars/' + encodeURIComponent(file);
+    img.style.display = 'block';
+    empty.style.display = 'none';
+  } else {
+    img.removeAttribute('src');
+    img.style.display = 'none';
+    empty.style.display = 'flex';
+  }
+}
+
+function closeProfile() {
+  document.getElementById('profMask').classList.remove('show');
+  profileIdx = -1;
+}
+
+function onPickAvatar(sel) {
+  if (sel.value) setProfAvatar(sel.value);
+}
+
+async function onAvatarFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 4 * 1024 * 1024) { alert('图片不能超过 4MB'); input.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const r = await fetch(API + '/api/avatar', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: reader.result })
+      });
+      const j = await r.json();
+      if (!j.file) throw new Error(j.error || '上传失败');
+      setProfAvatar(j.file);
+      const pick = document.getElementById('profAvatarPick');
+      pick.insertAdjacentHTML('beforeend', `<option value="${j.file}">${j.file}</option>`);
+      pick.value = j.file;
+    } catch (e) { alert('头像上传失败：' + e.message); }
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function updateRankIcon(name) {
+  const img = document.getElementById('profRankIco');
+  if (!img) return;
+  if (!name || !window.rankIconUrl) { img.style.display = 'none'; return; }
+  img.onerror = () => { img.style.display = 'none'; };
+  img.src = window.rankIconUrl(name);
+  img.style.display = '';
+}
+
+function saveProfile() {
+  const p = state.players[profileIdx];
+  if (!p) return;
+  const pf = Object.assign({}, p.profile || {});
+  pf.gameId = document.getElementById('profGameId').value.trim();
+  pf.modes = document.getElementById('profModes').value;
+  pf.bestRank = document.getElementById('profBestRank').value;
+  pf.tianrenScore = document.getElementById('profTianren').value.trim();
+  pf.hero = document.getElementById('profHero').value;
+  pf.damage = document.getElementById('profDamage').value.trim();
+  pf.honors = document.getElementById('profHonors').value.trim();
+  p.profile = pf;
+  if (pf.damage) p.damage = pf.damage;
+  if (pf.bestRank) p.tier = pf.bestRank;
+  p.avatar = profAvatarValue;
+  saveState();
+  render();
+  closeProfile();
 }
 
 /* ====== 导入 / 导出数据 ====== */
