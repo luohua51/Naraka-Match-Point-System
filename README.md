@@ -222,6 +222,17 @@ https://你的域名/referee.html
 
 ---
 
+## 页面内直播预览
+
+抖音、B 站都不允许直播间被第三方页面内嵌（抖音是嵌套后黑屏，B 站普通页直接 `X-Frame-Options: SAMEORIGIN`），所以观众页的「赛事主直播间」卡片只做**跳转**：
+
+- 点封面图或右下角金色按钮，新窗口打开抖音直播间；
+- 抖音地址在 `public/index.html` 里改这两处 `href` 即可：
+  - 封面 `<a class="live-cover" href="...">`
+  - 按钮 `<a class="live-enter" href="...">`
+
+---
+
 ## API 地址说明
 
 目前几个 HTML 里的 `API` 可能是写死的线上地址，例如：
