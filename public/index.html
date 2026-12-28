@@ -101,18 +101,16 @@
     position: relative; width: 100%; aspect-ratio: 16 / 9;
     background: #130d24; overflow: hidden;
   }
-  .live-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
   .live-cover {
     position: absolute; inset: 0; z-index: 2; cursor: pointer; border: 0; width: 100%; padding: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
     background:
       radial-gradient(70% 78% at 50% 34%, rgba(255,214,180,.20), transparent 68%),
       linear-gradient(180deg, rgba(20,12,38,.52), rgba(16,10,32,.80)),
-      url('/bg/hengbg.png') center / cover no-repeat;
-    transition: opacity .45s ease;
+      url('/bg/hengbg.webp') center / cover no-repeat;
+    text-decoration: none;
     font-family: inherit;
   }
-  .live-cover.hide { opacity: 0; pointer-events: none; }
   .live-play {
     width: 62px; height: 62px; border-radius: 50%; border: 1.5px solid rgba(255,231,200,.75);
     background: linear-gradient(160deg, rgba(255,224,184,.30), rgba(224,164,96,.24));
@@ -237,6 +235,13 @@
   .bd-tag.mp { background: linear-gradient(135deg, #ff8168, var(--red-dark)); color: #fff; }
   .bd-tag.wudao { background: rgba(194,179,221,.20); color: #ddd2f2; border: 1px solid rgba(194,179,221,.3); }
 
+  .bd-wudao {
+    font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
+    font-size: 14px; font-weight: 700; color: rgba(194,179,221,.55);
+  }
+  .bd-wudao.has { color: var(--gold-soft); text-shadow: 0 0 12px rgba(240,195,127,.35); }
+  .hide-sm { display: inline; }
+
   .bd-game {
     font-family: 'RussoOne', "Microsoft YaHei", sans-serif;
     font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.15;
@@ -250,6 +255,13 @@
   .bd-game.mp { color: #ff8f7e; }
   .bd-game.empty { color: rgba(194,179,221,.38); }
   .bd-game.empty .bd-sub { display: none; }
+  .bd-mp {
+    display: inline-block; margin-left: 3px; vertical-align: 1px;
+    font-family: "Microsoft YaHei", sans-serif; font-style: normal;
+    font-size: 9px; font-weight: 900; line-height: 1.5;
+    color: #fff; background: linear-gradient(135deg, #ff8168, var(--red-dark));
+    padding: 0 3px; border-radius: 3px;
+  }
 
   .bd-total {
     font-family: 'RussoOne', sans-serif; font-size: 18px; font-weight: 900;
@@ -281,17 +293,20 @@
 
     .board-head { padding: 10px 11px; }
     .bh-title { font-size: 13px; }
-    .board-table th, .board-table td { padding: 8px 3px; }
+    .board-table th, .board-table td { padding: 8px 2px; }
     .board-table thead th { font-size: 10px; }
     .board-table thead th.th-name { min-width: 88px; padding-left: 4px; }
+    .hide-sm { display: none; }
     .bd-player { gap: 5px; }
     .bd-avatar { width: 24px; height: 24px; font-size: 10px; }
     .bd-name-row { flex-wrap: wrap; row-gap: 2px; }
-    .bd-name { font-size: 12px; max-width: 96px; }
+    .bd-name { font-size: 12px; max-width: 80px; }
     .bd-tag { font-size: 8px; padding: 1px 4px; }
     .bd-place { font-size: 14px; }
+    .bd-wudao { font-size: 12px; }
     .bd-game { font-size: 12px; }
     .bd-game .bd-sub { font-size: 8px; }
+    .bd-mp { font-size: 8px; margin-left: 2px; padding: 0 2px; }
     .bd-total { font-size: 15px; }
   }
 </style>
@@ -314,21 +329,18 @@
       <span class="live-sub">主视角 · 实时信号</span>
     </div>
     <div class="live-stage">
-      <iframe id="liveFrame" class="live-frame" title="赛事主直播间"
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        referrerpolicy="origin"></iframe>
-      <button class="live-cover" id="liveCover" type="button" aria-label="播放直播预览">
+      <a class="live-cover" href="https://live.douyin.com/436867250419" target="_blank" rel="noopener" aria-label="进入主直播间">
         <span class="live-play"></span>
-        <span class="live-cover-text">点击播放直播画面</span>
-      </button>
+        <span class="live-cover-text">点击进入主直播间</span>
+      </a>
     </div>
     <div class="live-actions">
-      <div class="live-note">抖音限制内嵌时画面会空白，请点按钮进入主直播间</div>
-      <a class="live-enter" href="https://v.douyin.com/uZUjBBUY3SE/ 5@2.com :7pm" target="_blank" rel="noopener">进入主直播间 →</a>
+      <div class="live-note">直播间画面在新窗口打开，可看到完整画面与弹幕</div>
+      <a class="live-enter" href="https://live.douyin.com/436867250419" target="_blank" rel="noopener">进入主直播间 →</a>
     </div>
   </div>
 
-  <div class="champ-banner" id="champBanner">🏆 恭喜 <span class="champ-name" id="champName"></span> 夺得冠军！</div>
+  <div class="champ-banner" id="champBanner">🏆 冠军：<span class="champ-name" id="champName"></span></div>
 
   <div class="board">
     <div class="board-head">
@@ -351,15 +363,6 @@
 <script>
 const API = 'https://match-production-529746ca.up.railway.app';
 let state = null;
-
-// 直播预览：默认展示封面，点击后才加载抖音内嵌画面（平台不允许时会空白，可走底部外链）
-const LIVE_URL = 'https://v.douyin.com/3prh7qq_w-o/';
-const liveFrame = document.getElementById('liveFrame');
-const liveCover = document.getElementById('liveCover');
-liveCover.addEventListener('click', () => {
-  if (!liveFrame.getAttribute('src')) liveFrame.src = LIVE_URL;
-  liveCover.classList.add('hide');
-});
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -410,10 +413,11 @@ function render(data) {
 
   const maxGames = data.maxGames || 5;
   const threshold = data.threshold || 12.5;
-  const showWudao = !!(data.wudaoEnabled && data.showWudaoCol);
+  const showWudao = !!data.wudaoEnabled;
   const standings = data.standings || [];
 
   let headHtml = '<tr><th class="th-place">#</th><th class="th-name">选手</th>';
+  if (showWudao) headHtml += '<th class="th-wudao">武道<span class="hide-sm">对决</span></th>';
   for (let g = 0; g < maxGames; g++) headHtml += `<th>第${g + 1}局</th>`;
   headHtml += '<th class="th-total">总分</th></tr>';
   document.getElementById('boardHead').innerHTML = headHtml;
@@ -431,11 +435,6 @@ function render(data) {
       ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" loading="lazy" onerror="this.parentNode.textContent='${initial}'">`
       : initial;
 
-    let tags = '';
-    if (isChamp) tags += '<span class="bd-tag champ">冠军</span>';
-    else if (isMP) tags += '<span class="bd-tag mp">赛点</span>';
-    if (showWudao && wudao > 0) tags += `<span class="bd-tag wudao">武道+${wudao}</span>`;
-
     let gameCells = '';
     for (let g = 0; g < maxGames; g++) {
       const gm = p.games?.[g] || {};
@@ -450,7 +449,7 @@ function render(data) {
       const gameTotal = gm.gameTotal ?? calcGameScore(kills, rank);
       const hitMp = totalBefore < threshold && (totalBefore + gameTotal) >= threshold;
       const cls = rank === 1 ? 'win' : (hitMp ? 'mp' : '');
-      gameCells += `<td><div class="bd-game ${cls}">+${fmtScore(gameTotal)}<span class="bd-sub">${kills}杀 ${rank ? '#' + rank : '—'}</span></div></td>`;
+      gameCells += `<td><div class="bd-game ${cls}">+${fmtScore(gameTotal)}${hitMp ? '<i class="bd-mp">赛</i>' : ''}<span class="bd-sub">${kills}杀 ${rank ? '#' + rank : '—'}</span></div></td>`;
     }
 
     bodyHtml += `
@@ -462,12 +461,12 @@ function render(data) {
             <div class="bd-name-box">
               <div class="bd-name-row">
                 <span class="bd-name" title="${safeId}">${safeId}</span>
-                ${tags}
               </div>
               ${p.tier ? `<span class="bd-tier">${escapeHtml(p.tier)}</span>` : ''}
             </div>
           </div>
         </td>
+        ${showWudao ? `<td><div class="bd-wudao ${wudao > 0 ? 'has' : ''}">${wudao > 0 ? '+' + wudao : '0'}</div></td>` : ''}
         ${gameCells}
         <td><div class="bd-total">${fmtScore(p.total)}</div></td>
       </tr>
@@ -475,7 +474,7 @@ function render(data) {
   });
 
   document.getElementById('boardBody').innerHTML = bodyHtml ||
-    `<tr><td class="board-empty" colspan="${maxGames + 3}">暂无选手数据</td></tr>`;
+    `<tr><td class="board-empty" colspan="${maxGames + 3 + (showWudao ? 1 : 0)}">暂无选手数据</td></tr>`;
 }
 
 const evtSource = new EventSource(API + '/api/events');

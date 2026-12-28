@@ -44,12 +44,13 @@
   .stage-header {
     display: flex; align-items: center;
     padding: 0 6px 14px;
-    border-bottom: 2px solid rgba(225,25,32,.22);
+    border-bottom: 2px solid rgba(240,195,127,.30);
     margin-bottom: 16px; flex-shrink: 0;
   }
   .stage-title {
-    font-size: 28px; font-weight: 900; color: var(--ink);
+    font-size: 28px; font-weight: 900; color: #fff4e6;
     letter-spacing: .08em; display: flex; align-items: center; gap: 12px;
+    text-shadow: 0 2px 16px rgba(10,4,20,.6);
   }
   .stage-title::before {
     content: ''; width: 8px; height: 28px; background: var(--red);
@@ -65,10 +66,11 @@
   .stage-game > span { display: inline-block; transform: skewX(10deg); }
   .stage-progress {
     margin-left: auto; display: flex; align-items: center; gap: 12px;
-    font-size: 15px; color: var(--sub); font-weight: 800;
+    font-size: 15px; color: rgba(255,236,226,.85); font-weight: 800;
+    text-shadow: 0 2px 12px rgba(10,4,20,.5);
   }
   .progress-num { font-family: 'RussoOne', sans-serif; color: var(--red); font-size: 22px; }
-  .progress-track { width: 160px; height: 8px; background: rgba(20,24,32,.12); border-radius: 4px; overflow: hidden; }
+  .progress-track { width: 160px; height: 8px; background: rgba(255,255,255,.20); border-radius: 4px; overflow: hidden; }
   .progress-fill { height: 100%; background: linear-gradient(90deg, #ff5a60, var(--red)); transition: width .4s; }
 
   /* 英雄墙 */
@@ -145,7 +147,6 @@
     font-size: 14px; font-weight: 800; color: var(--sub);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .hw-wide-meta .votes { color: #e06a00; }
   .hw-wide-stats { display: flex; align-items: baseline; gap: 18px; font-size: 13px; font-weight: 700; color: var(--sub); }
   .hw-wide-stats span { white-space: nowrap; }
   .hw-wide-stats b {
@@ -244,10 +245,6 @@
     border-color: #d99a00;
     box-shadow: 0 0 0 2px rgba(217,154,0,.25), 0 12px 26px rgba(217,154,0,.22);
   }
-  .hw-card.top-voted {
-    border-color: var(--red);
-    box-shadow: 0 0 0 2px rgba(225,25,32,.18), 0 12px 26px rgba(225,25,32,.18);
-  }
 
   .hw-left {
     flex: 1; min-width: 0; padding: 16px 8px 14px 22px;
@@ -302,7 +299,6 @@
   }
   .hw-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .hw-mid-meta { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .hw-votes { font-size: 15px; font-weight: 900; color: #e06a00; }
   .hw-hero-name { font-size: 14px; font-weight: 800; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .hw-stats { display: flex; flex-direction: column; gap: 5px; padding-top: 10px; border-top: 1px solid rgba(20,24,32,.10); }
@@ -572,9 +568,6 @@ function renderHeroWall(data) {
   const maxGames = data.maxGames || 5;
   const threshold = data.threshold || 12.5;
 
-  let maxVotes = 0;
-  standings.forEach(p => { if (p.votes > maxVotes) maxVotes = p.votes; });
-
   const ordered = standings.length
     ? standings.map(s => {
         const raw = rawPlayers.find(p => p.id === s.id) || {};
@@ -617,7 +610,6 @@ function renderHeroWall(data) {
     const total = Number(p.total) || 0;
     const place = p.place || '';
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
-    const isTopVoted = maxVotes > 0 && p.votes === maxVotes;
     const isChamp = !!p.isChampion;
     const isMP = total >= threshold && !isChamp;
     const avatarHtml = avatarHtmlOf(p);
@@ -627,7 +619,7 @@ function renderHeroWall(data) {
 
     if (wide) {
       cardsHtml += `
-        <div class="hw-card wide ${hero ? 'filled' : 'empty'} ${isTopVoted ? 'top-voted' : ''} ${isChamp ? 'champion-card' : (isMP ? 'match-point' : '')}">
+        <div class="hw-card wide ${hero ? 'filled' : 'empty'} ${isChamp ? 'champion-card' : (isMP ? 'match-point' : '')}">
           <div class="hw-wide-left">
             <div class="hw-wide-rank ${placeCls}">${place ? '#' + place : '—'}</div>
             <div class="hw-wide-info">
@@ -635,7 +627,7 @@ function renderHeroWall(data) {
                 <div class="hw-wide-name">${safeId}</div>
                 ${tagHtml}
               </div>
-              <div class="hw-wide-meta"><span class="votes">🔥 ${p.votes || 0} 人气</span> · 本局英雄：${hero ? escapeHtml(stripExt(hero)) : '未选择'}</div>
+              <div class="hw-wide-meta">本局英雄：${hero ? escapeHtml(stripExt(hero)) : '未选择'}</div>
               <div class="hw-wide-stats">
                 <span>本局战绩<b>${kills}杀 ${rank ? '#' + rank : '—'}</b></span>
                 <span>本局得分<b class="score-now">+${fmtScore(gameScore)}</b></span>
@@ -652,7 +644,7 @@ function renderHeroWall(data) {
     }
 
     cardsHtml += `
-      <div class="hw-card ${hero ? 'filled' : 'empty'} ${isTopVoted ? 'top-voted' : ''} ${isChamp ? 'champion-card' : (isMP ? 'match-point' : '')}">
+      <div class="hw-card ${hero ? 'filled' : 'empty'} ${isChamp ? 'champion-card' : (isMP ? 'match-point' : '')}">
         <div class="hw-left">
           <div class="hw-top">
             <div class="hw-rank-row">
@@ -665,7 +657,6 @@ function renderHeroWall(data) {
           <div class="hw-mid">
             <div class="hw-avatar">${avatarHtml}</div>
             <div class="hw-mid-meta">
-              <div class="hw-votes">🔥 ${p.votes || 0} 人气</div>
               <div class="hw-hero-name">本局英雄：${hero ? escapeHtml(stripExt(hero)) : '未选择'}</div>
             </div>
           </div>

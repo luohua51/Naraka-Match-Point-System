@@ -44,13 +44,14 @@
   .top-bar {
     display: flex; align-items: center;
     padding-bottom: 12px;
-    border-bottom: 2px solid rgba(225,25,32,.22);
+    border-bottom: 2px solid rgba(240,195,127,.30);
     flex-shrink: 0;
   }
   .top-title {
-    font-size: 28px; font-weight: 900; color: var(--ink);
+    font-size: 28px; font-weight: 900; color: #fff4e6;
     letter-spacing: .08em;
     display: flex; align-items: center; gap: 12px;
+    text-shadow: 0 2px 16px rgba(10,4,20,.6);
   }
   .top-title::before {
     content: ''; width: 8px; height: 28px; background: var(--red);
@@ -73,8 +74,9 @@
   .round-badge > span { display: inline-block; transform: skewX(10deg); }
   .top-right {
     margin-left: auto;
-    font-size: 14px; font-weight: 800; color: var(--sub);
+    font-size: 14px; font-weight: 800; color: rgba(255,236,226,.85);
     display: flex; align-items: center; gap: 18px;
+    text-shadow: 0 2px 12px rgba(10,4,20,.5);
   }
   .top-right b { color: var(--red); font-family: 'RussoOne', sans-serif; font-size: 20px; }
 
@@ -1364,7 +1366,6 @@ function render(data) {
 
   /* 五维能力图（本局战神） */
   const maxKillsAll = Math.max(1, ...rows.map(r => r.gameKills));
-  const maxVotesAll = Math.max(1, ...rows.map(r => r.votes || 0));
   const maxTotalAll = Math.max(0.1, ...rows.map(r => r.totalAfter));
   const playerCount = Math.max(2, rows.length);
   const rankNow = mvp.gameRank || playerCount;
@@ -1372,13 +1373,13 @@ function render(data) {
     { k: '击杀', ratio: Math.min(1, mvp.gameKills / maxKillsAll), text: mvp.gameKills + ' 杀' },
     { k: '得分', ratio: Math.min(1, mvp.gameTotal / Math.max(0.1, maxGameScore)), text: '+' + fmtScore(mvp.gameTotal) },
     { k: '当前名次', ratio: (playerCount - rankNow + 1) / playerCount, text: rankNow + '/' + playerCount },
-    { k: '人气', ratio: Math.min(1, (mvp.votes || 0) / maxVotesAll), text: (mvp.votes || 0) + ' 点' },
     { k: '总积分', ratio: Math.min(1, mvp.totalAfter / maxTotalAll), text: fmtScore(mvp.totalAfter) }
   ];
 
   const RC = 160, RR = 112;
+  const dimStep = 360 / dims.length;
   const rPoint = (i, ratio, rad) => {
-    const a = (-90 + i * 72) * Math.PI / 180;
+    const a = (-90 + i * dimStep) * Math.PI / 180;
     return [RC + Math.cos(a) * rad * ratio, RC + Math.sin(a) * rad * ratio];
   };
   const ptsStr = arr => arr.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
