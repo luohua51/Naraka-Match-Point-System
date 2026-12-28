@@ -759,38 +759,42 @@
       linear-gradient(90deg, rgba(13,8,24,.96) 0%, rgba(16,10,32,.86) 26%, rgba(16,10,32,.45) 52%, rgba(16,10,32,.12) 72%, rgba(13,8,24,.55) 100%),
       linear-gradient(180deg, rgba(13,8,24,.55) 0%, transparent 22%, transparent 68%, rgba(13,8,24,.85) 100%);
   }
-  .parade-label { position: absolute; left: 56px; top: 44px; display: flex; align-items: baseline; gap: 12px; }
-  .parade-label i { display: block; width: 3px; height: 30px; border-radius: 2px; background: linear-gradient(180deg, #f0c37f, #ff6f5e); align-self: center; }
-  .parade-label b { font-size: 26px; letter-spacing: 6px; color: #f0c37f; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+  .parade-label { position: absolute; left: 64px; top: 44px; display: flex; align-items: baseline; gap: 12px; }
+  .parade-label i { display: block; width: 3px; height: 34px; border-radius: 2px; background: linear-gradient(180deg, #f0c37f, #ff6f5e); align-self: center; }
+  .parade-label b { font-size: 30px; letter-spacing: 6px; color: #f0c37f; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
   .parade-label span { font-family: 'RussoOne', sans-serif; font-size: 12px; letter-spacing: 4px; color: rgba(240,195,127,.7); }
   .parade-panel {
-    position: absolute; left: 56px; top: 50%; transform: translateY(-48%);
-    width: 640px; display: flex; flex-direction: column; gap: 18px;
+    position: absolute; left: 64px; top: 50%; transform: translateY(-48%);
+    width: 780px; display: flex; flex-direction: column; gap: 22px;
   }
   .parade-wrap.anim .parade-panel { animation: paradeIn .55s cubic-bezier(.2,.8,.3,1) both; }
   @keyframes paradeIn { from { opacity: 0; transform: translateY(-48%) translateX(-22px); } to { opacity: 1; transform: translateY(-48%); } }
-  .parade-head { display: flex; align-items: flex-end; gap: 20px; }
+  .parade-head { display: flex; align-items: flex-end; gap: 24px; }
   .parade-ava {
-    width: 132px; height: 132px; border-radius: 20px; flex: none; object-fit: cover;
+    width: 160px; height: 160px; border-radius: 22px; flex: none; object-fit: cover;
     background: rgba(255,255,255,.08); border: 2px solid rgba(240,195,127,.75);
-    box-shadow: 0 12px 34px rgba(0,0,0,.5), 0 0 0 6px rgba(240,195,127,.08);
+    box-shadow: 0 14px 38px rgba(0,0,0,.5), 0 0 0 7px rgba(240,195,127,.08);
   }
-  .parade-names { display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; min-width: 0; }
-  .parade-pid { font-size: 54px; font-weight: 900; line-height: 1.05; color: #fff4e6; letter-spacing: 1px; text-shadow: 0 4px 24px rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .parade-gid { font-size: 20px; color: #f0c37f; letter-spacing: 1px; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
-  .parade-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .parade-chip { padding: 6px 14px; border-radius: 999px; font-size: 14px; letter-spacing: 1px; color: #ffe9c7; background: rgba(240,195,127,.14); border: 1px solid rgba(240,195,127,.45); }
+  .parade-names { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; min-width: 0; }
+  .parade-pid { font-size: 66px; font-weight: 900; line-height: 1.05; color: #fff4e6; letter-spacing: 1px; text-shadow: 0 4px 24px rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .parade-gid { font-size: 23px; color: #f0c37f; letter-spacing: 1px; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .parade-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .parade-chip { padding: 7px 17px; border-radius: 999px; font-size: 15.5px; letter-spacing: 1px; color: #ffe9c7; background: rgba(240,195,127,.14); border: 1px solid rgba(240,195,127,.45); }
   .parade-chip.coral { color: #ffd9d2; background: rgba(255,111,94,.16); border-color: rgba(255,111,94,.5); }
-  .parade-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
-  .parade-stat { background: rgba(26,16,48,.55); border: 1px solid rgba(240,195,127,.18); border-radius: 12px; padding: 10px 14px; backdrop-filter: blur(6px); }
-  .parade-stat .k { font-size: 11.5px; color: rgba(205,191,230,.75); letter-spacing: 2px; }
-  .parade-stat .v { font-size: 21px; font-weight: 800; color: #fff4e6; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 段位：不放进卡片框，图标直接立在文字左侧 */
+  .parade-ranks { display: flex; gap: 34px; align-items: flex-end; }
+  .parade-rank { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .parade-rank .k { font-size: 12.5px; color: rgba(205,191,230,.78); letter-spacing: 2px; margin-bottom: 2px; }
+  .parade-rank .nm { font-size: 27px; font-weight: 900; color: #f0c37f; line-height: 1.15; letter-spacing: .5px; text-shadow: 0 3px 18px rgba(0,0,0,.6); white-space: nowrap; }
+  .parade-rank-ico { height: 74px; width: auto; flex: none; filter: drop-shadow(0 8px 20px rgba(0,0,0,.6)); }
+  .parade-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+  .parade-stat { background: rgba(26,16,48,.55); border: 1px solid rgba(240,195,127,.18); border-radius: 12px; padding: 12px 16px; backdrop-filter: blur(6px); }
+  .parade-stat .k { font-size: 12.5px; color: rgba(205,191,230,.75); letter-spacing: 2px; }
+  .parade-stat .v { font-size: 24px; font-weight: 800; color: #fff4e6; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .parade-stat .v.gold { color: #f0c37f; }
-  .parade-stat .v.rank-v { display: flex; align-items: center; gap: 10px; }
-  .parade-rank-ico { height: 54px; width: auto; flex: none; filter: drop-shadow(0 6px 16px rgba(0,0,0,.55)); }
-  .parade-honors { display: flex; flex-wrap: wrap; gap: 8px; }
-  .parade-honor { font-size: 13.5px; padding: 5px 12px; border-radius: 8px; color: #ffe9c7; background: linear-gradient(135deg, rgba(240,195,127,.16), rgba(255,111,94,.10)); border: 1px solid rgba(240,195,127,.32); }
-  .parade-foot { position: absolute; left: 56px; bottom: 34px; font-family: 'RussoOne', sans-serif; font-size: 12px; letter-spacing: 3px; color: rgba(240,195,127,.55); }
+  .parade-honors { display: flex; flex-wrap: wrap; gap: 9px; }
+  .parade-honor { font-size: 15px; padding: 6px 14px; border-radius: 9px; color: #ffe9c7; background: linear-gradient(135deg, rgba(240,195,127,.16), rgba(255,111,94,.10)); border: 1px solid rgba(240,195,127,.32); }
+  .parade-foot { position: absolute; left: 64px; bottom: 34px; font-family: 'RussoOne', sans-serif; font-size: 12px; letter-spacing: 3px; color: rgba(240,195,127,.55); }
   .parade-auto { position: absolute; right: 40px; top: 46px; display: flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: 2px; color: rgba(255,233,199,.75); }
   .parade-auto .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff6f5e; box-shadow: 0 0 8px #ff6f5e; animation: paradePulse 1.4s infinite; }
   @keyframes paradePulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
@@ -1325,21 +1329,21 @@ function renderParade(data) {
   const changed = paradeCurId !== p.id;
   paradeCurId = p.id;
 
-  const rankV = name => {
-    const ico = paradeRankIcon(name);
-    return `<div class="v gold rank-v">
-      <img class="parade-rank-ico" src="${ico}" alt="" onerror="this.remove()">
-      <span>${paradeEsc(name)}</span>
+  const rankItem = (label, name) => `
+    <div class="parade-rank">
+      <img class="parade-rank-ico" src="${paradeRankIcon(name)}" alt="" onerror="this.remove()">
+      <div><div class="k">${label}</div><div class="nm">${paradeEsc(name)}</div></div>
     </div>`;
-  };
 
   const chips = [];
   if (pf.modes) chips.push(`<span class="parade-chip">${paradeEsc(pf.modes)}</span>`);
   if (heroName) chips.push(`<span class="parade-chip coral">本命 · ${paradeEsc(heroName)}</span>`);
 
+  const ranks = [];
+  if (pf.bestRank) ranks.push(rankItem('单/三排最高段位', pf.bestRank));
+  if (pf.tianrenRank) ranks.push(rankItem('天人之战段位', pf.tianrenRank));
+
   const stats = [];
-  if (pf.bestRank) stats.push(`<div class="parade-stat"><div class="k">单/三排最高段位</div>${rankV(pf.bestRank)}</div>`);
-  if (pf.tianrenRank) stats.push(`<div class="parade-stat"><div class="k">天人之战段位</div>${rankV(pf.tianrenRank)}</div>`);
   if (pf.tianrenScore) stats.push(`<div class="parade-stat"><div class="k">天人最高分数</div><div class="v gold">${paradeEsc(pf.tianrenScore)}</div></div>`);
   const dmg = pf.damage || p.damage || '';
   if (dmg) stats.push(`<div class="parade-stat"><div class="k">游戏场伤</div><div class="v gold">${paradeEsc(dmg)}</div></div>`);
@@ -1361,7 +1365,8 @@ function renderParade(data) {
           </div>
         </div>
         ${chips.length ? `<div class="parade-chips">${chips.join('')}</div>` : ''}
-        <div class="parade-stats">${stats.join('') || '<div class="parade-honor">暂未录入档案</div>'}</div>
+        ${ranks.length ? `<div class="parade-ranks">${ranks.join('')}</div>` : ''}
+        ${stats.length ? `<div class="parade-stats">${stats.join('')}</div>` : '<div class="parade-honor">暂未录入档案</div>'}
         ${honors.length ? `<div class="parade-honors">${honors.map(h => `<span class="parade-honor">${paradeEsc(h)}</span>`).join('')}</div>` : ''}
       </div>
       <div class="parade-foot">NARAKA · 2026 SEASON</div>
