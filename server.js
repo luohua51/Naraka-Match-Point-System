@@ -92,6 +92,7 @@ function defaultData() {
     displayMode: 'hero-wall',
     liveBoardVisible: true,
     cardVisible: true,
+    highlightVisible: false,
     summaryGame: 'auto',
     wudaoEnabled: false,
     showWudaoCol: false,
@@ -146,6 +147,7 @@ function normalizeState(s) {
   if (!DISPLAY_MODES.includes(s.displayMode)) s.displayMode = 'hero-wall';
   if (typeof s.liveBoardVisible !== 'boolean') s.liveBoardVisible = true;
   if (typeof s.cardVisible !== 'boolean') s.cardVisible = true;
+  if (typeof s.highlightVisible !== 'boolean') s.highlightVisible = false;
   if (typeof s.wudaoEnabled !== 'boolean') s.wudaoEnabled = false;
   if (typeof s.showWudaoCol !== 'boolean') s.showWudaoCol = false;
   if (typeof s.wudaoMatchVisible !== 'boolean') s.wudaoMatchVisible = false;
@@ -304,6 +306,7 @@ app.post('/api/update', (req, res) => {
   if (ns.displayMode !== undefined && DISPLAY_MODES.includes(ns.displayMode)) state.displayMode = ns.displayMode;
   if (typeof ns.liveBoardVisible === 'boolean') state.liveBoardVisible = ns.liveBoardVisible;
   if (typeof ns.cardVisible === 'boolean') state.cardVisible = ns.cardVisible;
+  if (typeof ns.highlightVisible === 'boolean') state.highlightVisible = ns.highlightVisible;
   if (typeof ns.wudaoEnabled === 'boolean') {
     state.wudaoEnabled = ns.wudaoEnabled;
     if (!state.wudaoEnabled) {
@@ -325,13 +328,14 @@ app.post('/api/update', (req, res) => {
 
 app.post('/api/display/mode', (req, res) => {
   const {
-    mode, liveBoardVisible, cardVisible, cardPlayerId, summaryGame,
+    mode, liveBoardVisible, cardVisible, cardPlayerId, summaryGame, highlightVisible,
     wudaoEnabled, showWudaoCol, wudaoMatchVisible, wudaoPlayerA, wudaoPlayerB
   } = req.body || {};
 
   if (mode && DISPLAY_MODES.includes(mode)) state.displayMode = mode;
   if (typeof liveBoardVisible === 'boolean') state.liveBoardVisible = liveBoardVisible;
   if (typeof cardVisible === 'boolean') state.cardVisible = cardVisible;
+  if (typeof highlightVisible === 'boolean') state.highlightVisible = highlightVisible;
   if (cardPlayerId !== undefined) state.cardPlayerId = cardPlayerId;
   if (summaryGame !== undefined) state.summaryGame = normalizeSummaryGame(summaryGame);
   if (typeof wudaoEnabled === 'boolean') {

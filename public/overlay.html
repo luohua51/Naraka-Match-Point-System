@@ -10,12 +10,14 @@
     font-display: swap;
   }
   :root {
-    --red: #e11920;
-    --red-dark: #b50f15;
-    --ink: #151820;
-    --sub: #5a6270;
-    --line: rgba(20,24,32,.14);
-    --glass: rgba(255,255,255,.93);
+    --red: #ff6f5e;
+    --red-dark: #e0503f;
+    --gold: #f0c37f;
+    --gold-soft: #ffd9ae;
+    --ink: #f7f1ff;
+    --sub: #c2b3dd;
+    --line: rgba(240,195,127,.22);
+    --glass: rgba(26,18,44,.80);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
@@ -30,10 +32,10 @@
   #liveBoard {
     position: fixed; left: 24px; top: 22px;
     width: 372px;
-    background: var(--glass);
+    background: linear-gradient(180deg, rgba(46,32,74,.86), rgba(24,16,40,.88));
     border: 1px solid var(--line);
     border-radius: 10px;
-    box-shadow: 0 10px 26px rgba(18,22,30,.15);
+    box-shadow: 0 14px 34px rgba(8,4,18,.5);
     overflow: hidden;
     backdrop-filter: blur(10px);
     display: none;
@@ -42,22 +44,23 @@
   #liveBoard.show { display: block; }
   #liveBoard::before {
     content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-    background: var(--red); z-index: 2;
+    background: linear-gradient(180deg, #ffe0b8, #d99a00); z-index: 2;
   }
   .lb-head {
     display: flex; align-items: center; justify-content: space-between;
     padding: 8px 12px 8px 16px;
-    background: linear-gradient(90deg, #1a1e26, #2a303c);
-    color: #fff; font-weight: 900; font-size: 15px; letter-spacing: .06em;
+    background: linear-gradient(90deg, rgba(240,195,127,.22), rgba(240,195,127,.06) 70%, transparent);
+    border-bottom: 1px solid rgba(240,195,127,.16);
+    color: var(--gold-soft); font-weight: 900; font-size: 15px; letter-spacing: .06em;
   }
-  .lb-head .game { font-family: 'RussoOne', sans-serif; color: #ff8085; font-size: 14px; }
+  .lb-head .game { font-family: 'RussoOne', sans-serif; color: #ffb3a6; font-size: 14px; }
   .lb-cols {
     display: grid;
     grid-template-columns: 26px 1fr 40px 60px 64px;
     align-items: center; gap: 4px;
     padding: 6px 10px 6px 14px;
-    background: rgba(20,24,32,.06);
-    border-bottom: 1px solid rgba(20,24,32,.10);
+    background: rgba(255,255,255,.05);
+    border-bottom: 1px solid rgba(255,255,255,.08);
     font-size: 12px; font-weight: 900; color: var(--sub);
     text-align: center;
   }
@@ -70,14 +73,14 @@
     grid-template-columns: 26px 1fr 40px 60px 64px;
     align-items: center; gap: 4px;
     padding: 4px 10px 4px 14px;
-    border-bottom: 1px solid rgba(20,24,32,.06);
+    border-bottom: 1px solid rgba(255,255,255,.06);
   }
   .lb-row:last-child { border-bottom: none; }
-  .lb-row.mp-row { background: rgba(225,25,32,.055); }
-  .lb-rank { font-family: 'RussoOne', sans-serif; font-size: 15px; color: var(--sub); text-align: center; }
-  .lb-rank.p1 { color: #d99a00; }
-  .lb-rank.p2 { color: #6e7787; }
-  .lb-rank.p3 { color: #b86b35; }
+  .lb-row.mp-row { background: rgba(255,111,94,.10); }
+  .lb-rank { font-family: 'RussoOne', sans-serif; font-size: 15px; color: rgba(194,179,221,.8); text-align: center; }
+  .lb-rank.p1 { color: var(--gold); }
+  .lb-rank.p2 { color: #dcd3ec; }
+  .lb-rank.p3 { color: #dda36f; }
   .lb-name {
     display: flex; align-items: center; gap: 4px; min-width: 0;
     font-family: 'RussoOne', "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -90,22 +93,23 @@
   .lb-mp-tag {
     flex-shrink: 0;
     font-size: 10px; font-weight: 900; color: #fff;
-    background: var(--red); padding: 1px 4px; border-radius: 3px;
+    background: linear-gradient(135deg, #ff8168, var(--red-dark));
+    padding: 1px 4px; border-radius: 3px;
     line-height: 1.3; font-family: "Microsoft YaHei", sans-serif;
   }
   .lb-mp-tag.champ {
-    background: linear-gradient(135deg, #ffe9a8, #e6c377);
-    color: #151820;
+    background: linear-gradient(135deg, #ffe9a8, #e0a860);
+    color: #2c1a08;
   }
   .lb-hero {
     width: 34px; height: 34px; border-radius: 7px; overflow: hidden;
-    border: 1.5px solid rgba(20,24,32,.18); background: #e9edf2; margin: 0 auto;
+    border: 1.5px solid rgba(240,195,127,.28); background: rgba(255,255,255,.07); margin: 0 auto;
     display: flex; align-items: center; justify-content: center;
     font-size: 13px; font-weight: 800; color: var(--sub); transition: all .25s;
   }
   .lb-hero img { width: 100%; height: 100%; object-fit: cover; }
-  .lb-hero.dead { filter: grayscale(1) brightness(.72); opacity: .45; border-color: rgba(20,24,32,.12); }
-  .lb-hero.alive { border-color: rgba(225,25,32,.55); box-shadow: 0 0 6px rgba(225,25,32,.25); }
+  .lb-hero.dead { filter: grayscale(1) brightness(.72); opacity: .45; border-color: rgba(255,255,255,.12); }
+  .lb-hero.alive { border-color: rgba(255,111,94,.6); box-shadow: 0 0 8px rgba(255,111,94,.28); }
   .lb-kills { text-align: center; font-family: 'RussoOne', sans-serif; font-size: 17px; color: var(--ink); font-weight: 700; }
   .lb-total { text-align: right; font-family: 'RussoOne', sans-serif; font-size: 19px; color: var(--red); padding-right: 2px; }
 
@@ -121,23 +125,23 @@
 
   .dc-bg {
     position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(244,247,251,.92));
-    border: 1px solid rgba(225,25,32,.28);
+    background: linear-gradient(135deg, rgba(46,32,74,.90), rgba(24,16,40,.92));
+    border: 1px solid rgba(240,195,127,.28);
     border-radius: 13px;
-    box-shadow: 0 14px 34px rgba(18,22,30,.17);
+    box-shadow: 0 18px 40px rgba(8,4,18,.55);
     overflow: hidden;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     z-index: 1;
   }
   .dc-bg::before {
     content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
-    background: linear-gradient(180deg, #ff4b52, var(--red-dark));
+    background: linear-gradient(180deg, #ffe0b8, #e0a860);
     z-index: 2;
   }
   .dc-bg::after {
     content: ''; position: absolute; right: -32px; top: -32px;
     width: 130px; height: 130px;
-    background: linear-gradient(135deg, transparent 45%, rgba(225,25,32,.10) 45%);
+    background: linear-gradient(135deg, transparent 45%, rgba(240,195,127,.16) 45%);
     pointer-events: none;
   }
 
@@ -155,23 +159,24 @@
   }
   .dc-tag-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; flex-wrap: wrap; }
   .dc-tag {
-    display: inline-block; font-size: 13px; font-weight: 900; color: #fff;
-    background: #1a1e26; padding: 3px 11px; border-radius: 4px;
+    display: inline-block; font-size: 13px; font-weight: 900; color: var(--gold-soft);
+    background: rgba(240,195,127,.16); border: 1px solid rgba(240,195,127,.32);
+    padding: 3px 11px; border-radius: 4px;
     transform: skewX(-8deg);
   }
   .dc-tag > span { display: inline-block; transform: skewX(8deg); }
   .dc-mp-badge {
     display: none; font-size: 13px; font-weight: 900; color: #fff;
-    background: linear-gradient(135deg, #ff2a32, var(--red-dark));
+    background: linear-gradient(135deg, #ff8168, var(--red-dark));
     padding: 3px 11px; border-radius: 4px;
     transform: skewX(-8deg);
-    box-shadow: 0 4px 12px rgba(225,25,32,.32);
+    box-shadow: 0 4px 12px rgba(224,80,63,.35);
   }
   .dc-mp-badge > span { display: inline-block; transform: skewX(8deg); }
   .dc-mp-badge.champ {
-    background: linear-gradient(135deg, #ffe9a8, #e6c377);
-    color: #151820;
-    box-shadow: 0 4px 12px rgba(217,154,0,.32);
+    background: linear-gradient(135deg, #ffe9a8, #e0a860);
+    color: #2c1a08;
+    box-shadow: 0 4px 12px rgba(224,168,96,.35);
   }
   .dc-meta {
     font-size: 12px; font-weight: 800; color: var(--sub);
@@ -209,14 +214,14 @@
     position: absolute;
     left: 0; right: 0; bottom: 0;
     height: 56px;
-    background: linear-gradient(to top, rgba(246,248,251,.96), transparent);
+    background: linear-gradient(to top, rgba(24,16,40,.96), transparent);
     pointer-events: none;
   }
   .dc-hero .placeholder {
     width: 100%; height: 100%;
     display: flex; align-items: center; justify-content: center;
     font-family: 'RussoOne', serif; font-size: 110px;
-    color: rgba(20,24,32,.12);
+    color: rgba(194,179,221,.16);
   }
 
   /* 武道对决：左右中间小卡片 */
@@ -229,10 +234,10 @@
     display: none;
     align-items: center;
     gap: 12px;
-    background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(244,247,251,.92));
-    border: 1px solid rgba(225,25,32,.30);
+    background: linear-gradient(135deg, rgba(46,32,74,.90), rgba(24,16,40,.92));
+    border: 1px solid rgba(240,195,127,.30);
     border-radius: 12px;
-    box-shadow: 0 12px 28px rgba(18,22,30,.18);
+    box-shadow: 0 16px 36px rgba(8,4,18,.55);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     z-index: 30;
     overflow: hidden;
@@ -244,27 +249,28 @@
   }
   .wudao-duel-card.left {
     left: 24px;
-    border-left: 5px solid var(--red);
+    border-left: 5px solid #e0a860;
   }
   .wudao-duel-card.right {
     right: 24px;
-    border-right: 5px solid var(--red);
+    border-right: 5px solid #e0a860;
     flex-direction: row-reverse;
     padding: 10px 12px 10px 16px;
     text-align: right;
   }
   .duel-avatar {
     width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
-    border: 2px solid rgba(225,25,32,.5);
-    background: #e9edf2; overflow: hidden;
+    border: 2px solid rgba(240,195,127,.55);
+    background: rgba(255,255,255,.08); overflow: hidden;
     display: flex; align-items: center; justify-content: center;
-    font-family: 'RussoOne', sans-serif; font-size: 20px; color: var(--red); font-weight: 900;
-    box-shadow: 0 4px 10px rgba(225,25,32,.16);
+    font-family: 'RussoOne', sans-serif; font-size: 20px; color: var(--gold-soft); font-weight: 900;
+    box-shadow: 0 4px 12px rgba(224,168,96,.22);
   }
   .duel-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .duel-info { min-width: 0; flex: 1; }
   .duel-label {
-    font-size: 10px; font-weight: 900; color: #fff; background: var(--red);
+    font-size: 10px; font-weight: 900; color: #2c1a08;
+    background: linear-gradient(135deg, #ffe0b8, #e0a860);
     display: inline-block; padding: 1px 6px; border-radius: 3px;
     letter-spacing: .08em; margin-bottom: 3px;
   }
@@ -274,6 +280,39 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .duel-idle { font-size: 13px; color: var(--sub); font-weight: 700; }
+
+  /* 高光回放：左上角文字标识 */
+  #highlightBoard {
+    position: fixed; left: 26px; top: 24px;
+    display: none; z-index: 12;
+  }
+  #highlightBoard.show { display: block; animation: hlIn .4s ease-out; }
+  @keyframes hlIn {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: none; }
+  }
+  .hl-badge {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 9px 18px; border-radius: 8px;
+    background: linear-gradient(135deg, rgba(46,32,74,.90), rgba(24,16,40,.92));
+    border: 1px solid rgba(240,195,127,.45);
+    box-shadow: 0 14px 32px rgba(8,4,18,.5);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .hl-badge::before {
+    content: ''; width: 5px; height: 20px; border-radius: 1px; flex-shrink: 0;
+    background: linear-gradient(180deg, #ffe0b8, #d99a00);
+    transform: skewX(-14deg);
+  }
+  .hl-title {
+    font-size: 22px; font-weight: 900; letter-spacing: .14em; line-height: 1.2;
+    background: linear-gradient(180deg, #fff6e8 10%, #f0c37f 66%, #d7a35d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hl-sub {
+    font-family: 'RussoOne', sans-serif; font-size: 11px; letter-spacing: .18em;
+    color: rgba(255,217,174,.72);
+  }
 </style>
 </head>
 <body>
@@ -333,6 +372,13 @@
   <div class="duel-info">
     <div class="duel-label">武道对决</div>
     <div class="duel-name" id="wudaoRightName">待选择</div>
+  </div>
+</div>
+
+<div id="highlightBoard">
+  <div class="hl-badge">
+    <span class="hl-title">高光回放</span>
+    <span class="hl-sub">HIGHLIGHT REPLAY</span>
   </div>
 </div>
 
@@ -402,11 +448,13 @@ function render(data) {
   const wudaoOn = !!data.wudaoEnabled;
 
   const duelVisible = wudaoOn && !!data.wudaoMatchVisible;
-  const liveVisible = !duelVisible && data.liveBoardVisible !== false;
+  const highlightVisible = !duelVisible && !!data.highlightVisible;
+  const liveVisible = !duelVisible && !highlightVisible && data.liveBoardVisible !== false;
   const cardVisible = !duelVisible && data.cardVisible !== false && !!data.cardPlayerId;
 
   document.getElementById('liveBoard').classList.toggle('show', liveVisible);
   document.getElementById('directorCard').classList.toggle('show', cardVisible);
+  document.getElementById('highlightBoard').classList.toggle('show', highlightVisible);
 
   const leftCard = document.getElementById('wudaoLeftCard');
   const rightCard = document.getElementById('wudaoRightCard');
@@ -473,7 +521,7 @@ function render(data) {
     `;
   });
   document.getElementById('lbList').innerHTML =
-    listHtml || '<div style="padding:12px;text-align:center;color:#888;font-size:13px;">等待数据…</div>';
+    listHtml || '<div style="padding:12px;text-align:center;color:#b8a9cc;font-size:13px;">等待数据…</div>';
 
   if (cardVisible) {
     const p = sorted.find(x => x.id === data.cardPlayerId) || players.find(x => x.id === data.cardPlayerId);

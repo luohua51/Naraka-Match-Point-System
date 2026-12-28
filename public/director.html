@@ -22,7 +22,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     min-height: 100vh; padding: 20px;
-    background: #eef1f5 url('/bg/hengbg.png') center / cover fixed no-repeat;
+    background: #eef1f5 url('/bg/hengbg.webp') center / cover fixed no-repeat;
     color: var(--ink);
     font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
   }
@@ -291,6 +291,13 @@
         </div>
         <div class="switch-pill"></div>
       </div>
+      <div class="switch-card" id="highlightSwitch" onclick="toggleHighlight()">
+        <div>
+          <div class="sc-label">左上 · 高光回放</div>
+          <div class="sc-desc">左上角只显示「高光回放」文字标识，与实时战绩榜互斥</div>
+        </div>
+        <div class="switch-pill"></div>
+      </div>
     </div>
   </div>
 
@@ -364,6 +371,7 @@ async function loadState() {
     state = await res.json();
     if (state.liveBoardVisible === undefined) state.liveBoardVisible = true;
     if (state.cardVisible === undefined) state.cardVisible = true;
+    if (state.highlightVisible === undefined) state.highlightVisible = false;
     if (!state.displayMode) state.displayMode = 'hero-wall';
     if (state.summaryGame === undefined) state.summaryGame = 'auto';
     if (state.showWudaoCol === undefined) state.showWudaoCol = false;
@@ -400,6 +408,10 @@ function toggleLiveBoard() {
 function toggleCardVisible() {
   const next = !(state?.cardVisible !== false);
   pushDisplayPatch({ cardVisible: next });
+}
+function toggleHighlight() {
+  const next = !(state?.highlightVisible === true);
+  pushDisplayPatch({ highlightVisible: next });
 }
 function selectCardPlayer(id) {
   const cur = state?.cardPlayerId || '';
@@ -494,6 +506,7 @@ function renderAll() {
 
   document.getElementById('liveSwitch').classList.toggle('on', state.liveBoardVisible !== false);
   document.getElementById('cardSwitch').classList.toggle('on', state.cardVisible !== false);
+  document.getElementById('highlightSwitch').classList.toggle('on', !!state.highlightVisible);
 
   // 武道对决下拉
   const selA = document.getElementById('wudaoSelA');
@@ -544,6 +557,7 @@ evtSource.onmessage = e => {
     if (data.displayMode !== undefined) state.displayMode = data.displayMode;
     if (data.liveBoardVisible !== undefined) state.liveBoardVisible = data.liveBoardVisible;
     if (data.cardVisible !== undefined) state.cardVisible = data.cardVisible;
+    if (data.highlightVisible !== undefined) state.highlightVisible = data.highlightVisible;
     if (data.cardPlayerId !== undefined) state.cardPlayerId = data.cardPlayerId;
     if (data.summaryGame !== undefined) state.summaryGame = data.summaryGame;
     if (data.wudaoEnabled !== undefined) state.wudaoEnabled = data.wudaoEnabled;
