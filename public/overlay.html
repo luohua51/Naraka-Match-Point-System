@@ -508,7 +508,7 @@ function render(data) {
       : '?';
 
     listHtml += `
-      <div class="lb-row ${isMP ? 'mp-row' : ''}">
+      <div class="lb-row ${isMP ? 'mp-row' : ''}" data-id="${safeId}">
         <div class="lb-rank ${placeCls}">${place}</div>
         <div class="lb-name" title="${safeId}">
           <span class="lb-name-text">${safeId}</span>
@@ -520,8 +520,23 @@ function render(data) {
       </div>
     `;
   });
-  document.getElementById('lbList').innerHTML =
-    listHtml || '<div style="padding:12px;text-align:center;color:#b8a9cc;font-size:13px;">等待数据…</div>';
+  const lbList = document.getElementById('lbList');
+  const prevTops = new Map();
+  lbList.querySelectorAll('.lb-row[data-id]').forEach(el => {
+    prevTops.set(el.dataset.id, el.getBoundingClientRect().top);
+  });
+  lbList.innerHTML = listHtml || '<div style="padding:12px;text-align:center;color:#b8a9cc;font-size:13px;">等待数据…</div>';
+  // 分数变动导致名次变化时，让原本的行从旧位置滑到新位置
+  lbList.querySelectorAll('.lb-row[data-id]').forEach(el => {
+    const before = prevTops.get(el.dataset.id);
+    if (before === undefined) return;
+    const delta = before - el.getBoundingClientRect().top;
+    if (Math.abs(delta) < 1) return;
+    el.animate(
+      [{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }],
+      { duration: 480, easing: 'cubic-bezier(.22,.8,.24,1)' }
+    );
+  });
 
   if (cardVisible) {
     const p = sorted.find(x => x.id === data.cardPlayerId) || players.find(x => x.id === data.cardPlayerId);

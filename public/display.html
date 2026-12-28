@@ -93,12 +93,12 @@
   .stage-body.board-open .wall-pane { opacity: 0; pointer-events: none; }
   .stage-body.board-split .wall-pane { right: 556px; }
   .board-pane {
-    position: absolute; right: 0; top: 0; bottom: 0; width: 100%;
+    position: absolute; right: 0; top: 0; bottom: 0; width: 540px;
     transform: translateX(100%);
     transition: transform .5s cubic-bezier(.4,0,.2,1), width .5s cubic-bezier(.4,0,.2,1);
   }
-  .stage-body.board-open .board-pane { transform: translateX(0); }
-  .stage-body.board-split .board-pane { width: 540px; transform: translateX(0); }
+  .stage-body.board-open .board-pane { width: 100%; transform: translateX(0); }
+  .stage-body.board-split .board-pane { transform: translateX(0); }
   .board-layer { position: absolute; inset: 0; }
   .board-mini { transition: opacity .25s ease; }
   .stage-body.board-open .board-mini { opacity: 0; pointer-events: none; }
