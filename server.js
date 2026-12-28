@@ -65,6 +65,29 @@ const MAX_PLAYERS = 16;
 const DISPLAY_MODES = ['hero-wall', 'scoreboard', 'hero-wall-board', 'hidden'];
 const DEFAULT_THRESHOLD = 12.5;
 
+// 天选之人（排位）：单/三排常用段位
+const RANK_QV = ['无间修罗', '无双修罗', '无相龙王', '无量梵天'];
+// 天人之战：按分数区间自动判定
+const RANK_TIANREN = [
+  { name: '凡尘武师', min: 3000 },
+  { name: '绝顶高手', min: 3500 },
+  { name: '云霄武圣', min: 4000 },
+  { name: '星月宗师', min: 4500 },
+  { name: '日曜名宿', min: 5000 },
+  { name: '穹苍魁首', min: 5500 },
+  { name: '御天尊者', min: 6000 },
+  { name: '劫虚圣主', min: 6500 },
+  { name: '无间泰斗', min: 7000 }
+];
+
+function tianrenRankOf(score) {
+  const s = Number(score);
+  if (!isFinite(s) || s <= 0) return '';
+  let cur = '';
+  RANK_TIANREN.forEach(t => { if (s >= t.min) cur = t.name; });
+  return cur;
+}
+
 function defaultProfile() {
   return {
     gameId: '', modes: '', bestRank: '', tianrenScore: '',
@@ -113,7 +136,7 @@ function defaultData() {
 }
 
 function normalizeSummaryGame(val) {
-  if (val === 'hidden' || val === 'auto' || val === 'champion' || val === 'standings') return val;
+  if (val === 'hidden' || val === 'auto' || val === 'champion' || val === 'standings' || val === 'parade') return val;
   const n = parseInt(val, 10);
   if (!isNaN(n) && n >= 0 && n < 16) return n;
   return 'auto';
@@ -141,6 +164,7 @@ function normalizeState(s) {
     Object.keys(p.profile).forEach(k => {
       if (typeof p.profile[k] !== 'string') p.profile[k] = String(p.profile[k] == null ? '' : p.profile[k]);
     });
+    p.profile.tianrenRank = tianrenRankOf(p.profile.tianrenScore);
 
     while (p.heroes.length < s.maxGames) p.heroes.push('');
     while (p.kills.length  < s.maxGames) p.kills.push(0);
@@ -267,7 +291,7 @@ function computeStandings(s) {
 let clients = [];
 function broadcast() {
   const standings = computeStandings(state);
-  const payload = JSON.stringify({ ...state, standings });
+  const payload = JSON.stringify({ ...state, standings, ranks: { qv: RANK_QV, tianren: RANK_TIANREN } });
   clients.forEach(client => { try { client.res.write(`data: ${payload}\n\n`); } catch (e) {} });
 }
 
@@ -279,7 +303,7 @@ app.get('/api/events', (req, res) => {
   res.flushHeaders();
   const client = { id: Date.now() + Math.random(), res };
   clients.push(client);
-  res.write(`data: ${JSON.stringify({ ...state, standings: computeStandings(state) })}\n\n`);
+  res.write(`data: ${JSON.stringify({ ...state, standings: computeStandings(state), ranks: { qv: RANK_QV, tianren: RANK_TIANREN } })}\n\n`);
   const heartbeat = setInterval(() => { try { res.write(': ping\n\n'); } catch (e) {} }, 25000);
   req.on('close', () => { clearInterval(heartbeat); clients = clients.filter(c => c.id !== client.id); });
 });
@@ -288,6 +312,7 @@ app.get('/api/state', (req, res) => {
   res.json({
     ...state,
     standings: computeStandings(state),
+    ranks: { qv: RANK_QV, tianren: RANK_TIANREN },
     assets: {
       heroes: getAssetFiles('heroes'),
       heroIcons: getAssetFiles('hero_icons'),

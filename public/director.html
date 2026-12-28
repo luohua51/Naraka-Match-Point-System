@@ -72,6 +72,7 @@
   }
   .mode-btn:hover { border-color: rgba(225,25,32,.45); }
   .mode-btn.active { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 8px 20px rgba(225,25,32,.28); }
+  .mode-btn.chosen { background: #2b2140; border-color: rgba(240,195,127,.85); color: #ffe9c7; font-weight: 800; }
   .mode-btn.danger { color: var(--red); border-color: rgba(225,25,32,.35); }
   .mode-btn.danger.active { background: var(--red); color: #fff; }
 
@@ -325,15 +326,15 @@
 
   <!-- 选手巡礼 -->
   <div class="panel">
-    <div class="panel-title">赛前预热 · 选手巡礼（parade.html 独立场景）</div>
+    <div class="panel-title">赛前预热 · 选手巡礼（summary.html 场景）</div>
     <div class="summary-grid">
-      <button type="button" class="mode-btn" onclick="openParadeControl()">🎬 打开巡礼控制台</button>
-      <button type="button" class="mode-btn" onclick="setParadeVisible(true)">👁 显示巡礼</button>
-      <button type="button" class="mode-btn danger" onclick="setParadeVisible(false)">🚫 隐藏巡礼</button>
+      <button type="button" class="mode-btn" onclick="setSummaryGame('parade')">🎬 选手巡礼</button>
+      <button type="button" class="mode-btn" id="paradeAutoBtn" onclick="toggleParadeAuto()">▶ 自动轮播</button>
+      <button type="button" class="mode-btn danger" onclick="setSummaryGame('hidden')">🚫 隐藏</button>
+      <span id="paradePlayerBtns" style="display:contents"></span>
     </div>
     <div class="summary-tip">
-      <span>OBS 独立浏览器源地址：<code>/parade.html</code>；控制台里可选人或自动轮播</span>
-      <a href="/parade.html" target="_blank" style="color:var(--red); font-weight:800; text-decoration:none;">新窗口打开预览 ↗</a>
+      <span>点选手名字即切到他的巡礼画面；自动轮播每 10 秒换一位（服务端计时，关页面也继续）</span>
     </div>
   </div>
 </div>
@@ -434,24 +435,44 @@ function selectCardPlayer(id) {
 }
 function setSummaryGame(val) {
   let target = val;
-  if (val === 'auto' || val === 'hidden' || val === 'champion' || val === 'standings') target = val;
+  if (val === 'auto' || val === 'hidden' || val === 'champion' || val === 'standings' || val === 'parade') target = val;
   else target = parseInt(val, 10);
   pushDisplayPatch({ summaryGame: target });
 }
 
-function openParadeControl() {
-  window.open('/parade-control.html', '_blank');
-}
-
-async function setParadeVisible(visible) {
+async function postParade(patch) {
   try {
     const r = await fetch(API + '/api/parade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visible })
+      body: JSON.stringify(patch)
     });
-    const j = await r.json();
-    if (j.ok) showToast(visible ? '已显示选手巡礼' : '已隐藏选手巡礼');
-  } catch (e) { showToast('操作失败：' + e.message); }
+    return await r.json();
+  } catch (e) { showToast('操作失败：' + e.message); return null; }
+}
+
+async function pickParadePlayer(id) {
+  await postParade({ playerId: id, visible: true });
+  setSummaryGame('parade');
+}
+
+async function toggleParadeAuto() {
+  const next = !(state && state.parade && state.parade.auto);
+  await postParade({ auto: next, visible: true });
+  showToast(next ? '自动轮播已开启（10 秒 / 位）' : '自动轮播已暂停');
+}
+
+function renderParadeBtns() {
+  const box = document.getElementById('paradePlayerBtns');
+  const btn = document.getElementById('paradeAutoBtn');
+  if (!box || !state) return;
+  const parade = state.parade || {};
+  if (btn) {
+    btn.classList.toggle('chosen', !!parade.auto);
+    btn.textContent = parade.auto ? '⏸ 暂停轮播' : '▶ 自动轮播';
+  }
+  box.innerHTML = (state.players || []).filter(p => p.id).map(p =>
+    `<button type="button" class="mode-btn ${parade.playerId === p.id ? 'chosen' : ''}" onclick="pickParadePlayer(decodeURIComponent('${encodeURIComponent(p.id)}'))">${p.id}</button>`
+  ).join('');
 }
 
 function toggleShowWudaoCol() {
@@ -494,6 +515,8 @@ function renderAll() {
   document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.mode === state.displayMode);
   });
+
+  renderParadeBtns();
 
   const curSummary = String(state.summaryGame ?? 'auto');
   const sgBtns = document.getElementById('summaryGameBtns');

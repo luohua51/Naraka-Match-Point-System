@@ -39,10 +39,11 @@
         "gameId": "Timon丶",
         "modes": "单/三排",
         "bestRank": "无间修罗",
-        "tianrenScore": "4500",
+        "tianrenScore": "5200",
         "hero": "妖刀姬.webp",
         "damage": "12500",
-        "honors": "天人 500 强\n国服前 100 妖刀姬"
+        "honors": "天人 500 强\n国服前 100 妖刀姬",
+        "tianrenRank": "日曜名宿"
       }
     },
     {
@@ -89,7 +90,8 @@
         "damage": "",
         "honors": "",
         "rankSolo": "",
-        "rankTrio": ""
+        "rankTrio": "",
+        "tianrenRank": ""
       }
     },
     {
@@ -136,7 +138,8 @@
         "damage": "",
         "honors": "",
         "rankSolo": "",
-        "rankTrio": ""
+        "rankTrio": "",
+        "tianrenRank": ""
       }
     },
     {
@@ -183,7 +186,8 @@
         "damage": "",
         "honors": "",
         "rankSolo": "",
-        "rankTrio": ""
+        "rankTrio": "",
+        "tianrenRank": ""
       }
     },
     {
@@ -230,7 +234,8 @@
         "damage": "",
         "honors": "",
         "rankSolo": "",
-        "rankTrio": ""
+        "rankTrio": "",
+        "tianrenRank": ""
       }
     },
     {
@@ -277,7 +282,8 @@
         "damage": "",
         "honors": "",
         "rankSolo": "",
-        "rankTrio": ""
+        "rankTrio": "",
+        "tianrenRank": ""
       }
     },
     {
@@ -324,7 +330,8 @@
         "damage": "",
         "honors": "",
         "rankSolo": "",
-        "rankTrio": ""
+        "rankTrio": "",
+        "tianrenRank": ""
       }
     },
     {
@@ -371,7 +378,8 @@
         "damage": "",
         "honors": "",
         "rankSolo": "",
-        "rankTrio": ""
+        "rankTrio": "",
+        "tianrenRank": ""
       }
     }
   ],
@@ -387,7 +395,7 @@
   "liveBoardVisible": true,
   "cardVisible": true,
   "highlightVisible": false,
-  "summaryGame": "auto",
+  "summaryGame": "parade",
   "parade": {
     "visible": true,
     "playerId": "Timon",

@@ -745,7 +745,56 @@
     align-items: center; justify-content: center; gap: 10px;
     color: var(--sub); font-size: 22px; font-weight: 800;
   }
-  .empty-state small { font-size: 15px; font-weight: 600; }</style>
+  .empty-state small { font-size: 15px; font-weight: 600; }  /* ====== 选手巡礼（赛前预热场景） ====== */
+  .parade-wrap { position: fixed; inset: 0; overflow: hidden; z-index: 5; }
+  .parade-bg {
+    position: absolute; inset: 0;
+    background-position: center top; background-size: cover; background-repeat: no-repeat;
+  }
+  .parade-wrap.anim .parade-bg { animation: paradeFade .75s ease both; }
+  @keyframes paradeFade { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
+  .parade-shade {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(13,8,24,.96) 0%, rgba(16,10,32,.86) 26%, rgba(16,10,32,.45) 52%, rgba(16,10,32,.12) 72%, rgba(13,8,24,.55) 100%),
+      linear-gradient(180deg, rgba(13,8,24,.55) 0%, transparent 22%, transparent 68%, rgba(13,8,24,.85) 100%);
+  }
+  .parade-label { position: absolute; left: 56px; top: 44px; display: flex; align-items: baseline; gap: 12px; }
+  .parade-label i { display: block; width: 3px; height: 30px; border-radius: 2px; background: linear-gradient(180deg, #f0c37f, #ff6f5e); align-self: center; }
+  .parade-label b { font-size: 26px; letter-spacing: 6px; color: #f0c37f; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+  .parade-label span { font-family: 'RussoOne', sans-serif; font-size: 12px; letter-spacing: 4px; color: rgba(240,195,127,.7); }
+  .parade-panel {
+    position: absolute; left: 56px; top: 50%; transform: translateY(-48%);
+    width: 640px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .parade-wrap.anim .parade-panel { animation: paradeIn .55s cubic-bezier(.2,.8,.3,1) both; }
+  @keyframes paradeIn { from { opacity: 0; transform: translateY(-48%) translateX(-22px); } to { opacity: 1; transform: translateY(-48%); } }
+  .parade-head { display: flex; align-items: flex-end; gap: 20px; }
+  .parade-ava {
+    width: 132px; height: 132px; border-radius: 20px; flex: none; object-fit: cover;
+    background: rgba(255,255,255,.08); border: 2px solid rgba(240,195,127,.75);
+    box-shadow: 0 12px 34px rgba(0,0,0,.5), 0 0 0 6px rgba(240,195,127,.08);
+  }
+  .parade-names { display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; min-width: 0; }
+  .parade-pid { font-size: 54px; font-weight: 900; line-height: 1.05; color: #fff4e6; letter-spacing: 1px; text-shadow: 0 4px 24px rgba(0,0,0,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .parade-gid { font-size: 20px; color: #f0c37f; letter-spacing: 1px; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .parade-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .parade-chip { padding: 6px 14px; border-radius: 999px; font-size: 14px; letter-spacing: 1px; color: #ffe9c7; background: rgba(240,195,127,.14); border: 1px solid rgba(240,195,127,.45); }
+  .parade-chip.coral { color: #ffd9d2; background: rgba(255,111,94,.16); border-color: rgba(255,111,94,.5); }
+  .parade-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
+  .parade-stat { background: rgba(26,16,48,.55); border: 1px solid rgba(240,195,127,.18); border-radius: 12px; padding: 10px 14px; backdrop-filter: blur(6px); }
+  .parade-stat .k { font-size: 11.5px; color: rgba(205,191,230,.75); letter-spacing: 2px; }
+  .parade-stat .v { font-size: 21px; font-weight: 800; color: #fff4e6; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .parade-stat .v.gold { color: #f0c37f; }
+  .parade-stat .v.rank-v { display: flex; align-items: center; gap: 10px; }
+  .parade-rank-ico { height: 54px; width: auto; flex: none; filter: drop-shadow(0 6px 16px rgba(0,0,0,.55)); }
+  .parade-honors { display: flex; flex-wrap: wrap; gap: 8px; }
+  .parade-honor { font-size: 13.5px; padding: 5px 12px; border-radius: 8px; color: #ffe9c7; background: linear-gradient(135deg, rgba(240,195,127,.16), rgba(255,111,94,.10)); border: 1px solid rgba(240,195,127,.32); }
+  .parade-foot { position: absolute; left: 56px; bottom: 34px; font-family: 'RussoOne', sans-serif; font-size: 12px; letter-spacing: 3px; color: rgba(240,195,127,.55); }
+  .parade-auto { position: absolute; right: 40px; top: 46px; display: flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: 2px; color: rgba(255,233,199,.75); }
+  .parade-auto .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff6f5e; box-shadow: 0 0 8px #ff6f5e; animation: paradePulse 1.4s infinite; }
+  @keyframes paradePulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+</style>
 </head>
 <body>
 <div id="app">
@@ -1250,6 +1299,81 @@ function renderChampion(data) {
   document.getElementById('settleBody').classList.toggle('board-open', mode);
 }
 
+let paradeCurId = null;
+
+function paradeRankIcon(name) {
+  return name ? '/ranks/' + encodeURIComponent(String(name).trim()) + '.webp' : '';
+}
+
+function paradeEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderParade(data) {
+  settleBuilt = false;
+  const app = document.getElementById('app');
+  const players = (data.players || []).filter(p => p && p.id);
+  const parade = data.parade || {};
+  const p = players.find(x => x.id === parade.playerId) || players[0];
+  if (!p) {
+    app.innerHTML = '<div class="empty-state"><div>暂无选手</div><small>请在副裁判端录入选手</small></div>';
+    return;
+  }
+  const pf = p.profile || {};
+  const heroName = String(pf.hero || '').replace(/\.[^.]+$/, '');
+  const bg = heroName ? `/posters/${encodeURIComponent(heroName + '.webp')}` : '/bg/hengbg.webp';
+  const changed = paradeCurId !== p.id;
+  paradeCurId = p.id;
+
+  const rankV = name => {
+    const ico = paradeRankIcon(name);
+    return `<div class="v gold rank-v">
+      <img class="parade-rank-ico" src="${ico}" alt="" onerror="this.remove()">
+      <span>${paradeEsc(name)}</span>
+    </div>`;
+  };
+
+  const chips = [];
+  if (pf.modes) chips.push(`<span class="parade-chip">${paradeEsc(pf.modes)}</span>`);
+  if (heroName) chips.push(`<span class="parade-chip coral">本命 · ${paradeEsc(heroName)}</span>`);
+
+  const stats = [];
+  if (pf.bestRank) stats.push(`<div class="parade-stat"><div class="k">单/三排最高段位</div>${rankV(pf.bestRank)}</div>`);
+  if (pf.tianrenRank) stats.push(`<div class="parade-stat"><div class="k">天人之战段位</div>${rankV(pf.tianrenRank)}</div>`);
+  if (pf.tianrenScore) stats.push(`<div class="parade-stat"><div class="k">天人最高分数</div><div class="v gold">${paradeEsc(pf.tianrenScore)}</div></div>`);
+  const dmg = pf.damage || p.damage || '';
+  if (dmg) stats.push(`<div class="parade-stat"><div class="k">游戏场伤</div><div class="v gold">${paradeEsc(dmg)}</div></div>`);
+
+  const honors = String(pf.honors || '').split(/[\n\r、,，]+/).map(s => s.trim()).filter(Boolean);
+
+  app.innerHTML = `
+    <div class="parade-wrap ${changed ? 'anim' : ''}">
+      <div class="parade-bg" style="background-image:url('${bg}')"></div>
+      <div class="parade-shade"></div>
+      <div class="parade-label"><i></i><b>选手巡礼</b><span>PLAYER PARADE</span></div>
+      <div class="parade-auto"><span class="dot"></span>自动轮播中</div>
+      <div class="parade-panel">
+        <div class="parade-head">
+          ${p.avatar ? `<img class="parade-ava" src="/avatars/${encodeURIComponent(p.avatar)}" alt="" onerror="this.style.visibility='hidden'">` : ''}
+          <div class="parade-names">
+            <div class="parade-pid">${paradeEsc(p.id)}</div>
+            <div class="parade-gid">${pf.gameId ? '游戏 ID · ' + paradeEsc(pf.gameId) : ''}</div>
+          </div>
+        </div>
+        ${chips.length ? `<div class="parade-chips">${chips.join('')}</div>` : ''}
+        <div class="parade-stats">${stats.join('') || '<div class="parade-honor">暂未录入档案</div>'}</div>
+        ${honors.length ? `<div class="parade-honors">${honors.map(h => `<span class="parade-honor">${paradeEsc(h)}</span>`).join('')}</div>` : ''}
+      </div>
+      <div class="parade-foot">NARAKA · 2026 SEASON</div>
+    </div>
+  `;
+  // 自动轮播指示灯：关掉时隐藏
+  if (!parade.auto) {
+    const el = app.querySelector('.parade-auto');
+    if (el) el.remove();
+  }
+}
+
 function render(data) {
   const app = document.getElementById('app');
 
@@ -1260,6 +1384,11 @@ function render(data) {
     return;
   }
   setHiddenMode(false);
+
+  if (data.summaryGame === 'parade') {
+    renderParade(data);
+    return;
+  }
 
   if (data.summaryGame === 'champion' || data.summaryGame === 'standings') {
     renderChampion(data);

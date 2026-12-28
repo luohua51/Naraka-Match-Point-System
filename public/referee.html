@@ -364,7 +364,7 @@
           <select id="profHero"></select>
         </div>
         <div class="prof-field">
-          <label>单/三排最高段位</label>
+          <label>单/三排最高段位（天选之人）</label>
           <div class="rank-row">
             <select id="profBestRank"></select>
             <img class="rank-mini" id="profRankIco" alt="" style="display:none;">
@@ -372,7 +372,11 @@
         </div>
         <div class="prof-field">
           <label>天人最高分数</label>
-          <input type="text" id="profTianren" placeholder="如：4500">
+          <input type="text" id="profTianren" placeholder="如：4500" oninput="refreshTianrenRank()">
+          <div class="rank-row" style="margin-top:4px;">
+            <img class="rank-mini" id="profTianrenIco" alt="" style="display:none;">
+            <span id="profTianrenName" style="font-size:12px;color:#8b7fa3;">填分数后自动判定天人之战段位</span>
+          </div>
         </div>
         <div class="prof-field full">
           <label>游戏场伤</label>
@@ -391,7 +395,6 @@
   </div>
 </div>
 
-<script src="/ranks.js"></script>
 <script>
 const REFEREE_PWD = 'caipan2024';
 const authOverlay = document.getElementById('authOverlay');
@@ -836,13 +839,13 @@ function openProfile(idx) {
   document.getElementById('profDamage').value = pf.damage || p.damage || '';
 
   const rankSel = document.getElementById('profBestRank');
-  const ranks = window.RANK_TIERS || [];
-  const curRank = pf.bestRank || p.tier || '';
-  rankSel.innerHTML = '<option value="">未选择</option>' + ranks.map(r =>
-    `<option value="${escapeHtml(r)}" ${curRank === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('') +
-    (curRank && !ranks.includes(curRank) ? `<option value="${escapeHtml(curRank)}" selected>${escapeHtml(curRank)}</option>` : '');
+  const qvRanks = (state.ranks && state.ranks.qv) || [];
+  const curRank = pf.bestRank || '';
+  rankSel.innerHTML = '<option value="">未选择</option>' + qvRanks.map(r =>
+    `<option value="${escapeHtml(r)}" ${curRank === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
   updateRankIcon(curRank);
-  document.getElementById('profBestRank').onchange = () => updateRankIcon(document.getElementById('profBestRank').value);
+  rankSel.onchange = () => updateRankIcon(rankSel.value);
+  refreshTianrenRank();
   document.getElementById('profHonors').value = pf.honors || '';
 
   const heroSel = document.getElementById('profHero');
@@ -907,10 +910,33 @@ async function onAvatarFile(input) {
 function updateRankIcon(name) {
   const img = document.getElementById('profRankIco');
   if (!img) return;
-  if (!name || !window.rankIconUrl) { img.style.display = 'none'; return; }
+  if (!name) { img.style.display = 'none'; return; }
   img.onerror = () => { img.style.display = 'none'; };
-  img.src = window.rankIconUrl(name);
+  img.src = '/ranks/' + encodeURIComponent(name) + '.webp';
   img.style.display = '';
+}
+
+// 天人之战段位：按分数区间自动判定（区间表由服务端通过 SSE 下发）
+function refreshTianrenRank() {
+  const input = document.getElementById('profTianren');
+  const ico = document.getElementById('profTianrenIco');
+  const nameEl = document.getElementById('profTianrenName');
+  if (!input || !ico || !nameEl) return;
+  const score = Number(String(input.value).replace(/[^\d.]/g, ''));
+  const tiers = (state.ranks && state.ranks.tianren) || [];
+  let name = '';
+  if (isFinite(score) && score > 0) {
+    tiers.forEach(t => { if (score >= t.min) name = t.name; });
+  }
+  if (!name) {
+    ico.style.display = 'none';
+    nameEl.textContent = score > 0 ? '未达到天人段位分数（3000 起）' : '填分数后自动判定天人之战段位';
+    return;
+  }
+  nameEl.textContent = '天人之战 · ' + name;
+  ico.onerror = () => { ico.style.display = 'none'; };
+  ico.src = '/ranks/' + encodeURIComponent(name) + '.webp';
+  ico.style.display = '';
 }
 
 function saveProfile() {
