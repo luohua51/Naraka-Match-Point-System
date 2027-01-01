@@ -284,8 +284,8 @@
   </div>
   <button id="addPlayerBtn" class="main-btn">＋ 添加选手</button>
   <button id="reloadAssetsBtn" class="main-btn">🔄 刷新资源</button>
-  <button id="exportDataBtn" class="main-btn">⬇ 导出数据</button>
-  <button id="importDataBtn" class="main-btn">⬆ 导入数据</button>
+  <button id="exportDataBtn" class="main-btn" title="导出比赛数据、选手档案和已选用的头像图片">⬇ 导出完整备份</button>
+  <button id="importDataBtn" class="main-btn" title="导入完整备份，并恢复选手档案与头像">⬆ 导入备份</button>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none">
   <button id="resetBtn" class="main-btn danger">⟲ 重置比赛</button>
 </div>
@@ -324,7 +324,7 @@
 </div>
 
 <div class="footer">
-  💡 提示：先在「武道对决」视图中设置前置武道分（可选 0 / 0.5 / 1 / 1.5），再切回各局正常录分 · 开启武道对决后导播端才能展示武道列与武道对决叠加层
+  💡 提示：「导出完整备份」会同时保存各局数据、武道分、选手档案和已选头像图片；导入时整体覆盖恢复 · 先在「武道对决」视图设置前置武道分，再切回各局录分
 </div>
 
 <div class="prof-mask" id="profMask" onclick="if(event.target===this)closeProfile()">
@@ -414,6 +414,15 @@ document.getElementById('authPasswordInput').addEventListener('keydown', e => {
 });
 
 const API = 'https://match-production-529746ca.up.railway.app';
+
+function avatarUrl(file) {
+  const v = String(file || '');
+  if (!v) return '';
+  if (/^(https?:|data:|blob:)/i.test(v)) return v;
+  const name = v.split(/[\\/]/).pop();
+  return API + '/avatars/' + encodeURIComponent(name);
+}
+
 let state = null;
 let currentGame = 0;
 let refereeView = 0; // 'wudao' 或 0~4
@@ -701,7 +710,7 @@ function renderWudaoTable() {
     const val = Number(p.wudaoScore) || 0;
     const initial = escapeHtml(String(p.id || '?').charAt(0));
     const avatarHtml = p.avatar
-      ? `<img class="avatar-preview" src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
+      ? `<img class="avatar-preview" src="${avatarUrl(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
       : initial;
     const cls0 = val === 0 ? 'selected-0' : '';
     const cls05 = val === 0.5 ? 'selected-05' : '';
@@ -834,7 +843,9 @@ function openProfile(idx) {
   document.getElementById('profSub').textContent = `第 ${idx + 1} 位 · 用于选手巡礼展示`;
   document.getElementById('profId').value = p.id;
   document.getElementById('profGameId').value = pf.gameId || '';
-  document.getElementById('profModes').value = pf.modes || '';
+  const modesSel = document.getElementById('profModes');
+  ensureSelectOption(modesSel, pf.modes);
+  modesSel.value = pf.modes || '';
   document.getElementById('profTianren').value = pf.tianrenScore || '';
   document.getElementById('profDamage').value = pf.damage || p.damage || '';
 
@@ -843,6 +854,8 @@ function openProfile(idx) {
   const curRank = pf.bestRank || '';
   rankSel.innerHTML = '<option value="">未选择</option>' + qvRanks.map(r =>
     `<option value="${escapeHtml(r)}" ${curRank === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
+  ensureSelectOption(rankSel, curRank, curRank ? `${curRank}（备份值）` : '');
+  rankSel.value = curRank || '';
   updateRankIcon(curRank);
   rankSel.onchange = () => updateRankIcon(rankSel.value);
   refreshTianrenRank();
@@ -851,11 +864,17 @@ function openProfile(idx) {
   const heroSel = document.getElementById('profHero');
   heroSel.innerHTML = '<option value="">未选择</option>' + heroOptions.map(h =>
     `<option value="${escapeHtml(h)}" ${pf.hero === h ? 'selected' : ''}>${escapeHtml(stripExt(h))}</option>`).join('');
+  ensureSelectOption(heroSel, pf.hero, pf.hero ? `${stripExt(pf.hero)}（备份值）` : '');
+  heroSel.value = pf.hero || '';
 
   const pick = document.getElementById('profAvatarPick');
   const opts = avatarOptions.map(a =>
     `<option value="${escapeHtml(a)}" ${p.avatar === a ? 'selected' : ''}>${escapeHtml(stripExt(a))}</option>`).join('');
   pick.innerHTML = '<option value="">— 选已有头像 —</option>' + opts;
+  if (p.avatar && !/^(https?:|data:|blob:)/i.test(p.avatar)) {
+    ensureSelectOption(pick, p.avatar, `${stripExt(p.avatar)}（备份头像）`);
+  }
+  pick.value = (!/^(data:|blob:)/i.test(p.avatar) && p.avatar) || '';
   setProfAvatar(profAvatarValue);
   document.getElementById('profMask').classList.add('show');
 }
@@ -865,7 +884,7 @@ function setProfAvatar(file) {
   const empty = document.getElementById('profAvatarEmpty');
   profAvatarValue = file || '';
   if (file) {
-    img.src = '/avatars/' + encodeURIComponent(file);
+    img.src = avatarUrl(file);
     img.style.display = 'block';
     empty.style.display = 'none';
   } else {
@@ -959,127 +978,471 @@ function saveProfile() {
   closeProfile();
 }
 
-/* ====== 导入 / 导出数据 ====== */
-function exportData() {
-  if (!state) return;
-  const exportObj = {
-    players: state.players,
-    currentGame,
-    threshold: state.threshold,
-    maxGames: state.maxGames,
-    wudaoEnabled: state.wudaoEnabled,
-    showWudaoCol: state.showWudaoCol,
-    wudaoMatchVisible: state.wudaoMatchVisible,
-    wudaoPlayerA: state.wudaoPlayerA,
-    wudaoPlayerB: state.wudaoPlayerB,
-    visible: state.visible,
-    scoreboardCollapsed: state.scoreboardCollapsed,
-    champion: state.champion,
-    cardPlayerId: state.cardPlayerId,
-    displayMode: state.displayMode,
-    liveBoardVisible: state.liveBoardVisible,
-    cardVisible: state.cardVisible
-  };
-  const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+/* ====== 导入 / 导出完整备份（比赛数据 + 选手档案 + 头像） ====== */
+const BACKUP_FORMAT = 'naraka-full-backup';
+const BACKUP_VERSION = 2;
+const PROFILE_KEYS = ['gameId', 'modes', 'bestRank', 'tianrenScore', 'hero', 'damage', 'honors'];
+const AVATAR_NAME_RE = /^[^\\/:*?"<>|]+\.(png|jpe?g|jpeg|webp|gif)$/i;
+const AVATAR_MAX_BYTES = 4 * 1024 * 1024;
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+function backupStamp(withSeconds) {
+  const d = new Date();
+  let s = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+  if (withSeconds) s += pad2(d.getSeconds());
+  return s;
+}
+function isDataImage(v) {
+  return typeof v === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(v);
+}
+function normalizeAvatarRef(v) {
+  if (typeof v !== 'string') return '';
+  const s = v.trim();
+  if (!s) return '';
+  if (/^(https?:|data:image\/|blob:)/i.test(s)) return s;
+  const name = s.split(/[\\/]/).pop();
+  return AVATAR_NAME_RE.test(name) ? name : '';
+}
+function dataImageExt(dataUrl, fallback = 'png') {
+  const m = /^data:image\/(png|jpe?g|webp|gif);/i.exec(dataUrl || '');
+  if (!m) return fallback;
+  return m[1].toLowerCase() === 'jpeg' ? 'jpg' : m[1].toLowerCase();
+}
+function dataUrlBytes(dataUrl) {
+  const base64 = String(dataUrl || '').split(',')[1] || '';
+  const padding = (base64.endsWith('==') ? 2 : (base64.endsWith('=') ? 1 : 0));
+  return Math.max(0, Math.floor(base64.length * 3 / 4) - padding);
+}
+async function fetchAsDataUrl(url) {
+  const res = await fetch(url, { cache: 'no-cache' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const blob = await res.blob();
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('读取图片失败'));
+    reader.readAsDataURL(blob);
+  });
+}
+function downloadJson(data, filename) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const d = new Date();
-  const pad = n => String(n).padStart(2, '0');
-  const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
   a.href = url;
-  a.download = `naraka_data_${stamp}.json`;
+  a.download = filename;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function ensureSelectOption(sel, value, label) {
+  if (!sel || !value) return;
+  const exists = Array.from(sel.options).some(o => o.value === value);
+  if (!exists) {
+    sel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(value)}">${escapeHtml(label || value)}</option>`);
+  }
 }
 
-function normalizeImportedPlayer(p, maxGames) {
-  const heroes = Array.isArray(p.heroes) ? p.heroes.slice(0, maxGames) : [];
-  const kills = Array.isArray(p.kills) ? p.kills.slice(0, maxGames) : [];
-  const ranks = Array.isArray(p.ranks) ? p.ranks.slice(0, maxGames) : [];
-  const dead = Array.isArray(p.dead) ? p.dead.slice(0, maxGames).map(Boolean) : [];
-  while (heroes.length < maxGames) heroes.push('');
-  while (kills.length < maxGames) kills.push(0);
-  while (ranks.length < maxGames) ranks.push(null);
-  while (dead.length < maxGames) dead.push(false);
+async function exportData() {
+  if (!state) return;
+  const btn = document.getElementById('exportDataBtn');
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '正在打包…';
+
+  try {
+    // 若最后一次录入还在 300ms 防抖窗口内，先立即保存，避免导出旧数据。
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      await saveStateImmediate();
+    }
+
+    btn.textContent = '读取最新数据…';
+    const res = await fetch(API + '/api/state', { cache: 'no-store' });
+    if (!res.ok) throw new Error('读取服务器状态失败（HTTP ' + res.status + '）');
+    const freshState = await res.json();
+    const backupState = JSON.parse(JSON.stringify(freshState));
+    ['standings', 'assets', 'ranks'].forEach(k => { delete backupState[k]; });
+
+    const avatarFiles = {};
+    const missingAvatars = [];
+    const refToKey = new Map();
+    const players = Array.isArray(backupState.players) ? backupState.players : [];
+    const totalRefs = new Set(players.map(p => normalizeAvatarRef(p && p.avatar)).filter(Boolean)).size;
+    let done = 0;
+
+    for (let i = 0; i < players.length; i++) {
+      if (!players[i] || typeof players[i] !== 'object' || Array.isArray(players[i])) {
+        players[i] = { avatar: '', profile: {} };
+        continue;
+      }
+      const p = players[i];
+      const ref = normalizeAvatarRef(p.avatar);
+      p.avatar = '';
+      if (!ref) continue;
+
+      if (refToKey.has(ref)) {
+        p.avatar = refToKey.get(ref);
+        continue;
+      }
+
+      let key = '';
+      let dataUrl = '';
+
+      if (isDataImage(ref)) {
+        key = `embedded_${Date.now()}_${i + 1}.${dataImageExt(ref)}`;
+        dataUrl = ref;
+      } else if (/^https?:/i.test(ref)) {
+        try {
+          dataUrl = await fetchAsDataUrl(ref);
+          key = `remote_${Date.now()}_${i + 1}.${dataImageExt(dataUrl)}`;
+        } catch (e) {
+          // 外链头像无法跨域打包时，保留原 URL，导入后仍可由浏览器直接加载。
+          key = ref;
+          refToKey.set(ref, key);
+          p.avatar = key;
+          continue;
+        }
+      } else {
+        key = ref;
+        try {
+          dataUrl = await fetchAsDataUrl(avatarUrl(ref));
+        } catch (e) {
+          missingAvatars.push(ref);
+          refToKey.set(ref, ref);
+          p.avatar = ref;
+          done++;
+          btn.textContent = `打包头像 ${done}/${totalRefs}`;
+          continue;
+        }
+      }
+
+      if (Object.prototype.hasOwnProperty.call(avatarFiles, key) && avatarFiles[key] !== dataUrl) {
+        const dot = key.lastIndexOf('.');
+        const base = dot > 0 ? key.slice(0, dot) : key;
+        const ext = dot > 0 ? key.slice(dot) : '.png';
+        let n = 1;
+        while (Object.prototype.hasOwnProperty.call(avatarFiles, `${base}_${n}${ext}`)) n++;
+        key = `${base}_${n}${ext}`;
+      }
+
+      avatarFiles[key] = dataUrl;
+      refToKey.set(ref, key);
+      p.avatar = key;
+      done++;
+      btn.textContent = `打包头像 ${done}/${totalRefs}`;
+    }
+
+    const bundle = {
+      format: BACKUP_FORMAT,
+      app: 'naraka-scoreboard',
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      state: backupState,
+      avatarFiles
+    };
+    if (missingAvatars.length) bundle.missingAvatars = [...new Set(missingAvatars)];
+
+    downloadJson(bundle, `naraka_backup_${backupStamp(true)}.json`);
+    if (missingAvatars.length) {
+      alert('备份已导出，但以下头像读取失败，未打包图片：\n' + [...new Set(missingAvatars)].join('\n') + '\n\n档案文字数据仍已完整导出。');
+    }
+  } catch (e) {
+    console.error(e);
+    alert('导出失败：' + (e.message || '浏览器生成文件失败'));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+}
+
+function clampInt(v, min, max, fallback) {
+  const n = parseInt(v, 10);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+function parseBool(v, fallback = false) {
+  if (typeof v === 'boolean') return v;
+  if (v === 1 || v === '1' || v === 'true') return true;
+  if (v === 0 || v === '0' || v === 'false') return false;
+  return fallback;
+}
+function cleanAssetValue(v) {
+  if (typeof v !== 'string') return '';
+  return v.trim().split(/[\\/]/).pop().slice(0, 160);
+}
+function normalizeImportedProfile(pf) {
+  const out = {};
+  PROFILE_KEYS.forEach(k => { out[k] = ''; });
+  if (pf && typeof pf === 'object' && !Array.isArray(pf)) {
+    Object.keys(pf).forEach(k => {
+      const v = pf[k];
+      if (v === null || v === undefined) return;
+      out[k] = typeof v === 'string' ? v : String(v);
+    });
+  }
+  PROFILE_KEYS.forEach(k => {
+    if (typeof out[k] !== 'string') out[k] = '';
+  });
+  return out;
+}
+function normalizeImportedPlayer(p, maxGames, index) {
+  const raw = (p && typeof p === 'object' && !Array.isArray(p)) ? p : {};
+  const profile = normalizeImportedProfile(raw.profile);
+
+  const rawHeroes = Array.isArray(raw.heroes) ? raw.heroes : [];
+  const rawKills = Array.isArray(raw.kills) ? raw.kills : [];
+  const rawRanks = Array.isArray(raw.ranks) ? raw.ranks : [];
+  const rawDead = Array.isArray(raw.dead) ? raw.dead : [];
+
+  const heroes = [];
+  const kills = [];
+  const ranks = [];
+  const dead = [];
+
+  for (let g = 0; g < maxGames; g++) {
+    heroes.push(cleanAssetValue(rawHeroes[g]));
+
+    const killNum = Number(rawKills[g]);
+    kills.push(Number.isFinite(killNum) ? Math.max(0, Math.min(99999, Math.floor(killNum))) : 0);
+
+    const rankNum = Number(rawRanks[g]);
+    ranks.push(Number.isInteger(rankNum) && rankNum >= 1 && rankNum <= 7 ? rankNum : null);
+
+    dead.push(parseBool(rawDead[g], false));
+  }
+
+  const wudao = Number(raw.wudaoScore);
+  const votes = Number(raw.votes);
+  const fallbackId = `选手${index + 1}`;
+  const id = typeof raw.id === 'string' && raw.id.trim()
+    ? raw.id.trim().slice(0, 60)
+    : (typeof raw.id === 'number' && isFinite(raw.id) ? String(raw.id) : fallbackId);
+
   return {
-    id: p.id || '未命名',
-    avatar: p.avatar || '',
-    tier: p.tier || '',
-    damage: p.damage || '',
-    wudaoScore: typeof p.wudaoScore === 'number' ? p.wudaoScore : 0,
-    votes: typeof p.votes === 'number' ? p.votes : 0,
+    id,
+    avatar: normalizeAvatarRef(raw.avatar || profile.avatar),
+    tier: profile.bestRank || (typeof raw.tier === 'string' ? raw.tier : ''),
+    damage: profile.damage || (typeof raw.damage === 'string' ? raw.damage : ''),
+    profile,
+    wudaoScore: Number.isFinite(wudao) ? Math.max(0, Math.min(999, Math.round(wudao * 10) / 10)) : 0,
+    votes: Number.isFinite(votes) ? Math.max(0, Math.floor(votes)) : 0,
     heroes,
     kills,
     ranks,
     dead
   };
 }
+function extractAvatarFiles(raw, src, isBundle) {
+  const result = {};
+  const source = isBundle ? raw.avatarFiles : (src && src.avatarFiles);
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return result;
+  Object.keys(source).forEach(key => {
+    const dataUrl = source[key];
+    if (!isDataImage(dataUrl)) return;
+    const name = String(key).split(/[\\/]/).pop();
+    if (name && AVATAR_NAME_RE.test(name)) result[name] = dataUrl;
+  });
+  return result;
+}
+function countProfiles(players) {
+  return (players || []).reduce((n, p) => {
+    const pf = (p && p.profile) || {};
+    return n + (PROFILE_KEYS.some(k => String(pf[k] || '').trim()) ? 1 : 0);
+  }, 0);
+}
+async function postJson(url, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `服务器返回 ${res.status}`);
+  return data;
+}
 
 async function importDataFromFile(file) {
+  let raw;
   try {
-    const text = await file.text();
-    const raw = JSON.parse(text);
-    if (!raw || !Array.isArray(raw.players) || raw.players.length < 2) {
-      alert('导入失败：JSON 中缺少有效的 players 数组（至少 2 名选手）');
-      return;
-    }
-    if (raw.players.length > 16) {
-      alert('导入失败：选手数量超过 16');
-      return;
-    }
-    if (!confirm(`确定导入这份数据？\n选手数量：${raw.players.length}\n将覆盖当前比赛数据。`)) return;
+    raw = JSON.parse(await file.text());
+  } catch (e) {
+    alert('导入失败：文件不是合法 JSON，请选择本系统导出的 .json 备份文件。');
+    return;
+  }
 
-    const maxGames = typeof raw.maxGames === 'number' ? raw.maxGames : 5;
-    const threshold = typeof raw.threshold === 'number' ? raw.threshold : 12.5;
-    const players = raw.players.map(p => normalizeImportedPlayer(p, maxGames));
-    const nextGame = typeof raw.currentGame === 'number' ? raw.currentGame : 0;
-    const wudaoEnabled = typeof raw.wudaoEnabled === 'boolean' ? raw.wudaoEnabled : false;
+  const isBundle = !!(raw && typeof raw === 'object' && raw.format === BACKUP_FORMAT &&
+    raw.state && typeof raw.state === 'object' && !Array.isArray(raw.state));
+  const src = isBundle ? raw.state : raw;
 
-    state.players = players;
-    state.maxGames = maxGames;
-    state.threshold = threshold;
-    state.wudaoEnabled = wudaoEnabled;
-    if (!wudaoEnabled) {
-      state.showWudaoCol = false;
-      state.wudaoMatchVisible = false;
+  if (!src || typeof src !== 'object' || !Array.isArray(src.players) || src.players.length < 2) {
+    alert('导入失败：JSON 中缺少有效的 players 数组（至少 2 名选手）');
+    return;
+  }
+  if (src.players.length > 16) {
+    alert('导入失败：选手数量超过 16');
+    return;
+  }
+
+  const maxGames = clampInt(src.maxGames, 1, 12, 5);
+  const nextGame = clampInt(src.currentGame, 0, maxGames - 1, 0);
+  const thresholdNum = Number(src.threshold);
+  const threshold = Number.isFinite(thresholdNum) && thresholdNum > 0
+    ? Math.round(Math.min(9999, thresholdNum) * 100) / 100
+    : 12.5;
+  const hasHeroLimit = src.heroLimit !== undefined && src.heroLimit !== null && src.heroLimit !== '';
+  const heroLimit = hasHeroLimit ? clampInt(src.heroLimit, 1, maxGames, 1) : null;
+  const embedded = extractAvatarFiles(raw, src, isBundle);
+  const profileCount = countProfiles(src.players);
+
+  let portableAvatarCount = 0;
+  src.players.forEach(rp => {
+    const ref = normalizeAvatarRef(rp && (rp.avatar || (rp.profile && rp.profile.avatar)));
+    const inline = rp && (rp.avatarData || rp.avatarBase64);
+    if ((ref && embedded[ref]) || isDataImage(ref) || isDataImage(inline)) portableAvatarCount++;
+  });
+
+  const timeText = isBundle && raw.exportedAt
+    ? new Date(raw.exportedAt).toLocaleString()
+    : '旧版/外部 JSON（未记录导出时间）';
+  const confirmMsg =
+    `请确认导入信息：\n\n` +
+    `选手：${src.players.length} 名\n` +
+    `档案：约 ${profileCount} 份含内容\n` +
+    `头像：${portableAvatarCount} 个随备份打包${Object.keys(embedded).length ? '' : '（旧文件可能只含文件名）'}\n` +
+    `赛制：${maxGames} 局 / 赛点 ${threshold} 分\n` +
+    `导出时间：${timeText}\n\n` +
+    `导入后会整体覆盖当前比赛数据、选手档案及导播显示状态。是否继续？`;
+  if (!confirm(confirmMsg)) return;
+
+  const btn = document.getElementById('importDataBtn');
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '导入中…';
+
+  let players;
+  try {
+    // 先拉取最新头像清单，避免误报“头像缺失”。
+    let serverAvatars = [];
+    try {
+      const fresh = await (await fetch(API + '/api/state', { cache: 'no-store' })).json();
+      serverAvatars = (fresh.assets && fresh.assets.avatars) || [];
+    } catch (e) {}
+
+    players = src.players.map((p, i) => normalizeImportedPlayer(p, maxGames, i));
+    const uploadCache = new Map();
+    const existingAvatars = new Set([...(avatarOptions || []), ...serverAvatars]);
+    const stats = { files: 0, refs: 0, kept: 0, failed: [], missing: [] };
+
+    for (let i = 0; i < players.length; i++) {
+      const player = players[i];
+      const rawPlayer = src.players[i] || {};
+      const ref = player.avatar;
+      let dataUrl = '';
+
+      if (isDataImage(ref)) {
+        dataUrl = ref;
+      } else {
+        const inline = rawPlayer.avatarData || rawPlayer.avatarBase64;
+        if (isDataImage(inline)) dataUrl = inline;
+        else if (ref && embedded[ref]) dataUrl = embedded[ref];
+      }
+
+      if (dataUrl) {
+        if (dataUrlBytes(dataUrl) > AVATAR_MAX_BYTES) {
+          stats.failed.push(`${player.id}：图片超过 4MB`);
+          player.avatar = (!isDataImage(ref) && ref) ? ref : '';
+          continue;
+        }
+        try {
+          let file = uploadCache.get(dataUrl);
+          if (!file) {
+            btn.textContent = `上传头像 ${i + 1}/${players.length}`;
+            const uploaded = await postJson(API + '/api/avatar', { data: dataUrl });
+            if (!uploaded.file) throw new Error('服务器未返回文件名');
+            file = uploaded.file;
+            uploadCache.set(dataUrl, file);
+            stats.files++;
+          }
+          player.avatar = file;
+          stats.refs++;
+        } catch (e) {
+          stats.failed.push(`${player.id}：${e.message || '上传失败'}`);
+          player.avatar = (!isDataImage(ref) && ref) ? ref : '';
+        }
+      } else if (ref && /^(https?:|blob:)/i.test(ref)) {
+        stats.kept++;
+      } else if (ref) {
+        stats.kept++;
+        if (!existingAvatars.has(ref)) stats.missing.push(ref);
+      }
     }
-    currentGame = nextGame;
-    refereeView = wudaoEnabled ? 'wudao' : nextGame;
 
-    await fetch(API + '/api/update', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        players,
-        currentGame: nextGame,
-        threshold,
-        maxGames,
-        wudaoEnabled
-      })
+    const wudaoEnabled = parseBool(src.wudaoEnabled, false);
+    const payload = {
+      players,
+      currentGame: nextGame,
+      threshold,
+      maxGames,
+      wudaoEnabled
+    };
+    if (heroLimit !== null) payload.heroLimit = heroLimit;
+
+    [
+      'visible', 'scoreboardCollapsed', 'displayMode', 'liveBoardVisible',
+      'cardVisible', 'cardPlayerId', 'highlightVisible', 'summaryGame',
+      'showWudaoCol', 'wudaoMatchVisible', 'wudaoPlayerA', 'wudaoPlayerB'
+    ].forEach(key => {
+      if (src[key] !== undefined) payload[key] = src[key];
     });
+    if (!wudaoEnabled) {
+      payload.showWudaoCol = false;
+      payload.wudaoMatchVisible = false;
+    }
 
-    const displayPatch = {};
-    if (raw.displayMode) displayPatch.mode = raw.displayMode;
-    if (typeof raw.liveBoardVisible === 'boolean') displayPatch.liveBoardVisible = raw.liveBoardVisible;
-    if (typeof raw.cardVisible === 'boolean') displayPatch.cardVisible = raw.cardVisible;
-    if (raw.cardPlayerId !== undefined) displayPatch.cardPlayerId = raw.cardPlayerId;
-    if (typeof raw.showWudaoCol === 'boolean' && wudaoEnabled) displayPatch.showWudaoCol = raw.showWudaoCol;
-    if (typeof raw.wudaoMatchVisible === 'boolean' && wudaoEnabled) displayPatch.wudaoMatchVisible = raw.wudaoMatchVisible;
-    if (typeof raw.wudaoPlayerA === 'string') displayPatch.wudaoPlayerA = raw.wudaoPlayerA;
-    if (typeof raw.wudaoPlayerB === 'string') displayPatch.wudaoPlayerB = raw.wudaoPlayerB;
-    if (Object.keys(displayPatch).length) {
-      await fetch(API + '/api/display/mode', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(displayPatch)
+    btn.textContent = '同步数据…';
+    await postJson(API + '/api/update', payload);
+
+    if (src.parade && typeof src.parade === 'object' && !Array.isArray(src.parade)) {
+      let paradePlayerId = src.parade.playerId ?? null;
+      if (!players.some(p => p.id === paradePlayerId)) {
+        paradePlayerId = players[0] ? players[0].id : null;
+      }
+      await postJson(API + '/api/parade', {
+        visible: parseBool(src.parade.visible, false),
+        auto: parseBool(src.parade.auto, false),
+        playerId: paradePlayerId
       });
     }
 
-    await loadState();
-    alert('导入成功，数据已同步');
+    try {
+      await loadState();
+      currentGame = typeof state.currentGame === 'number' ? state.currentGame : nextGame;
+      refereeView = state.wudaoEnabled ? 'wudao' : currentGame;
+      updateTabs();
+      render();
+    } catch (e) {
+      console.warn('导入后刷新状态失败', e);
+    }
+
+    const profileCountFinal = countProfiles(players);
+    let msg = `导入成功：${players.length} 名选手、${profileCountFinal} 份档案内容已同步。`;
+    if (stats.refs > 0) msg += `\n头像：${stats.files} 张图片、${stats.refs} 个选手引用已恢复。`;
+    if (stats.kept > 0) msg += `\n另有 ${stats.kept} 个头像按原文件名/链接保留。`;
+    if (stats.missing.length) {
+      msg += `\n\n以下头像未包含在备份中，当前头像库也找不到，页面会显示文字占位：\n` + [...new Set(stats.missing)].slice(0, 16).join('\n');
+    }
+    if (stats.failed.length) {
+      msg += `\n\n以下头像上传失败，档案文字已正常导入：\n` + stats.failed.slice(0, 16).join('\n');
+    }
+    alert(msg);
   } catch (e) {
     console.error(e);
-    alert('导入失败：文件不是合法 JSON 或格式不正确');
+    alert('导入失败：' + (e.message || '数据校验或服务器写入失败，请检查备份文件和网络。'));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
   }
 }
 
@@ -1090,7 +1453,8 @@ document.getElementById('importDataBtn').onclick = () => {
   input.click();
 };
 document.getElementById('importFileInput').onchange = e => {
-  const file = e.target.files?.[0];
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
   if (file) importDataFromFile(file);
 };
 

@@ -405,6 +405,14 @@
 const API = 'https://match-production-529746ca.up.railway.app';
 let state = null;
 
+function avatarUrl(file) {
+  const v = String(file || '');
+  if (!v) return '';
+  if (/^(https?:|data:|blob:)/i.test(v)) return v;
+  const name = v.split(/[\\/]/).pop();
+  return API + '/avatars/' + encodeURIComponent(name);
+}
+
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
@@ -473,7 +481,7 @@ function render(data) {
     const isMP = (p.total || 0) >= threshold && !isChamp;
     const wudao = Number(p.wudaoScore) || 0;
     const avatarHtml = p.avatar
-      ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" loading="lazy" onerror="this.parentNode.textContent='${initial}'">`
+      ? `<img src="${avatarUrl(p.avatar)}" loading="lazy" onerror="this.parentNode.textContent='${initial}'">`
       : initial;
 
     let gameCells = '';

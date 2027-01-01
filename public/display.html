@@ -413,6 +413,14 @@
 const API = 'https://match-production-529746ca.up.railway.app';
 const stage = document.getElementById('stage');
 
+function avatarUrl(file) {
+  const v = String(file || '');
+  if (!v) return '';
+  if (/^(https?:|data:|blob:)/i.test(v)) return v;
+  const name = v.split(/[\\/]/).pop();
+  return API + '/avatars/' + encodeURIComponent(name);
+}
+
 let currentData = null;
 let isPreloaded = false;
 
@@ -422,7 +430,7 @@ function preloadAssets() {
   fetch(API + '/api/state').then(r => r.json()).then(data => {
     if (data.assets) {
       (data.assets.heroes || []).forEach(h => new Image().src = `/heroes/${encodeURIComponent(h)}`);
-      (data.assets.avatars || []).forEach(a => new Image().src = `/avatars/${encodeURIComponent(a)}`);
+      (data.assets.avatars || []).forEach(a => new Image().src = avatarUrl(a));
     }
   }).catch(() => {});
 }
@@ -526,7 +534,7 @@ function handleData(data) {
 function avatarHtmlOf(p) {
   const initial = escapeHtml(String(p.id || '?').charAt(0));
   return p.avatar
-    ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
+    ? `<img src="${avatarUrl(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
     : initial;
 }
 
@@ -699,7 +707,7 @@ function renderScoreboard(data) {
     const safeId = escapeHtml(p.id);
     const initial = escapeHtml(String(p.id || '?').charAt(0));
     const avatarHtml = p.avatar
-      ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
+      ? `<img src="${avatarUrl(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
       : initial;
     const isChamp = !!p.isChampion;
     const isMP = (p.total || 0) >= threshold && !isChamp;

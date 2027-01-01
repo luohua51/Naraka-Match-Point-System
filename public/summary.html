@@ -811,6 +811,14 @@
 <script>
 const API = 'https://match-production-529746ca.up.railway.app';
 
+function avatarUrl(file) {
+  const v = String(file || '');
+  if (!v) return '';
+  if (/^(https?:|data:|blob:)/i.test(v)) return v;
+  const name = v.split(/[\\/]/).pop();
+  return API + '/avatars/' + encodeURIComponent(name);
+}
+
 const AD_CONFIG = {
   images: [],
   badge: 'AD · 广告招租位',
@@ -1097,7 +1105,7 @@ function renderChampion(data) {
   function avatarCellHtml(p) {
     const initial = escapeHtml(String(p.id || '?').charAt(0));
     const inner = p.avatar
-      ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
+      ? `<img src="${avatarUrl(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
       : initial;
     return `<div class="cr-avatar-cell"><div class="cr-avatar">${inner}</div></div>`;
   }
@@ -1240,7 +1248,7 @@ function renderChampion(data) {
     const placeCls = place === 1 ? 'p1' : place === 2 ? 'p2' : place === 3 ? 'p3' : '';
     const initial = escapeHtml(String(p.id || '?').charAt(0));
     const av = p.avatar
-      ? `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
+      ? `<img src="${avatarUrl(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`
       : initial;
     miniRows += `
       <div class="sm-row ${p.isChampion ? 'champion' : ''}">
@@ -1358,7 +1366,7 @@ function renderParade(data) {
       <div class="parade-auto"><span class="dot"></span>自动轮播中</div>
       <div class="parade-panel">
         <div class="parade-head">
-          ${p.avatar ? `<img class="parade-ava" src="/avatars/${encodeURIComponent(p.avatar)}" alt="" onerror="this.style.visibility='hidden'">` : ''}
+          ${p.avatar ? `<img class="parade-ava" src="${avatarUrl(p.avatar)}" alt="" onerror="this.style.visibility='hidden'">` : ''}
           <div class="parade-names">
             <div class="parade-pid">${paradeEsc(p.id)}</div>
             <div class="parade-gid">${pf.gameId ? '游戏 ID · ' + paradeEsc(pf.gameId) : ''}</div>

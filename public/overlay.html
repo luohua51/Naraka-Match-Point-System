@@ -416,6 +416,14 @@
 <script>
 const API = 'https://match-production-529746ca.up.railway.app';
 
+function avatarUrl(file) {
+  const v = String(file || '');
+  if (!v) return '';
+  if (/^(https?:|data:|blob:)/i.test(v)) return v;
+  const name = v.split(/[\\/]/).pop();
+  return API + '/avatars/' + encodeURIComponent(name);
+}
+
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
@@ -463,7 +471,7 @@ function renderDuelSide(elAvatar, elName, playerId, playersList) {
   }
   const initial = escapeHtml(String(p.id || '?').charAt(0));
   if (p.avatar) {
-    elAvatar.innerHTML = `<img src="/avatars/${encodeURIComponent(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`;
+    elAvatar.innerHTML = `<img src="${avatarUrl(p.avatar)}" onerror="this.parentNode.textContent='${initial}'">`;
   } else {
     elAvatar.textContent = initial;
   }
