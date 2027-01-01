@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
+const https = require('https');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -431,6 +432,149 @@ app.post('/api/avatar', (req, res) => {
   const file = `upload_${Date.now()}.${ext}`;
   fs.writeFileSync(path.join(dir, file), buf);
   res.json({ ok: true, file });
+});
+
+// ===== B 站直播间代理（状态 + 取流地址，解决浏览器跨域 / Referer） =====
+const BILI_ROOM_ID = process.env.BILI_ROOM_ID || '22609839';
+const BILI_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+const BILI_ROOM_URL = `https://live.bilibili.com/${BILI_ROOM_ID}`;
+const BILI_CACHE_TTL = 12 * 1000;
+let biliCookie = '';
+let biliCookieAt = 0;
+let liveCache = { at: 0, data: null };
+
+function httpsGet(url, headers = {}, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers, timeout: 10000 }, resp => {
+      if ([301, 302, 303, 307, 308].includes(resp.statusCode) && resp.headers.location && redirects < 3) {
+        resp.resume();
+        const next = new URL(resp.headers.location, url).toString();
+        resolve(httpsGet(next, headers, redirects + 1));
+        return;
+      }
+      const chunks = [];
+      resp.on('data', c => chunks.push(c));
+      resp.on('end', () => resolve({
+        status: resp.statusCode || 0,
+        headers: resp.headers,
+        body: Buffer.concat(chunks).toString('utf8')
+      }));
+    });
+    req.on('timeout', () => req.destroy(new Error('B站请求超时')));
+    req.on('error', reject);
+  });
+}
+
+function mergeCookies(oldCookie, setCookieHeaders) {
+  const map = new Map();
+  (oldCookie || '').split(';').map(s => s.trim()).filter(Boolean).forEach(kv => {
+    const i = kv.indexOf('=');
+    if (i > 0) map.set(kv.slice(0, i), kv.slice(i + 1));
+  });
+  (setCookieHeaders || []).forEach(c => {
+    const pair = String(c).split(';')[0];
+    const i = pair.indexOf('=');
+    if (i > 0) map.set(pair.slice(0, i), pair.slice(i + 1));
+  });
+  return [...map.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+}
+
+// 先访问一次 B 站主页拿基础 cookie（buvid3 等），降低被风控概率
+async function warmBiliCookie(force) {
+  const fresh = Date.now() - biliCookieAt < 30 * 60 * 1000;
+  if (!force && biliCookie && fresh) return biliCookie;
+  try {
+    const r = await httpsGet('https://www.bilibili.com/', {
+      'User-Agent': BILI_UA,
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'zh-CN,zh;q=0.9',
+      ...(biliCookie ? { Cookie: biliCookie } : {})
+    });
+    if (r.headers['set-cookie'] && r.headers['set-cookie'].length) {
+      biliCookie = mergeCookies(biliCookie, r.headers['set-cookie']);
+      biliCookieAt = Date.now();
+    }
+  } catch (e) { /* cookie 预热失败不阻断，接口仍可能直接可用 */ }
+  return biliCookie;
+}
+
+async function biliGetJSON(apiUrl, retryFlag) {
+  await warmBiliCookie(false);
+  const headers = {
+    'User-Agent': BILI_UA,
+    Referer: BILI_ROOM_URL,
+    Accept: 'application/json, text/plain, */*',
+    'Accept-Language': 'zh-CN,zh;q=0.9',
+    ...(biliCookie ? { Cookie: biliCookie } : {})
+  };
+  const r = await httpsGet(apiUrl, headers);
+  const risk = r.status !== 200 || /"-352"|-412|请求过于频繁|风控/.test(r.body.slice(0, 600));
+  if (risk && !retryFlag) {
+    await warmBiliCookie(true);
+    return biliGetJSON(apiUrl, true);
+  }
+  return JSON.parse(r.body);
+}
+
+function parseV2PlayInfo(json) {
+  const playurl = json && json.data && json.data.playurl_info && json.data.playurl_info.playurl;
+  if (!playurl || !Array.isArray(playurl.stream)) return '';
+  const stream = playurl.stream.find(s => s.protocol_name === 'http_stream') || playurl.stream[0];
+  const formats = (stream && stream.format) || [];
+  const fmt = formats.find(f => f.format_name === 'flv') || formats[0];
+  const codecs = (fmt && fmt.codec) || [];
+  const codec = codecs.find(c => c.codec_name === 'avc') || codecs[0];
+  if (!codec || !codec.base_url || !Array.isArray(codec.url_info) || !codec.url_info[0]) return '';
+  const info = codec.url_info[0];
+  const host = info.host || '';
+  if (!host) return '';
+  const extra = info.extra || '';
+  return host + codec.base_url + extra; // extra 通常已以 ? 开头
+}
+
+app.get('/api/bilibili-live', async (req, res) => {
+  const fresh = req.query.fresh === '1';
+  const now = Date.now();
+  if (!fresh && liveCache.data && now - liveCache.at < BILI_CACHE_TTL) {
+    return res.json(liveCache.data);
+  }
+  try {
+    const info = await biliGetJSON(
+      `https://api.live.bilibili.com/room/v1/Room/get_info?room_id=${BILI_ROOM_ID}`
+    );
+    const liveStatus = Number(info && info.data && info.data.live_status) || 0;
+    let url = '';
+
+    if (liveStatus === 1) {
+      // 优先旧版 playUrl 接口，结构最简单（data.durl[0].url）
+      try {
+        const play = await biliGetJSON(
+          `https://api.live.bilibili.com/xlive/web-room/v1/playUrl/playUrl?cid=${BILI_ROOM_ID}&platform=web&qn=10000`
+        );
+        url = (play && play.data && play.data.durl && play.data.durl[0] && play.data.durl[0].url) || '';
+      } catch (e) { url = ''; }
+
+      // 兜底：getRoomPlayInfo v2，自行拼接 host + base_url + extra
+      if (!url) {
+        const v2 = await biliGetJSON(
+          `https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo?room_id=${BILI_ROOM_ID}` +
+          '&protocol=0,1&format=0,1,2&codec=0,1&qn=10000&platform=web&ptype=8'
+        );
+        url = parseV2PlayInfo(v2);
+      }
+    }
+
+    const out = { live_status: liveStatus, url, room_url: BILI_ROOM_URL };
+    // 未开播或成功取到流都缓存；开播但没取到地址时不长期缓存，方便下个轮询重试
+    if (liveStatus !== 1 || url) liveCache = { at: now, data: out };
+    res.json(out);
+  } catch (e) {
+    if (liveCache.data) return res.json(Object.assign({ stale: true }, liveCache.data));
+    res.status(502).json({
+      live_status: 0, url: '', room_url: BILI_ROOM_URL,
+      error: 'bilibili_upstream_error'
+    });
+  }
 });
 
 // 选手巡礼：自动轮播

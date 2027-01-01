@@ -128,6 +128,34 @@
     font-size: 12px; font-weight: 700; letter-spacing: .08em;
     color: #ffe9cf; text-shadow: 0 2px 10px rgba(8,4,18,.7);
   }
+  .live-video {
+    position: absolute; inset: 0; z-index: 1;
+    width: 100%; height: 100%; object-fit: contain; background: #000;
+  }
+  .live-loading {
+    position: absolute; inset: 0; z-index: 3; display: none;
+    align-items: center; justify-content: center; gap: 10px;
+    font-size: 13px; font-weight: 700; letter-spacing: .05em; color: #ffe9cf;
+    background: linear-gradient(180deg, rgba(20,12,38,.62), rgba(16,10,32,.82));
+  }
+  .live-loading.show { display: flex; }
+  .live-loading i {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid rgba(255,233,207,.3); border-top-color: #ffe0b8;
+    animation: liveSpin .8s linear infinite;
+  }
+  @keyframes liveSpin { to { transform: rotate(360deg); } }
+  .live-sound {
+    position: absolute; left: 12px; bottom: 12px; z-index: 4; display: none;
+    align-items: center; gap: 7px; cursor: pointer;
+    padding: 8px 15px; border-radius: 22px; border: 1px solid rgba(255,231,200,.6);
+    background: rgba(28,17,46,.78); color: #ffe9cf;
+    font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: .04em;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 8px 22px rgba(8,4,18,.5);
+  }
+  .live-sound.show { display: inline-flex; }
+  .live-sound:hover { background: rgba(58,38,86,.92); }
 
   .live-actions {
     display: flex; align-items: center; gap: 10px; padding: 10px 14px 11px;
@@ -326,17 +354,20 @@
     <div class="live-head">
       <span class="live-badge"><i></i>LIVE</span>
       <span class="live-title">赛事主直播间</span>
-      <span class="live-sub">主视角 · 实时信号</span>
+      <span class="live-sub">哔哩哔哩 · 实时画面</span>
     </div>
-    <div class="live-stage">
-      <a class="live-cover" href="https://live.douyin.com/436867250419" target="_blank" rel="noopener" aria-label="进入主直播间">
+    <div class="live-stage" id="liveStage">
+      <video id="liveVideo" class="live-video" muted playsinline autoplay></video>
+      <div class="live-loading" id="liveLoading"><i></i><span id="liveLoadingText">正在接入直播信号…</span></div>
+      <button type="button" class="live-sound" id="liveSoundBtn">🔊 点击开启声音</button>
+      <a class="live-cover" id="liveCover" href="https://live.bilibili.com/22609839" target="_blank" rel="noopener" aria-label="进入B站主直播间">
         <span class="live-play"></span>
-        <span class="live-cover-text">点击进入主直播间</span>
+        <span class="live-cover-text" id="liveCoverText">正在确认直播状态…</span>
       </a>
     </div>
     <div class="live-actions">
-      <div class="live-note">点击画面或按钮，在新窗口打开抖音直播间</div>
-      <a class="live-enter" href="https://live.douyin.com/436867250419" target="_blank" rel="noopener">进入主直播间 →</a>
+      <div class="live-note" id="liveNote">开播后可直接在此观看；如画面异常，可点按钮进入 B 站直播间</div>
+      <a class="live-enter" href="https://live.bilibili.com/22609839" target="_blank" rel="noopener">进入主直播间 →</a>
     </div>
   </div>
 
@@ -487,6 +518,256 @@ evtSource.onmessage = e => {
 };
 
 loadData();
+
+/* ================= B 站主直播间（mpegts.js 直拉 FLV，HLS 兜底） ================= */
+const LIVE_ROOM_ID = '22609839';
+const LIVE_ROOM_URL = `https://live.bilibili.com/${LIVE_ROOM_ID}`;
+const LIVE_API = `${API}/api/bilibili-live`;
+const LIVE_POLL_MS = 25000;
+const LIVE_MAX_RETRY = 3;
+
+const liveVideo = document.getElementById('liveVideo');
+const liveCover = document.getElementById('liveCover');
+const liveCoverText = document.getElementById('liveCoverText');
+const liveLoading = document.getElementById('liveLoading');
+const liveLoadingText = document.getElementById('liveLoadingText');
+const liveSoundBtn = document.getElementById('liveSoundBtn');
+
+let liveMode = 'checking'; // checking | online | playing | offline | error
+let flvPlayer = null;
+let hlsPlayer = null;
+let currentStreamUrl = '';
+let lastTriedUrl = '';
+let retryCount = 0;
+let retryTimer = null;
+let pollTimer = null;
+let libPromise = null;
+
+function loadFirstAvailable(urls, test) {
+  return new Promise((resolve, reject) => {
+    let i = 0;
+    const tryNext = () => {
+      if (test()) return resolve();
+      if (i >= urls.length) return reject(new Error('播放器库加载失败'));
+      const script = document.createElement('script');
+      script.src = urls[i++];
+      script.async = true;
+      script.onload = () => test() ? resolve() : (script.remove(), tryNext());
+      script.onerror = () => { script.remove(); tryNext(); };
+      document.head.appendChild(script);
+    };
+    tryNext();
+  });
+}
+
+function ensureMpegts() {
+  if (window.mpegts && window.mpegts.isSupported && window.mpegts.isSupported()) return Promise.resolve();
+  if (!libPromise) {
+    libPromise = loadFirstAvailable([
+      'https://registry.npmmirror.com/mpegts.js/1.7.3/files/dist/mpegts.js',
+      'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js',
+      'https://unpkg.com/mpegts.js@1.7.3/dist/mpegts.js'
+    ], () => window.mpegts && window.mpegts.isSupported && window.mpegts.isSupported())
+      .catch(e => { libPromise = null; throw e; });
+  }
+  return libPromise;
+}
+
+function ensureHls() {
+  if (window.Hls && window.Hls.isSupported()) return Promise.resolve();
+  return loadFirstAvailable([
+    'https://registry.npmmirror.com/hls.js/1.5.13/files/dist/hls.min.js',
+    'https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js',
+    'https://unpkg.com/hls.js@1.5.13/dist/hls.min.js'
+  ], () => window.Hls && window.Hls.isSupported());
+}
+
+function showLiveLoading(text) {
+  liveLoadingText.textContent = text || '正在接入直播信号…';
+  liveLoading.classList.add('show');
+}
+function hideLiveLoading() { liveLoading.classList.remove('show'); }
+
+function syncSoundBtn() {
+  if (liveMode !== 'playing') { liveSoundBtn.classList.remove('show'); return; }
+  if (liveVideo.paused) {
+    liveSoundBtn.textContent = '▶ 点击播放';
+    liveSoundBtn.classList.add('show');
+  } else if (liveVideo.muted) {
+    liveSoundBtn.textContent = '🔊 点击开启声音';
+    liveSoundBtn.classList.add('show');
+  } else {
+    liveSoundBtn.classList.remove('show');
+  }
+}
+
+function destroyPlayers() {
+  try {
+    if (flvPlayer) {
+      flvPlayer.pause();
+      flvPlayer.unload();
+      flvPlayer.detachMediaElement();
+      flvPlayer.destroy();
+    }
+  } catch (e) {}
+  try { if (hlsPlayer) hlsPlayer.destroy(); } catch (e) {}
+  flvPlayer = null;
+  hlsPlayer = null;
+  currentStreamUrl = '';
+  try {
+    liveVideo.pause();
+    liveVideo.removeAttribute('src');
+    liveVideo.load();
+  } catch (e) {}
+}
+
+function showLiveCover(text, mode) {
+  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+  destroyPlayers();
+  hideLiveLoading();
+  liveSoundBtn.classList.remove('show');
+  liveCoverText.textContent = text || '直播间未开播 · 点击进入 B 站直播间';
+  liveCover.style.display = 'flex';
+  liveMode = mode || 'offline';
+}
+
+function handleStreamFatal() {
+  // mpegts 可能连续抛出多个 ERROR，用 retryTimer 去重
+  if (retryTimer || liveMode === 'offline') return;
+  destroyPlayers();
+  retryCount += 1;
+  if (retryCount > LIVE_MAX_RETRY) {
+    retryCount = LIVE_MAX_RETRY;
+    showLiveCover('直播信号不稳定 · 点击进入 B 站直播间', 'error');
+    return;
+  }
+  liveMode = 'loading';
+  showLiveLoading(`信号中断，正在重试（${retryCount}/${LIVE_MAX_RETRY}）…`);
+  retryTimer = setTimeout(async () => {
+    retryTimer = null;
+    await refreshLive(true);
+  }, 1500);
+}
+
+async function playHls(url) {
+  if (liveVideo.canPlayType('application/vnd.apple.mpegurl')) {
+    liveVideo.src = url;
+    return;
+  }
+  await ensureHls();
+  if (!window.Hls || !window.Hls.isSupported()) throw new Error('当前浏览器不支持 HLS');
+  hlsPlayer = new window.Hls({ liveSyncDurationCount: 3, enableWorker: true });
+  hlsPlayer.loadSource(url);
+  hlsPlayer.attachMedia(liveVideo);
+  hlsPlayer.on(window.Hls.Events.ERROR, (evt, data) => {
+    if (data && data.fatal) handleStreamFatal();
+  });
+  await new Promise((resolve, reject) => {
+    hlsPlayer.once(window.Hls.Events.MANIFEST_PARSED, resolve);
+    hlsPlayer.on(window.Hls.Events.ERROR, (evt, data) => {
+      if (data && data.fatal) reject(new Error(data.type || 'hls error'));
+    });
+  });
+}
+
+async function playFlv(url) {
+  await ensureMpegts();
+  if (!window.mpegts || !window.mpegts.isSupported()) throw new Error('mpegts unsupported');
+  flvPlayer = window.mpegts.createPlayer(
+    { type: 'flv', isLive: true, url },
+    {
+      enableWorker: false,
+      enableStashBuffer: false,
+      stashInitialSize: 128,
+      autoCleanupSourceBuffer: true,
+      liveBufferLatencyChasing: true
+    }
+  );
+  flvPlayer.attachMediaElement(liveVideo);
+  flvPlayer.on(window.mpegts.Events.ERROR, () => handleStreamFatal());
+  flvPlayer.load();
+}
+
+async function startStream(url) {
+  if (url === lastTriedUrl && retryCount >= LIVE_MAX_RETRY) return;
+  if (url !== lastTriedUrl) {
+    lastTriedUrl = url;
+    retryCount = 0;
+  }
+  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+
+  destroyPlayers();
+  currentStreamUrl = url;
+  liveMode = 'loading';
+  liveCover.style.display = 'none';
+  liveSoundBtn.classList.remove('show');
+  showLiveLoading();
+
+  try {
+    if (/\.m3u8(\?|$)/i.test(url)) {
+      await playHls(url);
+    } else {
+      await playFlv(url);
+    }
+    liveVideo.muted = true;
+    await liveVideo.play().catch(() => {});
+    hideLiveLoading();
+    liveMode = 'playing';
+    syncSoundBtn();
+  } catch (e) {
+    hideLiveLoading();
+    handleStreamFatal();
+  }
+}
+
+async function refreshLive(fresh) {
+  let info = null;
+  try {
+    const res = await fetch(LIVE_API + (fresh ? '?fresh=1' : ''), { cache: 'no-store' });
+    if (!res.ok) throw new Error('bad status');
+    info = await res.json();
+  } catch (e) {
+    // 接口暂时不可用：已有画面时保持不动；否则显示封面，不刷控制台红错
+    if (liveMode !== 'playing' && !currentStreamUrl) {
+      showLiveCover('直播状态获取失败 · 点击进入 B 站直播间', 'error');
+    }
+    return;
+  }
+
+  if (Number(info.live_status) === 1 && info.url) {
+    if (info.url !== currentStreamUrl) {
+      await startStream(info.url);
+    }
+  } else {
+    // 未开播 / 未取到流地址
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    if (liveMode !== 'offline') {
+      lastTriedUrl = '';
+      retryCount = 0;
+      showLiveCover('直播间未开播 · 点击进入 B 站直播间', 'offline');
+    }
+  }
+}
+
+liveSoundBtn.addEventListener('click', () => {
+  liveVideo.muted = false;
+  liveVideo.play().then(() => syncSoundBtn()).catch(() => syncSoundBtn());
+});
+['play', 'pause', 'volumechange'].forEach(ev =>
+  liveVideo.addEventListener(ev, syncSoundBtn)
+);
+liveVideo.addEventListener('playing', () => {
+  retryCount = 0;
+  hideLiveLoading();
+  liveMode = 'playing';
+  syncSoundBtn();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshLive(false);
+});
+
+refreshLive(true);
+pollTimer = setInterval(() => refreshLive(false), LIVE_POLL_MS);
 </script>
 </body>
 </html>
